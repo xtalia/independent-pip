@@ -10,7 +10,7 @@
 </head>
 <body>
   <main>
-    <p class="eyebrow">INDEPENDENT PiP / 1.1</p>
+    <p class="eyebrow">INDEPENDENT PiP</p>
     <h1>Свой темп.</h1>
     <p class="intro">Настрой скорости и панель управления. Всё сохраняется только в этом профиле Chrome.</p>
     <form id="prefs-form">
@@ -28,6 +28,8 @@
       <label class="check"><input id="auto-hide" type="checkbox"> Скрывать controls при воспроизведении после 3 секунд бездействия</label>
       <label class="check"><input id="show-seek-buttons" type="checkbox"> Показывать кнопки перемотки ⏪ / ⏩</label>
       <p class="hint">На паузе, при фокусе клавиатуры или открытом меню controls остаются видимыми. По умолчанию автоскрытие выключено.</p>
+      <label class="check"><input id="wait-for-video" type="checkbox" aria-describedby="wait-for-video-hint"> Ждать загрузки видео перед выбором</label>
+      <p class="hint" id="wait-for-video-hint">Значок и горячая клавиша ждут до 2 секунд, если видео ещё не появилось или загружается. Если ничего не заиграло, откроется список.</p>
       <div class="actions"><button type="submit" id="prefs-save">Сохранить</button><button type="button" id="prefs-reset">Сбросить</button></div>
       <p id="prefs-status" role="status" aria-live="polite"></p>
     </form>

@@ -5,7 +5,7 @@
     const opening = new Map();
     const queues = new Map();
     const bindingKey = tabId => `pipWindow:${tabId}`;
-    const { validId } = IndependentPiPProtocol;
+    const { validId, pickerSender } = IndependentPiPProtocol;
     // Only virtual HeadlessChrome PiP windows may report alwaysOnTop=false.
     const headless = /HeadlessChrome\//.test(userAgent);
     const ownedWindow = async (binding) => {
@@ -17,7 +17,9 @@
       if (sender.frameId !== 0 || !Number.isInteger(sender.tab?.id) || !validId(message.nonce)) throw new Error('Некорректный источник команды');
       const key = bindingKey(sender.tab.id);
       if (message.type === 'independent-pip:bind') {
-        const snapshot = await opening.get(sender.tab.id);
+        // The trusted chooser can open its own Document PiP without script injection.
+        const snapshot = pickerSender(chrome.runtime, sender) && Array.isArray(message.priorWindowIds)
+          ? new Set(message.priorWindowIds) : await opening.get(sender.tab.id);
         if (!snapshot) throw new Error('Окно не было открыто действием расширения');
         const candidates = (await chrome.windows.getAll({ populate: true })).filter(win => !snapshot.has(win.id) && win.id !== sender.tab.windowId && (win.alwaysOnTop || headless) && win.tabs?.length === 1 && win.tabs[0].openerTabId === sender.tab.id);
         if (candidates.length !== 1) throw new Error('Не удалось однозначно определить своё окно PiP. Перемещай за рамку Chrome.');

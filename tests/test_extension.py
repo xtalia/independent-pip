@@ -77,9 +77,10 @@ class ExtensionTests(unittest.TestCase):
                     return target
         raise AssertionError('PiP page target was not found')
 
-    def click_control(self, element_id):
-        target = self.pip_target()
-        point = evaluate(target, f'(() => {{const e=document.getElementById({json.dumps(element_id)}); if(!e) return null; const r=e.getBoundingClientRect(); return {{x:r.x+r.width/2,y:r.y+r.height/2}};}})()')
+    def click_control(self, element_id, target=None):
+        if target is None:
+            target = self.pip_target()
+        point = evaluate(target, f'(() => {{const e=document.getElementById({json.dumps(element_id)}); if(!e) return null; e.scrollIntoView({{block:"nearest"}}); const r=e.getBoundingClientRect(); return {{x:r.x+r.width/2,y:r.y+r.height/2}};}})()')
         self.assertIsNotNone(point, f'Control is not implemented: {element_id}')
         results = rpc(target['webSocketDebuggerUrl'], [
             {'method': 'Input.dispatchMouseEvent', 'params': {'type': 'mousePressed', 'button': 'left', 'clickCount': 1, **point}},
@@ -127,6 +128,32 @@ class ExtensionTests(unittest.TestCase):
         wait_for(self.page, 'Boolean(documentPictureInPicture.window?.document.querySelector("#pip-video"))')
         self.click_control('pip-play')
         self.assertTrue(evaluate(self.page, 'originalNode.paused && second.paused'))
+
+    def test_multiple_playing_videos_open_picker_and_allow_explicit_selection(self):
+        evaluate(self.page, '''(async () => {
+          window.second=originalNode.cloneNode();
+          second.setAttribute('aria-label', 'Second playing video');
+          second.muted=true;
+          window.pausedVideo=originalNode.cloneNode();
+          pausedVideo.setAttribute('aria-label', 'Paused video');
+          document.body.prepend(pausedVideo, second);
+          await second.play();
+        })()''', True)
+        wait_for(self.page, 'pausedVideo.readyState >= 2')
+        self.activate()
+        picker = self.picker_target()
+        try:
+            self.assertFalse(evaluate(self.page, 'Boolean(documentPictureInPicture.window)'))
+            titles = evaluate(picker, 'Array.from(document.querySelectorAll(".video strong"), item => item.textContent)')
+            self.assertEqual(len(titles), 3)
+            self.assertIn('Paused video', titles[-1])
+            evaluate(picker, '''Array.from(document.querySelectorAll('.video'))
+              .find(item => item.textContent.includes('Second playing video')).click()''', True)
+            wait_for(self.page, 'documentPictureInPicture.window?.document.querySelector("#pip-video")?.readyState >= 2')
+            self.click_control('pip-play')
+            self.assertTrue(evaluate(self.page, 'second.paused && !originalNode.paused && pausedVideo.paused'))
+        finally:
+            self.close_picker(picker)
 
     def test_05_cross_origin_capture_denial_uses_real_native_pip(self):
         evaluate(self.page, 'originalNode.src="http://localhost:8766/flower.mp4"')
@@ -204,12 +231,13 @@ class ExtensionTests(unittest.TestCase):
         }})()'''
         return evaluate(worker, expression)
 
-    def picker_target(self):
+    def picker_target(self, *, ready=True):
         deadline = time.monotonic() + 6
         while time.monotonic() < deadline:
             target = next((t for t in fetch(f'http://127.0.0.1:{PORT}/json/list') if t['url'].startswith(f'chrome-extension://{self.extension_id}/picker.html')), None)
             if target:
-                wait_for(target, 'document.body.dataset.ready==="true"')
+                if ready:
+                    wait_for(target, 'document.body?.dataset.ready==="true"')
                 return target
             time.sleep(.1)
         self.fail('Video chooser did not open')
@@ -226,6 +254,150 @@ class ExtensionTests(unittest.TestCase):
             self.assertFalse(evaluate(self.page, 'Boolean(documentPictureInPicture.window)'))
         finally:
             self.close_picker(picker)
+
+    def test_wait_for_late_playing_video_keeps_toolbar_activation(self):
+        evaluate(self.page, 'originalNode.pause(); originalNode.remove()')
+        self.activate()
+        worker = next(t for t in fetch(f'http://127.0.0.1:{PORT}/json/list')
+                      if t['url'] == f'chrome-extension://{self.extension_id}/background.js')
+        wait_for(worker, f'''(async () => {{
+          const [tab] = await chrome.tabs.query({{ url: {json.dumps(URL)} }});
+          const [context] = await chrome.scripting.executeScript({{
+            target: {{tabId:tab.id}}, func: () => Boolean(globalThis.IndependentPiPOpen)
+          }});
+          return context.result;
+        }})()''', timeout=1.5)
+        evaluate(self.page, 'document.body.append(originalNode); setTimeout(() => originalNode.play(), 350)')
+        wait_for(self.page, 'documentPictureInPicture.window?.document.querySelector("#pip-video")?.readyState >= 2', timeout=4)
+        self.assertFalse(any(t['url'].startswith(f'chrome-extension://{self.extension_id}/picker.html')
+                             for t in fetch(f'http://127.0.0.1:{PORT}/json/list')))
+        self.click_control('pip-play')
+        self.assertTrue(evaluate(self.page, 'originalNode.paused'))
+
+    def test_wait_expires_to_picker_if_video_never_loads(self):
+        evaluate(self.page, 'originalNode.removeAttribute("src"); originalNode.load()')
+        started = time.monotonic()
+        self.activate()
+        picker = self.picker_target(ready=False)
+        self.addCleanup(self.close_picker, picker)
+        elapsed = time.monotonic() - started
+        self.assertGreaterEqual(elapsed, 1.6)
+        self.assertLess(elapsed, 3.2)
+        wait_for(picker, 'document.body?.dataset.ready === "true"')
+        self.assertIn('Видео ещё не готово', evaluate(picker, 'document.querySelector("#videos").textContent'))
+        self.assertFalse(evaluate(self.page, 'Boolean(documentPictureInPicture.window)'))
+
+    def test_wait_can_be_disabled_in_options(self):
+        url = f'chrome-extension://{self.extension_id}/options.html'
+        target_id = rpc(self.browser, [{'method': 'Target.createTarget', 'params': {'url': url}}])[0]['result']['targetId']
+        self.addCleanup(rpc, self.browser, [{'method': 'Target.closeTarget', 'params': {'targetId': target_id}}])
+        options = next(t for t in fetch(f'http://127.0.0.1:{PORT}/json/list') if t['id'] == target_id)
+        wait_for(options, 'document.querySelector("#prefs-form")?.dataset.ready==="true"')
+        saved = evaluate(options, 'chrome.storage.local.get("pipSettings")')
+        self.addCleanup(evaluate, options, 'chrome.storage.local.remove("pipSettings")' if not saved
+                        else f'chrome.storage.local.set({json.dumps(saved)})')
+        self.click_control('wait-for-video', options)
+        self.click_control('prefs-save', options)
+        wait_for(options, 'document.querySelector("#prefs-status").textContent==="Сохранено"')
+        rpc(options['webSocketDebuggerUrl'], [{'method': 'Page.reload'}])
+        wait_for(options, 'document.querySelector("#prefs-form")?.dataset.ready==="true"')
+        self.assertFalse(evaluate(options, 'document.querySelector("#wait-for-video").checked'))
+        evaluate(self.page, 'originalNode.remove()')
+        started = time.monotonic()
+        self.activate()
+        picker = self.picker_target(ready=False)
+        self.addCleanup(self.close_picker, picker)
+        self.assertLess(time.monotonic() - started, 1.8)
+        evaluate(self.page, 'document.body.append(originalNode); originalNode.play()', True)
+        wait_for(self.page, 'originalNode.isConnected && !originalNode.paused')
+        self.assertFalse(evaluate(self.page, 'Boolean(documentPictureInPicture.window)'))
+
+    def test_picker_explains_unready_video_and_unscanned_frame(self):
+        evaluate(self.page, '''new Promise(resolve => {
+          originalNode.remove();
+          document.body.append(document.createElement('video'));
+          const frame = document.createElement('iframe');
+          frame.onload = resolve;
+          frame.src = 'http://localhost:8766/index.html';
+          document.body.append(frame);
+        })''')
+        self.activate()
+        picker = self.picker_target()
+        try:
+            message = evaluate(picker, 'document.querySelector("#videos").textContent')
+            self.assertIn('Видео ещё не готово', message)
+            self.assertIn('Недоступные встроенные фреймы', message)
+            self.assertFalse(evaluate(picker, 'Boolean(document.querySelector(".video"))'))
+        finally:
+            self.close_picker(picker)
+
+    def local_picker(self):
+        evaluate(self.page, 'originalNode.remove()')
+        self.activate()
+        picker = self.picker_target()
+        self.addCleanup(self.close_picker, picker)
+        return picker
+
+    def select_local_file(self, picker, path):
+        ws = picker['webSocketDebuggerUrl']
+        tree = rpc(ws, [{'method': 'DOM.getDocument', 'params': {'depth': -1}}])[0]['result']['root']
+        def find_input(node):
+            if node['nodeName'] == 'INPUT' and 'local-file' in node.get('attributes', []):
+                return node['backendNodeId']
+            return next((found for child in node.get('children', []) if (found := find_input(child))), None)
+        node_id = find_input(tree)
+        self.assertIsNotNone(node_id, 'Local file input is missing')
+        selected = rpc(ws, [{'method': 'DOM.setFileInputFiles', 'params': {'files': [str(path)], 'backendNodeId': node_id}}])[0]
+        self.assertTrue(selected['ok'], selected)
+
+    def drop_local_files(self, picker, *paths):
+        data = {'items': [], 'files': [str(path) for path in paths], 'dragOperationsMask': 1}
+        results = rpc(picker['webSocketDebuggerUrl'], [
+            {'method': 'Input.dispatchDragEvent', 'params': {'type': event, 'x': 60, 'y': 80, 'data': data}}
+            for event in ('dragEnter', 'dragOver', 'drop')
+        ])
+        self.assertTrue(all(result['ok'] for result in results), results)
+
+    def open_local_pip(self, picker):
+        wait_for(picker, 'document.querySelector("#local-open")?.disabled === false')
+        self.click_control('local-open', picker)
+        wait_for(picker, 'documentPictureInPicture.window?.document.querySelector("#pip-video")?.readyState >= 2')
+        wait_for(picker, 'documentPictureInPicture.window?.document.body.dataset.dragAvailable === "true"')
+
+    def test_local_mp4_file_opens_document_pip_and_controls_the_source(self):
+        picker = self.local_picker()
+        self.select_local_file(picker, ROOT / 'tests/fixtures/flower.mp4')
+        self.open_local_pip(picker)
+        state = evaluate(picker, '''(() => {
+          const source = document.querySelector('#local-video');
+          const preview = documentPictureInPicture.window.document.querySelector('#pip-video');
+          return {blob: source.currentSrc.startsWith('blob:chrome-extension://'), paused: source.paused,
+                  native: Boolean(document.pictureInPictureElement), tracks: preview.srcObject.getTracks().map(t => t.kind)};
+        })()''')
+        self.assertEqual(state, {'blob': True, 'paused': True, 'native': False, 'tracks': ['video']})
+        self.click_control('pip-play')
+        wait_for(picker, '!document.querySelector("#local-video").paused')
+        self.click_control('pip-close')
+        wait_for(picker, '!documentPictureInPicture.window && !document.querySelector("#local-video").paused')
+        self.open_local_pip(picker)
+
+    def test_local_drop_replaces_file_in_pip_and_handles_unsupported_files(self):
+        picker = self.local_picker()
+        mp4 = ROOT / 'tests/fixtures/flower.mp4'
+        webm = ROOT / 'tests/fixtures/flower.webm'
+        self.select_local_file(picker, mp4)
+        self.open_local_pip(picker)
+        self.drop_local_files(picker, mp4, webm)
+        wait_for(picker, 'document.querySelector("#local-status")?.textContent.includes("один файл")')
+        self.assertTrue(evaluate(picker, 'Boolean(documentPictureInPicture.window)'))
+        self.drop_local_files(picker, webm)
+        wait_for(picker, '!documentPictureInPicture.window && document.querySelector("#local-video")?.title === "flower.webm"')
+        self.open_local_pip(picker)
+        self.drop_local_files(picker, ROOT / 'tests/fixtures/index.html')
+        wait_for(picker, '!documentPictureInPicture.window && Boolean(document.querySelector("#local-video")?.error)')
+        self.assertTrue(evaluate(picker, 'document.querySelector("#local-open").disabled'))
+        self.select_local_file(picker, mp4)
+        self.open_local_pip(picker)
 
     def test_11_toggle_releases_tracks_and_can_reopen(self):
         self.activate()
@@ -267,6 +439,7 @@ class ExtensionTests(unittest.TestCase):
         picker = self.picker_target()
         try:
             self.assertEqual(evaluate(picker, 'document.querySelectorAll(".video").length'), 0)
+            self.assertIn('Запрещено открывать в PiP', evaluate(picker, 'document.querySelector("#videos").textContent'))
             self.assertFalse(evaluate(self.page, 'Boolean(documentPictureInPicture.window || document.pictureInPictureElement)'))
         finally:
             self.close_picker(picker)
@@ -397,7 +570,7 @@ class ExtensionTests(unittest.TestCase):
             self.assertLess(len(rates), len(range(25, 401, 5)))
             evaluate(options, 'document.querySelector("#prefs-reset").click()')
             wait_for(options, 'document.querySelector("#prefs-status").textContent==="Настройки сброшены"')
-            self.assertEqual(evaluate(options, 'chrome.storage.local.get("pipSettings")')['pipSettings'], {'speedMode': 'presets', 'speedStep': 0.05, 'customRates': [], 'autoHide': False, 'showSeekButtons': True})
+            self.assertEqual(evaluate(options, 'chrome.storage.local.get("pipSettings")')['pipSettings'], {'speedMode': 'presets', 'speedStep': 0.05, 'customRates': [], 'autoHide': False, 'showSeekButtons': True, 'waitForVideo': True})
             wait_for(pip, 'Array.from(document.querySelector("#pip-rate").options,o=>o.value).includes("1.15")')
         finally:
             rpc(self.browser, [{'method': 'Target.closeTarget', 'params': {'targetId': target_id}}])

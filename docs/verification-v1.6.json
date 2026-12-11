@@ -1,0 +1,188 @@
+{
+  "version": "1.6.0",
+  "passed": true,
+  "scope": "Focused regressions for changed playback, picker, local files, settings and window binding; not the full browser release suite.",
+  "generated_at": "2026-12-11T10:05:41.399998+04:00",
+  "browser": "Chrome/158.0.8127.108",
+  "headless": true,
+  "tests_run": 33,
+  "tests": [
+    {
+      "id": "test_extension.ExtensionTests.test_01_toolbar_opens_mirror_without_detaching_source",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_02_controls_change_master_not_an_independent_player",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_04_playing_video_wins_over_larger_paused_video",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_05_cross_origin_capture_denial_uses_real_native_pip",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_06_same_origin_iframe_video_is_discovered",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_07_open_shadow_root_video_is_discovered",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_10_no_video_opens_explicit_chooser",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_11_toggle_releases_tracks_and_can_reopen",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_13_opening_does_not_autoplay_paused_source",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_15_site_pip_disable_is_respected",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_21_options_save_validate_restore_and_reset_preferences",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_local_drop_replaces_file_in_pip_and_handles_unsupported_files",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_local_mp4_file_opens_document_pip_and_controls_the_source",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_multiple_playing_videos_open_picker_and_allow_explicit_selection",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_picker_explains_unready_video_and_unscanned_frame",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_wait_can_be_disabled_in_options",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_wait_expires_to_picker_if_video_never_loads",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_wait_for_late_playing_video_keeps_toolbar_activation",
+      "status": "passed"
+    },
+    {
+      "id": "test_v13.V13GrantedTests.test_42_current_tab_precedes_playing_remote_video_that_opens_from_real_click",
+      "status": "passed"
+    },
+    {
+      "id": "test_v13.V13GrantedTests.test_44_stale_video_does_not_open_a_different_player",
+      "status": "passed"
+    },
+    {
+      "id": "test_v13.V13Tests.test_45_repeated_toolbar_click_reuses_the_same_picker",
+      "status": "passed"
+    },
+    {
+      "id": "test_v13.V13GrantedTests.test_46_stale_selection_preserves_existing_pip",
+      "status": "passed"
+    },
+    {
+      "id": "test_v13.V13GrantedTests.test_48_selection_replaces_existing_pip_with_the_chosen_video",
+      "status": "passed"
+    },
+    {
+      "id": "test_v13.V13GrantedTests.test_50_selecting_existing_native_pip_keeps_it_open",
+      "status": "passed"
+    },
+    {
+      "id": "test_v13.V13GrantedTests.test_51_embedded_picker_opens_native_without_autoplay_and_toolbar_closes_it",
+      "status": "passed"
+    },
+    {
+      "id": "test_v13.V13GrantedTests.test_52_embedded_picker_respects_policy",
+      "status": "passed"
+    },
+    {
+      "id": "test_v13.V13GrantedTests.test_53_embedded_picker_rejects_selection_after_frame_navigation",
+      "status": "passed"
+    },
+    {
+      "id": "test_v13.V13GrantedTests.test_54_removed_embedded_source_does_not_consume_next_toolbar_click",
+      "status": "passed"
+    },
+    {
+      "id": "test_v13.V13GrantedTests.test_59_revoking_access_removes_remote_and_embedded_videos",
+      "status": "passed"
+    },
+    {
+      "id": "test_context_menu.ContextMenuTests.test_action_menu_routes_to_settings_and_explicit_picker",
+      "status": "passed"
+    },
+    {
+      "id": "test_picker_resilience.PickerResilienceTests.test_frozen_tab_does_not_block_healthy_video_results",
+      "status": "passed"
+    },
+    {
+      "id": "test_picker_resilience.PickerResilienceTests.test_worker_restart_during_list_recovers_without_raw_channel_error",
+      "status": "passed"
+    },
+    {
+      "id": "test_v14.V14Tests.test_62_slow_move_coalesces_positions_and_applies_final_release",
+      "status": "passed"
+    }
+  ],
+  "manifest_permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "contextMenus"
+  ],
+  "tested_code_sha256": {
+    "background/discovery.js": "3c45c8733c2871dc5bf42dcc103d6f4a9e2e09b36be62a6cde45e3093d73fbdc",
+    "background/menus.js": "7021a7b61c3dba6b9623563d45177bbf2da24d6a7c3b060bc12ad12228283239",
+    "background/messages.js": "9ae28597d4ff562e750ea65e0a5c6a7258f6f7d6f96c187a425889e2c9260fac",
+    "background/playback.js": "ae074bfdd6b2f0243bf6252c1444855ef4cb60e14c3876d5577fede5a546c0e3",
+    "background/windows.js": "d1e8873795d408402bffc2a0dd21f2b7a3142c3805ef3da31229a411a0e00aa6",
+    "background.js": "194a298c62aa7ce4bc494925141345b1ca2553566dba92634693ffa88913de4f",
+    "icons/pip-128.png": "29a8090cd500ef3fc082bc11af8440daf8fd93a081b53e69dd6dccbdda4290f7",
+    "icons/pip-16.png": "f232bc3cff5db18c64d35146da66a61c9eae462cb1a6cdfd52a9a48638d48a88",
+    "icons/pip-32.png": "f4233c2fee9975525956a5d31e75a31229a840f1b0a3876f77b2c493c89e2bc7",
+    "icons/pip-48.png": "8ce828effe878530dc48a6aa811d1385da284e885f6b969425ed150f1dd7fd02",
+    "launch.js": "2b6c746b01008c39c93c3cac1b8b921a317eb16e41c469ee80b66b0e525ba612",
+    "local-video.js": "c04c6d0019f7181c1e078d1de11132a8c61eb184ff88d8d2c1e8494f29fcbfd1",
+    "manifest.json": "5272fb5feb13138ab0b650ce416d7438eb7e78ecd63cab0d1c2347d0ad52ce68",
+    "media.js": "9d4fc4ae0849511aca10935196e423b5a421bd54b653944b1a10341fc01e3b38",
+    "options.css": "b4a20386d6b06eed6b9f0f122c56804521c0ca5cdad2c389e097dcf81837272f",
+    "options.html": "a19e7d9f39a0247cebc6bc3be40a107845f705ee2ac5fecec073aae465462253",
+    "options.js": "9ce410f8b90d3a4982cf1c26255d7fc4b09ad5dd13f62dfd862e659171406d5b",
+    "picker-client.js": "cfb11c3422f512999990753d69574480688ce625eaaec31d40a58d368835d461",
+    "picker.css": "a2e5c0c718d6be1356d7239aa313be7595cf748a88a5213444d74bf147f03879",
+    "picker.html": "7700e14cdb11feca665392ff1ef77f2aa078d4e4cf0acdc649e4ec33d1c2f6c8",
+    "picker.js": "2fe9bc7b83f0a1e4cc995e083a001b3d45fcb1e56bc82ef6f8fd0325aa5a6327",
+    "pip-drag.js": "e0595798e7d38f4a080e3923d800c32345fa52b2876392cdafbdb13ac3cda5d5",
+    "pip-frame.js": "a3f1d45087636cb3121faadb669467602bf29555d1508647d6454f94e75681d6",
+    "pip-view.js": "7288bc169a0ee39ec2670ecb34edce44855e4c7ff2e8e71c7d436c7b0fc4747f",
+    "pip.js": "ff09e74657becf48a268813dfabe94aa2bfa125526dbf7ce74004877eb6994f0",
+    "protocol.js": "12a0e5978f05e24d855aced25e3487261da9d83963d2387bc8e947090e2a7dbb",
+    "settings.js": "91b3c9d0815a964a861ef6fe71bbac085cc61cb43237a7119a3f8217105c1154"
+  },
+  "manual_unverified": [
+    "Live YouTube and other production sites",
+    "Physical Windows drag, operating-system hotkey and native consent dialogs",
+    "DRM and release archive"
+  ],
+  "local_package_checks": {
+    "node_unit_tests_passed": 18,
+    "python_ownership_tests_passed": 8,
+    "javascript_syntax_passed": true
+  }
+}

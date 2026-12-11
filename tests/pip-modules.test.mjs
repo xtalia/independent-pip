@@ -224,7 +224,7 @@ test('orchestrator uses both modules without delaying activation and releases on
     MediaStream: class { constructor(tracks) { this.tracks = tracks; } },
     MutationObserver: class { observe() {} disconnect() { disconnected = true; } },
     documentPictureInPicture: { requestWindow() { order.push('requestWindow'); return Promise.resolve(pipWindow); } },
-    IndependentPiPMedia: { collect: () => [source], id: () => 'source', allowed: () => true },
+    IndependentPiPMedia: { collect: () => [source], id: () => 'source', unavailableReason: () => undefined },
     IndependentPiPSettings: { defaults: {}, key: 'prefs', normalize: value => value, rates: prefs => prefs.rates || [1, 1.1, 2],
       read() { order.push('settings.read'); return Promise.resolve({}); } },
     chrome: { runtime: { sendMessage(message) { messages.push(message); return Promise.resolve({ ok: true }); } },

@@ -21,7 +21,7 @@
     }
   };
   // Call synchronously from the click handler. Never retry a playback side effect.
-  const select = (tabId, videoId) => chrome.runtime.sendMessage({ type: 'independent-pip:select', tabId, videoId }).catch(error => {
+  const select = (tabId, videoId, frame) => chrome.runtime.sendMessage({ type: 'independent-pip:select', tabId, videoId, frame }).catch(error => {
     if (channelClosed(error)) throw new Error('Ответ на открытие видео потерян. Проверь окно PiP и обнови список; команда не отправлялась повторно.', { cause: error });
     throw error;
   });

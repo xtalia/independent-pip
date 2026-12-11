@@ -1,4 +1,5 @@
 """Cross-tab picker regression: actual Chrome actions, media and pointer input."""
+import base64
 import json
 import hashlib
 import time
@@ -69,7 +70,7 @@ class V13Tests(base.ExtensionTests):
         while time.monotonic() < deadline:
             target = next((t for t in fetch(f'http://127.0.0.1:{PORT}/json/list') if t['url'].startswith(f'chrome-extension://{self.extension_id}/picker.html')), None)
             if target:
-                wait_for(target, 'document.body.dataset.ready === "true"')
+                wait_for(target, 'document.body?.dataset.ready === "true"')
                 return target
             time.sleep(.1)
         self.fail('No video picker opened after toolbar activation')
@@ -111,7 +112,7 @@ class V13Tests(base.ExtensionTests):
         self.activate()
         first = self.picker()
         self.activate()
-        time.sleep(.4)
+        wait_for(first, 'document.hasFocus()')
         pickers = [t for t in fetch(f'http://127.0.0.1:{PORT}/json/list') if t['url'].startswith(f'chrome-extension://{self.extension_id}/picker.html')]
         self.assertEqual([t['id'] for t in pickers], [first['id']])
 
@@ -124,23 +125,27 @@ class V13Tests(base.ExtensionTests):
         evaluate(target, 'document.title="Remote <img src=x onerror=alert(1)>";document.querySelector("video").play()', True)
         return target
 
-    def test_42_other_tab_playing_video_is_first_and_opens_from_real_click(self):
+    def test_42_current_tab_precedes_playing_remote_video_that_opens_from_real_click(self):
         remote = self.other_video()
         evaluate(self.page, 'originalNode.pause()')
         self.activate()
         picker = self.picker()
         self.assertTrue(evaluate(picker, 'document.querySelector("#access").hidden'))
         wait_for(picker, 'document.querySelectorAll(".video").length===2')
-        self.assertTrue(evaluate(picker, 'document.querySelector(".video").classList.contains("playing")'))
+        groups = evaluate(picker, '''Array.from(document.querySelectorAll('#videos section'), section => ({
+          heading: section.querySelector('h2').textContent,
+          playing: Array.from(section.querySelectorAll('.video'), video => video.classList.contains('playing'))
+        }))''')
+        self.assertEqual([group['playing'] for group in groups], [[False], [True]])
+        self.assertIn('Текущая вкладка', groups[0]['heading'])
+        self.assertIn('<img', groups[1]['heading'])
         self.assertEqual(evaluate(picker, 'document.querySelectorAll("#videos img").length'), 0)
-        self.assertIn('<img', evaluate(picker, 'document.querySelector(".video").textContent'))
-        import base64
         screenshot = rpc(picker['webSocketDebuggerUrl'], [{'method':'Page.captureScreenshot','params':{'format':'png'}}])[0]
         self.assertTrue(screenshot['ok'], screenshot)
         folder = self.original_root/'reports/screenshots'
         folder.mkdir(parents=True, exist_ok=True)
-        (folder/'picker-v1.3.png').write_bytes(base64.b64decode(screenshot['result']['data']))
-        self.click(picker, '.video')
+        (folder/'picker-grouped.png').write_bytes(base64.b64decode(screenshot['result']['data']))
+        self.click(picker, '.video.playing')
         wait_for(remote, 'documentPictureInPicture.window?.document.querySelector("#pip-video")?.readyState>=2')
         self.assertTrue(evaluate(self.page, 'originalNode.paused && !documentPictureInPicture.window'))
         self.assertEqual(evaluate(self.pip_target(), 'document.body.dataset.dragAvailable'), 'true')
@@ -155,7 +160,7 @@ for name in dir(base.ExtensionTests):
         setattr(V13Tests, name, None)
 
 class V13GrantedTests(V13Tests):
-    test_42_other_tab_playing_video_is_first_and_opens_from_real_click = V13Tests.test_42_other_tab_playing_video_is_first_and_opens_from_real_click
+    test_42_current_tab_precedes_playing_remote_video_that_opens_from_real_click = V13Tests.test_42_current_tab_precedes_playing_remote_video_that_opens_from_real_click
 
     def test_43_restricted_current_tab_offers_remote_video(self):
         remote = self.other_video('restricted-source')
@@ -252,15 +257,112 @@ class V13GrantedTests(V13Tests):
         self.assertFalse(any(t['id']==picker['id'] for t in fetch(f'http://127.0.0.1:{PORT}/json/list')))
         self.assertTrue(evaluate(self.page, 'document.pictureInPictureElement===originalNode'))
 
-    def test_59_revoking_access_removes_remote_videos(self):
+    def test_59_revoking_access_removes_remote_and_embedded_videos(self):
         remote = self.other_video('permission-source')
+        self.embedded_video()
         evaluate(self.page, 'originalNode.remove()')
         self.activate()
         picker = self.picker()
-        wait_for(picker, 'document.querySelectorAll(".video.playing").length===1 && document.querySelector("#access").hidden')
+        wait_for(picker, 'document.querySelectorAll(".video").length===2 && document.querySelector(".video[data-frame-host]") && document.querySelector("#access").hidden')
         evaluate(picker, 'chrome.permissions.remove({origins:["http://*/*","https://*/*"]})')
         wait_for(picker, 'document.body.dataset.ready==="true" && document.querySelectorAll(".video").length===0 && !document.querySelector("#access").hidden')
         self.assertTrue(evaluate(remote, '!document.querySelector("video").paused'))
+
+    def embedded_video(self, allow='picture-in-picture'):
+        evaluate(self.page, f'''new Promise(resolve => {{
+          originalNode.pause();
+          const frame = document.createElement('iframe');
+          frame.id = 'embedded';
+          frame.allow = {json.dumps(allow)};
+          frame.onload = resolve;
+          frame.src = 'http://localhost:8766/index.html?embedded';
+          document.body.append(frame);
+        }})''')
+
+    def evaluate_embedded(self, function):
+        worker = next(t for t in fetch(f'http://127.0.0.1:{PORT}/json/list')
+                      if t['type'] == 'service_worker' and self.extension_id in t['url'])
+        return evaluate(worker, f'''(async () => {{
+          const tab = (await chrome.tabs.query({{}})).find(t => t.url === {json.dumps(URL)});
+          const frames = await chrome.scripting.executeScript({{
+            target: {{tabId:tab.id,allFrames:true}},
+            func: () => location.hostname === 'localhost' ? ({function})() : null
+          }});
+          return frames.find(frame => frame.result != null)?.result;
+        }})()''')
+
+    def embedded_pip_state(self):
+        return self.evaluate_embedded('''() => ({
+          host:location.hostname, pip:Boolean(document.pictureInPictureElement),
+          paused:document.querySelector('#video-shadow')?.shadowRoot.querySelector('video').paused ?? document.querySelector('video').paused
+        })''')
+
+    def test_51_embedded_picker_opens_native_without_autoplay_and_toolbar_closes_it(self):
+        self.embedded_video()
+        self.evaluate_embedded('''() => {
+          const host = document.createElement('div');
+          host.id = 'video-shadow';
+          const video = document.querySelector('video');
+          document.body.append(host);
+          host.attachShadow({mode:'open'}).append(video);
+        }''')
+        evaluate(self.page, '''new Promise(resolve => {
+          const frame = document.createElement('iframe');
+          frame.onload = resolve;
+          frame.src = '/index.html?same-origin';
+          document.body.append(frame);
+        })''')
+        self.activate()
+        picker = self.picker()
+        native = '.video[data-frame-host]'
+        wait_for(picker, f'Boolean(document.querySelector({json.dumps(native)}))')
+        self.assertEqual(evaluate(picker, 'document.querySelectorAll(".video").length'), 3)
+        self.assertIn('Нативный PiP', evaluate(picker, f'document.querySelector({json.dumps(native)}).textContent'))
+        self.click(picker, native)
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline and any(t['id'] == picker['id'] for t in fetch(f'http://127.0.0.1:{PORT}/json/list')):
+            time.sleep(.1)
+        self.assertEqual(self.embedded_pip_state(), {'host': 'localhost', 'pip': True, 'paused': True})
+        self.assertFalse(evaluate(self.page, 'Boolean(documentPictureInPicture.window)'))
+        self.activate()
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline and self.embedded_pip_state()['pip']:
+            time.sleep(.1)
+        self.assertFalse(self.embedded_pip_state()['pip'])
+
+    def test_52_embedded_picker_respects_policy(self):
+        self.embedded_video("picture-in-picture 'none'")
+        self.activate()
+        picker = self.picker()
+        self.assertIn('Запрещено открывать в PiP', evaluate(picker, 'document.querySelector("#videos").textContent'))
+        self.assertEqual(evaluate(picker, 'document.querySelectorAll(".video").length'), 1)
+
+    def test_53_embedded_picker_rejects_selection_after_frame_navigation(self):
+        self.embedded_video()
+        self.activate()
+        picker = self.picker()
+        wait_for(picker, 'Boolean(document.querySelector(".video[data-frame-host]"))')
+        evaluate(self.page, '''new Promise(resolve => {
+          const frame = document.querySelector('#embedded');
+          frame.onload = resolve;
+          frame.src = 'http://localhost:8766/index.html?navigated';
+        })''')
+        self.click(picker, '.video[data-frame-host]')
+        wait_for(picker, 'document.querySelector("#status").textContent.includes("больше недоступно")')
+        self.assertFalse(self.embedded_pip_state()['pip'])
+
+    def test_54_removed_embedded_source_does_not_consume_next_toolbar_click(self):
+        self.embedded_video()
+        self.activate()
+        picker = self.picker()
+        self.click(picker, '.video[data-frame-host]')
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline and any(t['id'] == picker['id'] for t in fetch(f'http://127.0.0.1:{PORT}/json/list')):
+            time.sleep(.1)
+        self.assertTrue(self.embedded_pip_state()['pip'])
+        evaluate(self.page, 'document.querySelector("#embedded").remove(); originalNode.play()', True)
+        self.activate()
+        wait_for(self.page, 'documentPictureInPicture.window?.document.querySelector("#pip-video")?.readyState >= 2')
 
     def test_47_unsupported_current_video_offers_remote_playback(self):
         remote = self.other_video('unsupported-current')
@@ -273,7 +375,7 @@ class V13GrantedTests(V13Tests):
         wait_for(remote, 'documentPictureInPicture.window?.document.querySelector("#pip-video")?.readyState>=2')
         self.assertFalse(evaluate(self.page, 'Boolean(documentPictureInPicture.window || document.pictureInPictureElement)'))
 
-V13Tests.test_42_other_tab_playing_video_is_first_and_opens_from_real_click = None
+V13Tests.test_42_current_tab_precedes_playing_remote_video_that_opens_from_real_click = None
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

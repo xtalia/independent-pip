@@ -13,24 +13,27 @@
 - `background/playback.js` — запуск PiP и явное открытие picker; зависит от window ownership и контракта инъекции.
 - `background/messages.js` — единственный runtime router; зависит от discovery/playback/windows.
 - `background/menus.js` — native action menu, зависит только от playback и Chrome API настроек.
+- `pip-frame.js` — обнаружение отдельно доступных iframe и открытие/закрытие их нативного PiP. Document PiP остаётся только в верхнем документе.
 - `media.js` — обход DOM/open shadow/same-origin iframe, допустимость видео, WeakMap UUID.
 - `pip-view.js` — DOM/стили; `pip-drag.js` — жесты/очередь; `pip.js` — захват, source controls, обновления, cleanup.
 - `picker-client.js` — транспорт сообщений; `picker.js` — DOM, статусы, выбор пользователя.
+- `local-video.js` — выбирает один `File` в picker, держит один Blob URL и запускает Document PiP из клика в том же документе. Только доверенная страница picker может передать worker снимок окон для привязки своего локального PiP.
 - `settings.js` — нормализация/валидация настроек; `options.*` — форма редактирования.
 
 Циклические зависимости запрещены. Chrome API передаётся worker-модулям явно. Единственный worker namespace для собранных возможностей — `IndependentPiPWorker`; внутренние Map и локальные handlers не становятся ambient globals.
 
 ## Потоки
-1. Toolbar / Alt+Shift+P → playback → синхронно начатый executeScript → media → pip → view/drag. Старт API нельзя откладывать за await или Promise.then: нужна transient user activation.
-2. Нет подходящего играющего видео → переиспользуемый picker. ПКМ на значке → «Выбор видео» открывает его явно, независимо от playback, не закрывая существующий PiP. «Настройки» вызывает openOptionsPage.
-3. Picker list → client → messages → discovery → определения injected modules + список media. Поиск не включает play/PiP.
-4. Picker select → немедленный sendMessage → messages → playback.openTab → конкретный UUID. Устаревший выбор не переключает на другое видео и не закрывает рабочее окно до валидации.
+1. Toolbar / Alt+Shift+P → playback → синхронно начатый executeScript → media → pip → view/drag. При готовом источнике запрос PiP не откладывается за `await` или `Promise.then`.
+2. При незагруженном или ещё не появившемся видео toolbar может ждать в уже внедрённом скрипте до 2 секунд и только пока активен пользовательский жест. Тайм-аут, отключение ожидания, готовое видео на паузе или несколько играющих видео ведут к picker. ПКМ на значке открывает picker сразу, не закрывая существующий PiP.
+3. Picker list → client → messages → discovery → определения injected modules + список media. Поиск не включает play/PiP. Результаты сгруппированы по вкладкам, текущая всегда первая. Диагностика отделяет найденное, но недоступное видео от непроверенных фреймов.
+4. Picker select → немедленный sendMessage → messages → playback.openTab → конкретный UUID. Для видео из отдельного iframe также передаются `documentId` фрейма и верхнего документа; навигация не перенаправляет выбор на новый плеер. Устаревший выбор не закрывает рабочее окно.
 5. Pointer drag → PiP requestAnimationFrame → latest-position coalescing → сериализованный worker windows → проверенное chrome.windows.update. Start/end — барьеры, release отправляет конечную позицию. Playback rate не меняется.
 
 ## Lifecycle и ошибки picker
 MV3 worker может остановиться в любой момент. Глобальные переменные не считаются durable storage. Binding своего PiP — в storage.session; настройки — в storage.local; нет искусственного keepalive.
 
 Поиск ведётся максимум шестью concurrent workers, до двух секунд на вкладку и с общим бюджетом шесть секунд. Текущая вкладка и audible-вкладки идут первыми. Недоступная/замороженная/закрытая вкладка не блокирует здоровые; неполный результат помечается `incomplete`. Таймаут не отменяет Chrome executeScript: поздний результат игнорируется, инъекция только определяет функции и не начинает playback.
+Для iframe Chrome возвращает результаты инъекции одной пачкой. Если дочерний renderer не отвечает, могут быть потеряны результаты других iframe той же вкладки; результаты верхнего документа и других вкладок сохраняются, список помечается как частичный.
 
 После закрытия message channel клиент один раз повторяет только list. После повторного сбоя показывает понятное восстановительное действие, а не сырой текст Chrome. Select/open/toggle не повторяются: ответ мог потеряться уже после выполнения команды. Каждый принятый router запрос завершается `{ok:true,...}` или `{ok:false,message}`; неизвестные и чужие сообщения возвращают false.
 
@@ -38,7 +41,7 @@ MV3 worker может остановиться в любой момент. Гл�
 - Исходный video не отсоединяется, src не загружается во второй декодер, аудио остаётся у сайта. Mirror muted и содержит только video tracks. Cleanup закрывает только собственные ресурсы.
 - Required: activeTab, scripting, storage, contextMenus. Меню добавляется только в контекст action, не на сайты. HTTP/HTTPS host access остаётся optional, с отдельным пользовательским согласием.
 - Проверяются sender.id/URL, nonce/gesture/sequence, child-tab opener и принадлежность нового window. Нельзя двигать исходные/посторонние окна.
-- Нет DRM/policy/opt-out bypass. Cross-origin iframe и closed shadow исключены. Document PiP требует secure context и поддержку API; native fallback не обещает custom controls/captions.
+- Нет DRM/policy/opt-out bypass. Cross-origin iframe проверяется только после выдачи доступа к сайтам и в пределах разрешений Chrome; закрытый Shadow DOM недоступен. Document PiP требует верхнего документа и secure context; нативный режим не обещает custom controls/captions.
 - Заголовки/стандартные VTT cues вставляются как текст. DOM-субтитры сайтов и VOT — отдельные будущие задачи.
 
 ## Доказательства

@@ -40,8 +40,8 @@ class PickerResilienceTests(test_v13.V13GrantedTests):
             wait_for(picker, 'document.body.dataset.ready === "true"')
             status = evaluate(picker, 'document.querySelector("#status").textContent')
             self.assertNotIn('message channel closed', status)
-            self.assertIn('Играющие видео', status)
-            self.assertGreaterEqual(evaluate(picker, 'document.querySelectorAll(".video").length'), 1)
+            self.assertIn('Список частичный', status)
+            self.assertTrue(evaluate(picker, 'Boolean(document.querySelector("#videos section:first-child .video"))'))
         finally:
             rpc(remote['webSocketDebuggerUrl'], [{'method': 'Page.setWebLifecycleState', 'params': {'state': 'active'}}])
 

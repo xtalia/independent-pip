@@ -1,6 +1,6 @@
+'use strict';
 // Enhanced Picture-in-Picture controls for the source video.
-globalThis.IndependentPiPOpen = async (selectedId) => {
-  'use strict';
+globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title = document.title, windowSnapshot } = {}) => {
   const key = '__independentPiPState';
   const settings = globalThis.IndependentPiPSettings;
   let preferences = settings.normalize(settings.defaults);
@@ -9,29 +9,58 @@ globalThis.IndependentPiPOpen = async (selectedId) => {
     previous.window.close();
     return { ok: true, mode: 'closed' };
   }
+  if (!selectedId) {
+    const frame = globalThis.IndependentPiPFrame.take();
+    if (frame) return { ok: true, mode: 'close-frame', frame };
+  }
   let capture;
   let pipWindow;
   try {
     const media = globalThis.IndependentPiPMedia;
     const videos = media.collect();
-    const source = selectedId
-      ? videos.find(video => media.id(video) === selectedId)
-      : videos.filter(media.allowed).sort((a, b) => Number(media.playing(b)) - Number(media.playing(a)) || b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0];
-    if (selectedId && !source) throw new Error('Видео больше недоступно. Обнови список и выбери заново.');
-    const nativeSource = videos.find(video => video.ownerDocument.pictureInPictureElement === video);
-    if (!selectedId && nativeSource) {
-      await nativeSource.ownerDocument.exitPictureInPicture();
-      return { ok: true, mode: 'closed' };
+    let source;
+    if (selectedId) {
+      source = videos.find(video => media.id(video) === selectedId);
+      if (!source) throw new Error('Видео больше недоступно. Обнови список и выбери заново.');
+      if (!documentOnly && source.ownerDocument.pictureInPictureElement === source) return { ok: true, mode: 'native' };
+      const reason = media.unavailableReason(source);
+      if (reason === 'blocked') throw new Error('Видео больше недоступно: сайт или браузер запретил PiP.');
+      if (reason) throw new Error('Видео больше недоступно. Обнови список и выбери заново.');
+      if (previous?.window && !previous.window.closed) previous.window.close();
+    } else {
+      const nativeSource = videos.find(video => video.ownerDocument.pictureInPictureElement === video);
+      if (nativeSource) {
+        await nativeSource.ownerDocument.exitPictureInPicture();
+        return { ok: true, mode: 'closed' };
+      }
+      const choose = { ok: true, mode: 'choose' };
+      let deadline;
+      for (let candidates = videos; ; candidates = media.collect()) {
+        if (deadline !== undefined && !navigator.userActivation.isActive) return choose;
+        let loading = candidates.length === 0;
+        for (const video of candidates) {
+          const reason = media.unavailableReason(video);
+          if (reason === 'notReady') loading = true;
+          if (reason || !media.playing(video)) continue;
+          if (source) return choose;
+          source = video;
+        }
+        if (source) break;
+        // Once waiting, allow the page to start playback even if decoding already finished.
+        if (deadline === undefined) {
+          if (!loading || !navigator.userActivation.isActive) return choose;
+          deadline = performance.now() + 2000;
+          if (!(await settings.read().catch(() => null))?.waitForVideo) return choose;
+        }
+        const remaining = deadline - performance.now();
+        if (remaining <= 0) return choose;
+        await new Promise(resolve => setTimeout(resolve, Math.min(150, remaining)));
+      }
     }
-    if (!selectedId && (!source || !media.playing(source))) return { ok: true, mode: 'choose' };
-    if (source.ownerDocument.pictureInPictureElement === source) {
-      return { ok: true, mode: 'native' };
-    }
-    if (source.disablePictureInPicture) throw new Error('Сайт запретил Picture-in-Picture для этого видео.');
-    if (selectedId && !media.allowed(source)) throw new Error('Браузер или политика страницы запрещает Picture-in-Picture.');
-    if (selectedId && previous?.window && !previous.window.closed) previous.window.close();
     const nativePiP = async () => {
       capture?.getTracks().forEach(track => track.stop());
+      capture = undefined;
+      if (documentOnly) throw new Error('Chrome не смог открыть этот файл в расширенном PiP.');
       if (!source.ownerDocument.pictureInPictureEnabled || typeof source.requestPictureInPicture !== 'function') throw new Error('Браузер или политика страницы запрещает Picture-in-Picture.');
       await source.requestPictureInPicture();
       return { ok: true, mode: 'native' };
@@ -46,7 +75,7 @@ globalThis.IndependentPiPOpen = async (selectedId) => {
     const { preview, returnButton, closeButton, subtitles, seek, seekTooltip, timeLabel,
       back, play, forward, mute, volume, volumeControl, volumePopup, rate, status,
       rateForm, customRate, menuToggle, menu, optionsButton, populateRates, selectRate
-    } = globalThis.IndependentPiPView.create({ document: doc, title: document.title });
+    } = globalThis.IndependentPiPView.create({ document: doc, title });
     preview.srcObject = new MediaStream(capture.getVideoTracks());
     const abort = new AbortController();
     const nonce = crypto.randomUUID();
@@ -304,7 +333,12 @@ globalThis.IndependentPiPOpen = async (selectedId) => {
     }, { once: true });
     await preview.play();
     try {
-      const bound = await chrome.runtime.sendMessage({ type: 'independent-pip:bind', nonce });
+      const message = { type: 'independent-pip:bind', nonce };
+      if (windowSnapshot) {
+        message.priorWindowIds = await windowSnapshot;
+        if (!message.priorWindowIds || abort.signal.aborted) throw new Error('Окно PiP недоступно для перемещения');
+      }
+      const bound = await chrome.runtime.sendMessage(message);
       if (!abort.signal.aborted) {
         doc.body.dataset.dragAvailable = String(Boolean(bound?.ok));
         preview.title = bound?.ok ? 'Клик — пауза; удерживай и тяни — перемещение окна' : bound?.message || 'Перемещай окно за рамку Chrome';

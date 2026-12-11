@@ -38,3 +38,26 @@ test('action menus register settings and explicit chooser only in the toolbar co
   scope.IndependentPiPMenus.install(chrome);
   assert.deepEqual(items.map(item => [item.id, item.title, [...item.contexts]]), [['pip-settings', 'Настройки', ['action']], ['pip-picker', 'Выбор видео', ['action']]]);
 });
+
+test('a replaced iframe does not hide an unchanged sibling video from the picker', async () => {
+  const scope = load();
+  const main = { frameId: 0, documentId: 'main' };
+  const stable = { frameId: 2, documentId: 'stable' };
+  const removed = { frameId: 3, documentId: 'removed' };
+  const chrome = {
+    tabs: { query: async () => [{ id: 1, url: 'https://example.test/' }] },
+    permissions: { contains: async () => true },
+    scripting: {
+      async executeScript({ target, files }) {
+        if (target.documentIds?.includes(removed.documentId)) throw new Error('No document with ID removed');
+        if (files) return target.allFrames ? [main, stable, removed] : [main];
+        if (!target.allFrames) return [{ ...main, result: { videos: [], issues: [], inaccessibleFrame: true } }];
+        return [main, { ...stable, result: { host: 'player.example.test', videos: [{ id: 'video', playing: true }], issues: [] } }];
+      },
+    },
+  };
+  const discovery = scope.IndependentPiPDiscovery.create({ chrome, scripts: scope.IndependentPiPProtocol.scripts });
+  const result = await discovery.listVideos(1);
+  assert.equal(result.currentTab.videos[0]?.frameHost, 'player.example.test');
+  assert.equal(result.currentTab.videos[0]?.frame.documentId, stable.documentId);
+});
