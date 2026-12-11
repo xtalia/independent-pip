@@ -266,7 +266,8 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
     listen(source.textTracks, 'addtrack', update);
     listen(source.textTracks, 'removetrack', update);
     listen(source.textTracks, 'change', update);
-    listen(returnButton, 'click', () => { window.focus(); source.scrollIntoView({ block: 'center' }); pipWindow.close(); });
+    const returnToPage = () => { window.focus(); source.scrollIntoView({ block: 'center' }); pipWindow.close(); };
+    listen(returnButton, 'click', returnToPage);
     listen(closeButton, 'click', () => pipWindow.close());
     listen(doc, 'keydown', (event) => {
       if (event.key === 'Escape' && !volumePopup.hidden) {
@@ -301,9 +302,15 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
     if (source.ownerDocument.defaultView !== window) listen(source.ownerDocument.defaultView, 'pagehide', () => pipWindow.close());
     const state = { window: pipWindow, capture };
     globalThis[key] = state;
+    let removeSourceOverlay;
     const applyPreferences = (raw) => {
       if (abort.signal.aborted) return;
       preferences = settings.normalize(raw);
+      if (preferences.showSourceOverlay) removeSourceOverlay ??= globalThis.IndependentPiPSourceOverlay.show(source, returnToPage);
+      else if (removeSourceOverlay) {
+        removeSourceOverlay();
+        removeSourceOverlay = undefined;
+      }
       doc.body.dataset.autoHide = String(preferences.autoHide);
       back.hidden = forward.hidden = !preferences.showSeekButtons;
       positionVolume();
@@ -320,6 +327,7 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
       if (!abort.signal.aborted) { status.textContent = `Настройки не прочитаны: ${error.message || error}`; revealControls(); }
     });
     pipWindow.addEventListener('pagehide', () => {
+      removeSourceOverlay?.();
       observer.disconnect();
       dragController.cleanup();
       chrome.runtime.sendMessage({ type: 'independent-pip:release', nonce }).catch(() => {});

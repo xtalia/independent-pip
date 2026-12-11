@@ -16,6 +16,7 @@
 - `pip-frame.js` — обнаружение отдельно доступных iframe и открытие/закрытие их нативного PiP. Document PiP остаётся только в верхнем документе.
 - `media.js` — обход DOM/open shadow/same-origin iframe, допустимость видео, WeakMap UUID.
 - `pip-view.js` — DOM/стили; `pip-drag.js` — жесты/очередь; `pip.js` — захват, source controls, обновления, cleanup.
+- `pip-source-overlay.js` — опциональная накладка на исходном видео; не меняет DOM-узел и воспроизведение источника.
 - `picker-client.js` — транспорт сообщений; `picker.js` — DOM, статусы, выбор пользователя.
 - `local-video.js` — выбирает один `File` в picker, держит один Blob URL и запускает Document PiP из клика в том же документе. Только доверенная страница picker может передать worker снимок окон для привязки своего локального PiP.
 - `settings.js` — нормализация/валидация настроек; `options.*` — форма редактирования.

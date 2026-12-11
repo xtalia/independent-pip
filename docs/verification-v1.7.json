@@ -1,0 +1,69 @@
+{
+  "version": "1.7.0",
+  "passed": true,
+  "scope": "Focused overlay regressions",
+  "browser": "Chrome/158.0.8127.108",
+  "headless": true,
+  "generated_at": "2026-12-11T21:35:55.145628+04:00",
+  "tests_run": 7,
+  "tests": [
+    {
+      "id": "test_extension.ExtensionTests.test_source_overlay_returns_video_without_interrupting_playback",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_02_controls_change_master_not_an_independent_player",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_03_source_removal_closes_window_and_releases_capture",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_05_cross_origin_capture_denial_uses_real_native_pip",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_06_same_origin_iframe_video_is_discovered",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_21_options_save_validate_restore_and_reset_preferences",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_local_mp4_file_opens_document_pip_and_controls_the_source",
+      "status": "passed"
+    }
+  ],
+  "tested_code_sha256": {
+    "background/discovery.js": "3c45c8733c2871dc5bf42dcc103d6f4a9e2e09b36be62a6cde45e3093d73fbdc",
+    "background/menus.js": "7021a7b61c3dba6b9623563d45177bbf2da24d6a7c3b060bc12ad12228283239",
+    "background/messages.js": "9ae28597d4ff562e750ea65e0a5c6a7258f6f7d6f96c187a425889e2c9260fac",
+    "background/playback.js": "ae074bfdd6b2f0243bf6252c1444855ef4cb60e14c3876d5577fede5a546c0e3",
+    "background/windows.js": "d1e8873795d408402bffc2a0dd21f2b7a3142c3805ef3da31229a411a0e00aa6",
+    "background.js": "194a298c62aa7ce4bc494925141345b1ca2553566dba92634693ffa88913de4f",
+    "icons/pip-128.png": "29a8090cd500ef3fc082bc11af8440daf8fd93a081b53e69dd6dccbdda4290f7",
+    "icons/pip-16.png": "f232bc3cff5db18c64d35146da66a61c9eae462cb1a6cdfd52a9a48638d48a88",
+    "icons/pip-32.png": "f4233c2fee9975525956a5d31e75a31229a840f1b0a3876f77b2c493c89e2bc7",
+    "icons/pip-48.png": "8ce828effe878530dc48a6aa811d1385da284e885f6b969425ed150f1dd7fd02",
+    "launch.js": "2b6c746b01008c39c93c3cac1b8b921a317eb16e41c469ee80b66b0e525ba612",
+    "local-video.js": "c04c6d0019f7181c1e078d1de11132a8c61eb184ff88d8d2c1e8494f29fcbfd1",
+    "manifest.json": "bbf8fc5fd3d62c9a083091523ff8472e95a1ab5f299159cb29fac683dc2343cb",
+    "media.js": "9d4fc4ae0849511aca10935196e423b5a421bd54b653944b1a10341fc01e3b38",
+    "options.css": "b4a20386d6b06eed6b9f0f122c56804521c0ca5cdad2c389e097dcf81837272f",
+    "options.html": "668d504a4e1bf3ec5ef4ea542805924f4e23757b7606f7621f2f7b1988e3c81c",
+    "options.js": "1829c22e137db9350e348db64c2b12fc8da0e7cb922f9fab9df4e5af55ed4f4b",
+    "picker-client.js": "cfb11c3422f512999990753d69574480688ce625eaaec31d40a58d368835d461",
+    "picker.css": "a2e5c0c718d6be1356d7239aa313be7595cf748a88a5213444d74bf147f03879",
+    "picker.html": "4603d14dbf789fb78fd652bce9ad4fa46934c31d602f2b74ae3b624fcf1f20fc",
+    "picker.js": "2fe9bc7b83f0a1e4cc995e083a001b3d45fcb1e56bc82ef6f8fd0325aa5a6327",
+    "pip-drag.js": "e0595798e7d38f4a080e3923d800c32345fa52b2876392cdafbdb13ac3cda5d5",
+    "pip-frame.js": "a3f1d45087636cb3121faadb669467602bf29555d1508647d6454f94e75681d6",
+    "pip-source-overlay.js": "3980fa160b6e31203c688d637a02d4c5ddd95bff14cb4c274bbac08cf7e49968",
+    "pip-view.js": "7288bc169a0ee39ec2670ecb34edce44855e4c7ff2e8e71c7d436c7b0fc4747f",
+    "pip.js": "364a000e2e77b34d24cfb7157e670c42487dc93a65600f114a4db98e498ee471",
+    "protocol.js": "2d941c7aaa60c9eb40c57dddddcca80dbbfc165f943439ec4e7055413cfcc1b9",
+    "settings.js": "42e9e66a1cfe45dd3cd67f464ab99413f052fdac1853ae6f15265ad454a27708"
+  }
+}

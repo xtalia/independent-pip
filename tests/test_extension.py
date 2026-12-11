@@ -121,6 +121,52 @@ class ExtensionTests(unittest.TestCase):
         wait_for(self.page, '!documentPictureInPicture.window', timeout=3)
         self.assertEqual(evaluate(self.page, 'mirrorTrack.readyState'), 'ended')
 
+    def test_source_overlay_returns_video_without_interrupting_playback(self):
+        overlay = 'document.querySelector("[data-independent-pip-source-overlay]")'
+        url = f'chrome-extension://{self.extension_id}/options.html'
+        target_id = rpc(self.browser, [{'method': 'Target.createTarget', 'params': {'url': url}}])[0]['result']['targetId']
+        self.addCleanup(rpc, self.browser, [{'method': 'Target.closeTarget', 'params': {'targetId': target_id}}])
+        options = next(t for t in fetch(f'http://127.0.0.1:{PORT}/json/list') if t['id'] == target_id)
+        wait_for(options, 'document.querySelector("#prefs-form")?.dataset.ready==="true"')
+        saved = evaluate(options, 'chrome.storage.local.get("pipSettings")')
+        self.addCleanup(evaluate, options, 'chrome.storage.local.remove("pipSettings")' if not saved
+                        else f'chrome.storage.local.set({json.dumps(saved)})')
+        evaluate(options, 'chrome.storage.local.remove("pipSettings")')
+        rpc(options['webSocketDebuggerUrl'], [{'method': 'Page.reload'}])
+        wait_for(options, 'document.querySelector("#prefs-form")?.dataset.ready==="true"')
+        self.activate()
+        wait_for(self.page, 'documentPictureInPicture.window?.document.querySelector("#pip-video")?.readyState >= 2')
+        self.assertFalse(evaluate(self.page, f'Boolean({overlay})'))
+        self.click_control('show-source-overlay', options)
+        self.click_control('prefs-save', options)
+        wait_for(options, 'document.querySelector("#prefs-status").textContent==="Сохранено"')
+        rpc(self.page['webSocketDebuggerUrl'], [{'method': 'Page.bringToFront'}])
+        wait_for(self.page, f'{overlay}?.getBoundingClientRect().width > 0')
+        self.assertIn('Видео воспроизводится в PiP', evaluate(self.page, f'{overlay}.shadowRoot.textContent'))
+        self.assertTrue(evaluate(self.page, 'originalNode.parentNode === originalParent && !originalNode.paused'))
+        evaluate(self.page, 'originalNode.style.width="360px"')
+        wait_for(self.page, f'{overlay}?.getBoundingClientRect().width === originalNode.getBoundingClientRect().width')
+        evaluate(self.page, 'originalNode.style.transform="translateX(-120px)"')
+        wait_for(self.page, f'{overlay}?.hidden')
+        evaluate(self.page, 'originalNode.style.transform=""')
+        wait_for(self.page, f'{overlay}?.getBoundingClientRect().width > 0')
+        point = evaluate(self.page, f'(() => {{const r={overlay}.shadowRoot.querySelector("button").getBoundingClientRect();return {{x:r.x+r.width/2,y:r.y+r.height/2}};}})()')
+        results = rpc(self.page['webSocketDebuggerUrl'], [
+            {'method': 'Input.dispatchMouseEvent', 'params': {'type': event, 'button':'left', 'clickCount':1, **point}}
+            for event in ('mousePressed', 'mouseReleased')
+        ])
+        self.assertTrue(all(result['ok'] for result in results))
+        wait_for(self.page, f'!documentPictureInPicture.window && !{overlay}')
+        self.assertTrue(evaluate(self.page, 'originalNode.parentNode === originalParent && !originalNode.paused'))
+        self.activate()
+        wait_for(self.page, f'{overlay}?.getBoundingClientRect().width > 0')
+        evaluate(options, 'document.querySelector("#show-source-overlay").checked=false;document.querySelector("#prefs-form").requestSubmit()')
+        wait_for(self.page, f'Boolean(documentPictureInPicture.window) && !{overlay}')
+        evaluate(options, 'document.querySelector("#show-source-overlay").checked=true;document.querySelector("#prefs-form").requestSubmit()')
+        wait_for(self.page, f'{overlay}?.getBoundingClientRect().width > 0')
+        self.click_control('pip-close')
+        wait_for(self.page, f'!documentPictureInPicture.window && !{overlay}')
+
     def test_04_playing_video_wins_over_larger_paused_video(self):
         evaluate(self.page, 'window.second=originalNode.cloneNode();second.id="second";second.style.width="1100px";document.body.prepend(second)')
         wait_for(self.page, 'second.readyState>=2')
@@ -570,7 +616,7 @@ class ExtensionTests(unittest.TestCase):
             self.assertLess(len(rates), len(range(25, 401, 5)))
             evaluate(options, 'document.querySelector("#prefs-reset").click()')
             wait_for(options, 'document.querySelector("#prefs-status").textContent==="Настройки сброшены"')
-            self.assertEqual(evaluate(options, 'chrome.storage.local.get("pipSettings")')['pipSettings'], {'speedMode': 'presets', 'speedStep': 0.05, 'customRates': [], 'autoHide': False, 'showSeekButtons': True, 'waitForVideo': True})
+            self.assertEqual(evaluate(options, 'chrome.storage.local.get("pipSettings")')['pipSettings'], {'speedMode': 'presets', 'speedStep': 0.05, 'customRates': [], 'autoHide': False, 'showSeekButtons': True, 'waitForVideo': True, 'showSourceOverlay': False})
             wait_for(pip, 'Array.from(document.querySelector("#pip-rate").options,o=>o.value).includes("1.15")')
         finally:
             rpc(self.browser, [{'method': 'Target.closeTarget', 'params': {'targetId': target_id}}])

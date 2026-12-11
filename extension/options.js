@@ -8,6 +8,7 @@
   const autoHide = document.querySelector('#auto-hide');
   const showSeekButtons = document.querySelector('#show-seek-buttons');
   const waitForVideo = document.querySelector('#wait-for-video');
+  const showSourceOverlay = document.querySelector('#show-source-overlay');
   const status = document.querySelector('#prefs-status');
   const render = (prefs) => {
     mode.value = prefs.speedMode;
@@ -16,6 +17,7 @@
     autoHide.checked = prefs.autoHide;
     showSeekButtons.checked = prefs.showSeekButtons;
     waitForVideo.checked = prefs.waitForVideo;
+    showSourceOverlay.checked = prefs.showSourceOverlay;
   };
   const save = async (prefs, message) => {
     form.inert = true;
@@ -36,6 +38,7 @@
       await save(settings.normalize({
         speedMode: mode.value, speedStep: Number(step.value), customRates,
         autoHide: autoHide.checked, showSeekButtons: showSeekButtons.checked, waitForVideo: waitForVideo.checked,
+        showSourceOverlay: showSourceOverlay.checked,
       }), 'Сохранено');
     } catch (error) { status.textContent = `Ошибка: ${error.message || error}`; }
   });
