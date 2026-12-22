@@ -4,38 +4,75 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Independent PiP — настройки</title>
+  <link rel="stylesheet" href="ui.css">
   <link rel="stylesheet" href="options.css">
   <script src="settings.js" defer></script>
   <script src="options.js" defer></script>
 </head>
 <body>
   <main>
-    <p class="eyebrow">INDEPENDENT PiP</p>
-    <h1>Свой темп.</h1>
-    <p class="intro">Настрой скорости и панель управления. Всё сохраняется только в этом профиле Chrome.</p>
+    <header>
+      <span class="eyebrow">Independent PiP</span>
+      <h1>Настройки</h1>
+      <p class="hint">Изменения сохраняются только в этом профиле Chrome.</p>
+    </header>
     <form id="prefs-form">
-    <label for="speed-mode">Список скоростей</label>
-    <select id="speed-mode">
-      <option value="presets">Избранные: 0.5, 1, 1.10, 1.15, 1.25, 1.5, 2×</option>
-      <option value="step">Расширенный список с заданным шагом (0.25–4×)</option>
-    </select>
-      <label for="speed-step">Шаг списка скоростей</label>
-      <select id="speed-step"><option value="0.05">0.05× — подробный</option><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5× — компактный</option></select>
-      <p class="hint">Диапазон 0.25–4×. Скорость 1× доступна при любом шаге.</p>
-      <label for="custom-rates">Свои значения скорости</label>
-      <textarea id="custom-rates" rows="3" maxlength="1200" placeholder="1.1; 1.234; 1.777"></textarea>
-      <p class="hint">Разделяй значения пробелом, новой строкой или точкой с запятой. Допустима десятичная запятая: 1,234. Не более 64 значений.</p>
-      <label class="check"><input id="auto-hide" type="checkbox"> Скрывать controls при воспроизведении после 3 секунд бездействия</label>
-      <label class="check"><input id="show-seek-buttons" type="checkbox"> Показывать кнопки перемотки ⏪ / ⏩</label>
-      <p class="hint">На паузе, при фокусе клавиатуры или открытом меню controls остаются видимыми. По умолчанию автоскрытие выключено.</p>
-      <label class="check"><input id="wait-for-video" type="checkbox" aria-describedby="wait-for-video-hint"> Ждать загрузки видео перед выбором</label>
-      <p class="hint" id="wait-for-video-hint">Значок и горячая клавиша ждут до 2 секунд, если видео ещё не появилось или загружается. Если ничего не заиграло, откроется список.</p>
-      <label class="check"><input id="show-source-overlay" type="checkbox" aria-describedby="show-source-overlay-hint"> Показывать заглушку на месте видео в PiP</label>
-      <p class="hint" id="show-source-overlay-hint">Заглушка закрывает картинку на странице, не останавливая видео и звук. Кнопка «Вернуть на страницу» закрывает PiP.</p>
-      <div class="actions"><button type="submit" id="prefs-save">Сохранить</button><button type="button" id="prefs-reset">Сбросить</button></div>
-      <p id="prefs-status" role="status" aria-live="polite"></p>
+      <section aria-labelledby="launch-title">
+        <h2 id="launch-title">Запуск</h2>
+        <div class="panel">
+          <label class="row">
+            <span>Ждать загрузки видео<span class="hint" id="wait-for-video-hint">До 2 секунд при быстром запуске. Если видео не заиграло, откроется список.</span></span>
+            <input id="wait-for-video" type="checkbox" role="switch" aria-label="Ждать загрузки видео" aria-describedby="wait-for-video-hint">
+          </label>
+          <label class="row">
+            <span>Открывать PiP сразу по клику на значке<span class="hint" id="direct-toolbar-hint">Если играет одно видео, открывается PiP. Выключи, чтобы значок всегда показывал список.</span></span>
+            <input id="direct-toolbar" type="checkbox" role="switch" aria-label="Открывать PiP сразу по клику на значке" aria-describedby="direct-toolbar-hint">
+          </label>
+        </div>
+      </section>
+      <section aria-labelledby="interface-title">
+        <h2 id="interface-title">Интерфейс</h2>
+        <div class="panel">
+          <label class="row">Значки сайтов в списке видео <input id="show-favicons" type="checkbox" role="switch"></label>
+          <label class="row">
+            <span>Автоскрытие панели<span class="hint" id="auto-hide-hint">Через 3 секунды бездействия во время воспроизведения.</span></span>
+            <input id="auto-hide" type="checkbox" role="switch" aria-label="Автоскрытие панели" aria-describedby="auto-hide-hint">
+          </label>
+          <label class="row">Кнопки перемотки <input id="show-seek-buttons" type="checkbox" role="switch"></label>
+          <label class="row">
+            <span>Заглушка на странице<span class="hint" id="show-source-overlay-hint">Закрывает картинку, не останавливая видео и звук.</span></span>
+            <input id="show-source-overlay" type="checkbox" role="switch" aria-label="Заглушка на странице" aria-describedby="show-source-overlay-hint">
+          </label>
+        </div>
+      </section>
+      <section aria-labelledby="speeds-title">
+        <h2 id="speeds-title">Скорости</h2>
+        <div class="panel">
+          <div class="row speed-mode">
+            <label for="speed-mode">Список скоростей</label>
+            <select id="speed-mode">
+              <option value="presets">Избранные</option>
+              <option value="step">Расширенный</option>
+            </select>
+          </div>
+          <details class="advanced">
+            <summary>Шаг и свои скорости</summary>
+            <div class="fields">
+              <label for="speed-step">Шаг расширенного списка</label>
+              <select id="speed-step"><option value="0.05">0.05×</option><option value="0.1">0.10×</option><option value="0.25">0.25×</option><option value="0.5">0.50×</option></select>
+              <label for="custom-rates">Свои скорости</label>
+              <textarea id="custom-rates" rows="2" maxlength="1200" placeholder="1.1; 1.234; 1.777" aria-describedby="custom-rates-hint"></textarea>
+              <p class="hint" id="custom-rates-hint">От 0.25× до 4×. Разделяй числа пробелами или точкой с запятой; можно использовать десятичную запятую. Не более 64 значений.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+      <div class="form-end">
+        <button type="button" id="prefs-reset">Сбросить настройки</button>
+        <p id="prefs-status" role="status" aria-live="polite"></p>
+      </div>
     </form>
-    <footer>Открытие PiP не меняет текущую скорость видео. Точную скорость можно ввести и прямо в меню окна.</footer>
+    <footer><a href="https://github.com/xtalia/independent-pip" target="_blank" rel="noopener noreferrer">Репозиторий на GitHub</a></footer>
   </main>
 </body>
 </html>

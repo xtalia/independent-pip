@@ -41,6 +41,7 @@
     preview.id = 'pip-video';
     preview.muted = true;
     preview.playsInline = true;
+    preview.autoplay = true;
     const make = (tag, id, text) => {
       const element = doc.createElement(tag);
       if (id) element.id = id;

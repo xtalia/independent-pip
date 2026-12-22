@@ -107,14 +107,16 @@ class V13Tests(base.ExtensionTests):
         self.assertEqual(evaluate(self.pip_target(), 'document.body.dataset.dragAvailable'), 'true')
 
 
-    def test_45_repeated_toolbar_click_reuses_the_same_picker(self):
+    def test_45_toolbar_reopens_attached_picker_without_creating_a_tab(self):
         evaluate(self.page, 'originalNode.remove()')
         self.activate()
         first = self.picker()
+        self.close_picker(first)
+        self.assert_picker_dismissed(first)
         self.activate()
-        wait_for(first, 'document.hasFocus()')
-        pickers = [t for t in fetch(f'http://127.0.0.1:{PORT}/json/list') if t['url'].startswith(f'chrome-extension://{self.extension_id}/picker.html')]
-        self.assertEqual([t['id'] for t in pickers], [first['id']])
+        second = self.picker()
+        self.assertTrue(second['url'].endswith('/picker.html'))
+        self.assertEqual(evaluate(self.worker(), 'chrome.tabs.query({url:chrome.runtime.getURL("picker.html")}).then(tabs=>tabs.length)'), 0)
 
     def other_video(self, suffix='remote'):
         url = f'http://localhost:8766/?{suffix}'
@@ -133,13 +135,14 @@ class V13Tests(base.ExtensionTests):
         self.assertTrue(evaluate(picker, 'document.querySelector("#access").hidden'))
         wait_for(picker, 'document.querySelectorAll(".video").length===2')
         groups = evaluate(picker, '''Array.from(document.querySelectorAll('#videos section'), section => ({
-          heading: section.querySelector('h2').textContent,
-          playing: Array.from(section.querySelectorAll('.video'), video => video.classList.contains('playing'))
+          heading: section.querySelector('h2')?.textContent ?? null,
+          titles: Array.from(section.querySelectorAll('.video strong'), title => title.textContent),
+          playing: Array.from(section.querySelectorAll('.video-mark'), mark => mark.textContent)
         }))''')
-        self.assertEqual([group['playing'] for group in groups], [[False], [True]])
-        self.assertIn('Текущая вкладка', groups[0]['heading'])
-        self.assertIn('<img', groups[1]['heading'])
-        self.assertEqual(evaluate(picker, 'document.querySelectorAll("#videos img").length'), 0)
+        self.assertEqual([group['playing'] for group in groups], [['⏸'], ['▶']])
+        self.assertEqual([group['heading'] for group in groups], [None, None])
+        self.assertIn('<img', groups[1]['titles'][0])
+        self.assertEqual(evaluate(picker, 'document.querySelectorAll("#videos img:not(.video-favicon)").length'), 0)
         screenshot = rpc(picker['webSocketDebuggerUrl'], [{'method':'Page.captureScreenshot','params':{'format':'png'}}])[0]
         self.assertTrue(screenshot['ok'], screenshot)
         folder = self.original_root/'reports/screenshots'
@@ -168,10 +171,7 @@ class V13GrantedTests(V13Tests):
         tid = rpc(self.browser, [{'method':'Target.createTarget','params':{'url':'chrome://version/'}}])[0]['result']['targetId']
         self.extra_targets.append(tid)
         target = next(t for t in fetch(f'http://127.0.0.1:{PORT}/json/list') if t['id']==tid)
-        rpc(target['webSocketDebuggerUrl'], [{'method':'Page.bringToFront'}])
-        tabs = rpc(self.browser, [{'method':'Target.getTargets','params':{'filter':[{'exclude':False}]}}])[0]['result']['targetInfos']
-        wrapper = next(t for t in tabs if t['type']=='tab' and t['url']=='chrome://version/')
-        rpc(self.browser, [{'method':'Extensions.triggerAction','params':{'id':self.extension_id,'targetId':wrapper['targetId']}}])
+        self.activate(target)
         picker = self.picker()
         wait_for(picker, 'Boolean(document.querySelector(".video.playing"))')
         self.click(picker, '.video.playing')
@@ -204,10 +204,7 @@ class V13GrantedTests(V13Tests):
         evaluate(self.page, 'window.oldPip=documentPictureInPicture.window;window.oldTrack=oldPip.document.querySelector("#pip-video").srcObject.getVideoTracks()[0]')
         remote = self.other_video('stale-existing-picker')
         evaluate(remote, 'document.querySelector("video").remove()')
-        rpc(remote['webSocketDebuggerUrl'], [{'method':'Page.bringToFront'}])
-        tabs = rpc(self.browser, [{'method':'Target.getTargets','params':{'filter':[{'exclude':False}]}}])[0]['result']['targetInfos']
-        wrapper = next(t for t in tabs if t['type']=='tab' and t['url']==remote['url'])
-        rpc(self.browser, [{'method':'Extensions.triggerAction','params':{'id':self.extension_id,'targetId':wrapper['targetId']}}])
+        self.activate(remote)
         picker = self.picker()
         wait_for(picker, 'document.querySelectorAll(".video").length===2')
         evaluate(self.page, 'second.remove()')
@@ -223,10 +220,7 @@ class V13GrantedTests(V13Tests):
         evaluate(self.page, 'window.oldPip=documentPictureInPicture.window;window.oldTrack=oldPip.document.querySelector("#pip-video").srcObject.getVideoTracks()[0]')
         remote = self.other_video('replacement-picker')
         evaluate(remote, 'document.querySelector("video").remove()')
-        rpc(remote['webSocketDebuggerUrl'], [{'method':'Page.bringToFront'}])
-        tabs = rpc(self.browser, [{'method':'Target.getTargets','params':{'filter':[{'exclude':False}]}}])[0]['result']['targetInfos']
-        wrapper = next(t for t in tabs if t['type']=='tab' and t['url']==remote['url'])
-        rpc(self.browser, [{'method':'Extensions.triggerAction','params':{'id':self.extension_id,'targetId':wrapper['targetId']}}])
+        self.activate(remote)
         picker = self.picker()
         wait_for(picker, 'document.querySelectorAll(".video").length===2')
         self.assertIn('Second source', evaluate(picker, 'document.querySelector(".video:last-child").textContent'))
@@ -244,10 +238,7 @@ class V13GrantedTests(V13Tests):
         wait_for(self.page, 'document.pictureInPictureElement===originalNode')
         remote = self.other_video('native-picker')
         evaluate(remote, 'document.querySelector("video").remove()')
-        rpc(remote['webSocketDebuggerUrl'], [{'method':'Page.bringToFront'}])
-        tabs = rpc(self.browser, [{'method':'Target.getTargets','params':{'filter':[{'exclude':False}]}}])[0]['result']['targetInfos']
-        wrapper = next(t for t in tabs if t['type']=='tab' and t['url']==remote['url'])
-        rpc(self.browser, [{'method':'Extensions.triggerAction','params':{'id':self.extension_id,'targetId':wrapper['targetId']}}])
+        self.activate(remote)
         picker = self.picker()
         wait_for(picker, 'document.querySelectorAll(".video").length===1')
         self.click(picker, '.video')
@@ -317,7 +308,7 @@ class V13GrantedTests(V13Tests):
         native = '.video[data-frame-host]'
         wait_for(picker, f'Boolean(document.querySelector({json.dumps(native)}))')
         self.assertEqual(evaluate(picker, 'document.querySelectorAll(".video").length'), 3)
-        self.assertIn('Нативный PiP', evaluate(picker, f'document.querySelector({json.dumps(native)}).textContent'))
+        self.assertIn('Нативный PiP', evaluate(picker, f'document.querySelector({json.dumps(native)}).title'))
         self.click(picker, native)
         deadline = time.monotonic() + 5
         while time.monotonic() < deadline and any(t['id'] == picker['id'] for t in fetch(f'http://127.0.0.1:{PORT}/json/list')):

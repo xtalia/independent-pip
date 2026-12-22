@@ -61,14 +61,109 @@ class ExtensionTests(unittest.TestCase):
     def tearDown(self):
         evaluate(self.page, 'documentPictureInPicture.window?.close(); document.pictureInPictureElement ? document.exitPictureInPicture() : undefined', True)
 
-    def activate(self):
-        # A real toolbar click acts on the active tab; return from options first.
-        front = rpc(self.page['webSocketDebuggerUrl'], [{'method': 'Page.bringToFront'}])[0]
+    def activate(self, target=None, *, menu=False):
+        target = self.page if target is None else target
+        front = rpc(target['webSocketDebuggerUrl'], [{'method': 'Page.bringToFront'}])[0]
         self.assertTrue(front['ok'], front)
+        if menu:
+            worker = self.worker()
+            evaluate(worker, 'chrome.action.setPopup({popup:"picker.html"})')
+            self.addCleanup(evaluate, worker, 'chrome.action.setPopup({popup:""})')
         targets = rpc(self.browser, [{'method': 'Target.getTargets', 'params': {'filter': [{'exclude': False}]}}])[0]
-        tab_target = next(t for t in targets['result']['targetInfos'] if t['type'] == 'tab' and t['url'] == URL)
+        tab_target = next(t for t in targets['result']['targetInfos'] if t['type'] == 'tab' and t['url'] == target['url'])
         result = rpc(self.browser, [{'method': 'Extensions.triggerAction', 'params': {'id': self.extension_id, 'targetId': tab_target['targetId']}}])[0]
         self.assertTrue(result['ok'], result)
+
+    def test_default_toolbar_launches_playing_video_and_uses_popup_for_paused_video(self):
+        self.activate()
+        wait_for(self.page, 'documentPictureInPicture.window?.document.querySelector("#pip-video")?.readyState >= 2')
+        self.activate()
+        wait_for(self.page, '!documentPictureInPicture.window')
+        evaluate(self.page, 'originalNode.pause()')
+        self.activate()
+        picker = self.picker_target()
+        self.addCleanup(self.close_picker, picker)
+        self.assertTrue(picker['url'].endswith('/picker.html'))
+        self.assertEqual(evaluate(picker, 'document.querySelector(".video").textContent'), '⏸PiP laboratory')
+        self.assertEqual(evaluate(self.worker(), 'chrome.action.getPopup({})'), '')
+
+    def test_toolbar_click_opens_attached_menu_and_selects_its_video(self):
+        self.activate(menu=True)
+        picker = self.picker_target()
+        self.addCleanup(self.close_picker, picker)
+        self.assertTrue(picker['url'].endswith('/picker.html'))
+        self.assertFalse(evaluate(self.page, 'Boolean(documentPictureInPicture.window)'))
+        self.assertEqual(evaluate(self.worker(), 'chrome.tabs.query({url:chrome.runtime.getURL("picker.html")}).then(tabs=>tabs.length)'), 0)
+        self.assertEqual(evaluate(picker, 'document.querySelector(".video").textContent'), '▶PiP laboratory')
+        self.assertFalse(evaluate(picker, 'Boolean(document.querySelector("#videos h2"))'))
+        self.click_at(picker, '.video')
+        wait_for(self.page, 'documentPictureInPicture.window?.document.querySelector("#pip-video")?.readyState >= 2')
+        self.assert_picker_dismissed(picker)
+
+    def test_toolbar_menu_opens_local_player_in_a_regular_tab(self):
+        self.activate(menu=True)
+        picker = self.picker_target()
+        self.addCleanup(self.close_picker, picker)
+        self.click_control('local-choose', picker)
+        url = f'chrome-extension://{self.extension_id}/picker.html?local=1'
+        tab_id = wait_for(self.worker(), f'chrome.tabs.query({{url:{json.dumps(url)}}}).then(tabs=>tabs[0]?.id)')
+        self.addCleanup(evaluate, self.worker(), f'chrome.tabs.remove({tab_id})')
+        local = next(t for t in fetch(f'http://127.0.0.1:{PORT}/json/list') if t['url'] == url)
+        self.select_local_file(local, ROOT / 'tests/fixtures/flower.mp4')
+        self.open_local_pip(local)
+        self.assert_picker_dismissed(picker)
+
+    def test_toolbar_menu_grows_until_limit_and_keeps_actions_in_view(self):
+        self.activate(menu=True)
+        picker = self.picker_target()
+        self.addCleanup(self.close_picker, picker)
+        measure = '''(() => {
+          const pane = document.querySelector('.picker-content');
+          const footer = document.querySelector('.picker-footer');
+          const bounds = footer?.getBoundingClientRect();
+          return {
+            width: innerWidth, height: innerHeight, scrollable: pane?.scrollHeight > pane?.clientHeight,
+            footer: bounds ? [bounds.top, bounds.bottom] : null
+          };
+        })()'''
+        short = evaluate(picker, measure)
+        self.assertEqual(short['width'], 360)
+        self.assertLess(short['height'], 420)
+        self.assertFalse(short['scrollable'])
+        evaluate(self.page, '''(async () => {
+          const stream = new MediaStream(originalNode.captureStream().getVideoTracks());
+          await Promise.all(Array.from({length: 17}, (_, i) => {
+            const video = document.createElement('video');
+            video.title = `Тестовое видео ${i + 1}`;
+            video.muted = true;
+            video.srcObject = stream;
+            document.body.append(video);
+            return video.play();
+          }));
+        })()''')
+        self.click_control('refresh', picker)
+        wait_for(picker, 'document.querySelectorAll(".video").length === 18 && innerHeight === 420')
+        self.assertIn('Текущая вкладка', evaluate(picker, 'document.querySelector("#videos h2").textContent'))
+        long = evaluate(picker, measure)
+        self.assertEqual(long['width'], short['width'])
+        self.assertTrue(long['scrollable'])
+        self.assertLessEqual(long['footer'][1], long['height'])
+        self.assertTrue(evaluate(picker, '(() => {const pane=document.querySelector(".picker-content");pane.scrollTop=pane.scrollHeight;return pane.scrollTop>0})()'))
+        self.assertEqual(evaluate(picker, measure)['footer'], long['footer'])
+        self.click_control('picker-settings', picker)
+        self.assert_picker_dismissed(picker)
+        options = next(t for t in fetch(f'http://127.0.0.1:{PORT}/json/list')
+                       if t['url'] == f'chrome-extension://{self.extension_id}/options.html')
+        self.addCleanup(self.close_picker, options)
+        wait_for(options, 'document.querySelector("#prefs-form")?.dataset.ready === "true"')
+
+    def assert_picker_dismissed(self, picker):
+        deadline = time.monotonic() + 4
+        while time.monotonic() < deadline:
+            if not any(t['id'] == picker['id'] for t in fetch(f'http://127.0.0.1:{PORT}/json/list')):
+                return
+            time.sleep(.1)
+        self.fail('Toolbar popup stayed open after selection')
 
     def pip_target(self):
         for target in fetch(f'http://127.0.0.1:{PORT}/json/list'):
@@ -80,8 +175,11 @@ class ExtensionTests(unittest.TestCase):
     def click_control(self, element_id, target=None):
         if target is None:
             target = self.pip_target()
-        point = evaluate(target, f'(() => {{const e=document.getElementById({json.dumps(element_id)}); if(!e) return null; e.scrollIntoView({{block:"nearest"}}); const r=e.getBoundingClientRect(); return {{x:r.x+r.width/2,y:r.y+r.height/2}};}})()')
-        self.assertIsNotNone(point, f'Control is not implemented: {element_id}')
+        self.click_at(target, f'#{element_id}')
+
+    def click_at(self, target, selector):
+        point = evaluate(target, f'(() => {{const e=document.querySelector({json.dumps(selector)}); if(!e) return null; e.scrollIntoView({{block:"nearest"}}); const r=e.getBoundingClientRect(); return {{x:r.x+r.width/2,y:r.y+r.height/2}};}})()')
+        self.assertIsNotNone(point, f'Control is not implemented: {selector}')
         results = rpc(target['webSocketDebuggerUrl'], [
             {'method': 'Input.dispatchMouseEvent', 'params': {'type': 'mousePressed', 'button': 'left', 'clickCount': 1, **point}},
             {'method': 'Input.dispatchMouseEvent', 'params': {'type': 'mouseReleased', 'button': 'left', 'clickCount': 1, **point}},
@@ -138,7 +236,6 @@ class ExtensionTests(unittest.TestCase):
         wait_for(self.page, 'documentPictureInPicture.window?.document.querySelector("#pip-video")?.readyState >= 2')
         self.assertFalse(evaluate(self.page, f'Boolean({overlay})'))
         self.click_control('show-source-overlay', options)
-        self.click_control('prefs-save', options)
         wait_for(options, 'document.querySelector("#prefs-status").textContent==="Сохранено"')
         rpc(self.page['webSocketDebuggerUrl'], [{'method': 'Page.bringToFront'}])
         wait_for(self.page, f'{overlay}?.getBoundingClientRect().width > 0')
@@ -160,9 +257,9 @@ class ExtensionTests(unittest.TestCase):
         self.assertTrue(evaluate(self.page, 'originalNode.parentNode === originalParent && !originalNode.paused'))
         self.activate()
         wait_for(self.page, f'{overlay}?.getBoundingClientRect().width > 0')
-        evaluate(options, 'document.querySelector("#show-source-overlay").checked=false;document.querySelector("#prefs-form").requestSubmit()')
+        evaluate(options, 'document.querySelector("#show-source-overlay").click()')
         wait_for(self.page, f'Boolean(documentPictureInPicture.window) && !{overlay}')
-        evaluate(options, 'document.querySelector("#show-source-overlay").checked=true;document.querySelector("#prefs-form").requestSubmit()')
+        evaluate(options, 'document.querySelector("#show-source-overlay").click()')
         wait_for(self.page, f'{overlay}?.getBoundingClientRect().width > 0')
         self.click_control('pip-close')
         wait_for(self.page, f'!documentPictureInPicture.window && !{overlay}')
@@ -182,6 +279,7 @@ class ExtensionTests(unittest.TestCase):
           second.muted=true;
           window.pausedVideo=originalNode.cloneNode();
           pausedVideo.setAttribute('aria-label', 'Paused video');
+          pausedVideo.autoplay=false;
           document.body.prepend(pausedVideo, second);
           await second.play();
         })()''', True)
@@ -269,13 +367,15 @@ class ExtensionTests(unittest.TestCase):
         key('Escape', 27)
         wait_for(self.page, '!documentPictureInPicture.window')
 
+    def worker(self):
+        return next(t for t in fetch(f'http://127.0.0.1:{PORT}/json/list') if t['type'] == 'service_worker' and t['url'] == f'chrome-extension://{self.extension_id}/background.js')
+
     def action_state(self):
-        worker = next(t for t in fetch(f'http://127.0.0.1:{PORT}/json/list') if t['type'] == 'service_worker' and t['url'] == f'chrome-extension://{self.extension_id}/background.js')
         expression = f'''(async () => {{
           const tab=(await chrome.tabs.query({{}})).find(t=>t.url==={json.dumps(URL)});
           return {{badge:await chrome.action.getBadgeText({{tabId:tab.id}}),title:await chrome.action.getTitle({{tabId:tab.id}})}};
         }})()'''
-        return evaluate(worker, expression)
+        return evaluate(self.worker(), expression)
 
     def picker_target(self, *, ready=True):
         deadline = time.monotonic() + 6
@@ -321,6 +421,7 @@ class ExtensionTests(unittest.TestCase):
         self.assertTrue(evaluate(self.page, 'originalNode.paused'))
 
     def test_wait_expires_to_picker_if_video_never_loads(self):
+        src = evaluate(self.page, 'originalNode.getAttribute("src")')
         evaluate(self.page, 'originalNode.removeAttribute("src"); originalNode.load()')
         started = time.monotonic()
         self.activate()
@@ -330,8 +431,17 @@ class ExtensionTests(unittest.TestCase):
         self.assertGreaterEqual(elapsed, 1.6)
         self.assertLess(elapsed, 3.2)
         wait_for(picker, 'document.body?.dataset.ready === "true"')
-        self.assertIn('Видео ещё не готово', evaluate(picker, 'document.querySelector("#videos").textContent'))
-        self.assertFalse(evaluate(self.page, 'Boolean(documentPictureInPicture.window)'))
+        self.assertIn('Видео ещё не готово', evaluate(picker, 'document.querySelector(".video[aria-disabled=true]").title'))
+        self.assertEqual(evaluate(picker, 'document.querySelector(".video[aria-disabled=true] .video-mark").textContent'), '⏳')
+        self.click_at(picker, '.video[aria-disabled=true]')
+        self.assertFalse(evaluate(self.page, 'Boolean(documentPictureInPicture.window || document.pictureInPictureElement)'))
+        self.assertEqual(evaluate(picker, 'document.querySelector("#status").textContent'), 'Доступных HTML5-видео не найдено.')
+        evaluate(self.page, f'originalNode.src={json.dumps(src)}; originalNode.play()', True)
+        wait_for(self.page, 'originalNode.readyState >= 2')
+        self.click_control('refresh', picker)
+        wait_for(picker, 'Boolean(document.querySelector(".video.playing:not([aria-disabled])"))')
+        self.click_at(picker, '.video')
+        wait_for(self.page, 'documentPictureInPicture.window?.document.querySelector("#pip-video")?.readyState >= 2')
 
     def test_wait_can_be_disabled_in_options(self):
         url = f'chrome-extension://{self.extension_id}/options.html'
@@ -343,7 +453,6 @@ class ExtensionTests(unittest.TestCase):
         self.addCleanup(evaluate, options, 'chrome.storage.local.remove("pipSettings")' if not saved
                         else f'chrome.storage.local.set({json.dumps(saved)})')
         self.click_control('wait-for-video', options)
-        self.click_control('prefs-save', options)
         wait_for(options, 'document.querySelector("#prefs-status").textContent==="Сохранено"')
         rpc(options['webSocketDebuggerUrl'], [{'method': 'Page.reload'}])
         wait_for(options, 'document.querySelector("#prefs-form")?.dataset.ready==="true"')
@@ -371,18 +480,20 @@ class ExtensionTests(unittest.TestCase):
         picker = self.picker_target()
         try:
             message = evaluate(picker, 'document.querySelector("#videos").textContent')
-            self.assertIn('Видео ещё не готово', message)
+            self.assertNotIn('Видео ещё не готово', message)
+            self.assertIn('Запусти его на странице и обнови список', evaluate(picker, 'document.querySelector(".video[aria-disabled=true]").title'))
             self.assertIn('Недоступные встроенные фреймы', message)
-            self.assertFalse(evaluate(picker, 'Boolean(document.querySelector(".video"))'))
+            self.assertFalse(evaluate(picker, 'Boolean(document.querySelector(".video:not([aria-disabled])"))'))
         finally:
             self.close_picker(picker)
 
     def local_picker(self):
-        evaluate(self.page, 'originalNode.remove()')
-        self.activate()
-        picker = self.picker_target()
-        self.addCleanup(self.close_picker, picker)
-        return picker
+        url = f'chrome-extension://{self.extension_id}/picker.html?local=1'
+        target = rpc(self.browser, [{'method': 'Target.createTarget', 'params': {'url': url}}])[0]
+        self.assertTrue(target['ok'], target)
+        target_id = target['result']['targetId']
+        self.addCleanup(rpc, self.browser, [{'method': 'Target.closeTarget', 'params': {'targetId': target_id}}])
+        return next(t for t in fetch(f'http://127.0.0.1:{PORT}/json/list') if t['id'] == target_id)
 
     def select_local_file(self, picker, path):
         ws = picker['webSocketDebuggerUrl']
@@ -593,20 +704,39 @@ class ExtensionTests(unittest.TestCase):
         options = next(t for t in fetch(f'http://127.0.0.1:{PORT}/json/list') if t['id'] == target_id)
         try:
             wait_for(options, 'document.querySelector("#prefs-form")?.dataset.ready==="true"')
-            evaluate(options, 'document.querySelector("#speed-mode").value="step";document.querySelector("#speed-step").value="0.1";document.querySelector("#custom-rates").value="1.234; 1,777";document.querySelector("#auto-hide").checked=false;document.querySelector("#prefs-form").requestSubmit()')
+            evaluate(options, 'document.querySelector("#speed-mode").value="step";document.querySelector("#speed-step").value="0.1";document.querySelector("#custom-rates").value="1.234; 1,777";document.querySelector("#auto-hide").checked=false;document.querySelector("#direct-toolbar").checked=false;document.querySelector("#custom-rates").dispatchEvent(new Event("change",{bubbles:true}))')
             wait_for(options, 'document.querySelector("#prefs-status").textContent==="Сохранено"')
             saved = evaluate(options, 'chrome.storage.local.get("pipSettings")')['pipSettings']
+            self.assertFalse(saved['directToolbar'])
             self.assertEqual(saved['speedStep'], 0.1)
             self.assertEqual(saved['customRates'], [1.234, 1.777])
             self.assertFalse(saved['autoHide'])
-            evaluate(options, 'document.querySelector("#custom-rates").value="1.234; bad";document.querySelector("#prefs-form").requestSubmit()')
+            evaluate(options, 'document.querySelector("#custom-rates").value="1.234; bad";document.querySelector("#custom-rates").dispatchEvent(new Event("change",{bubbles:true}))')
             wait_for(options, 'document.querySelector("#prefs-status").textContent.startsWith("Ошибка:")')
             self.assertEqual(evaluate(options, 'chrome.storage.local.get("pipSettings")')['pipSettings'], saved)
             rpc(options['webSocketDebuggerUrl'], [{'method': 'Page.reload'}])
             wait_for(options, 'document.querySelector("#prefs-form")?.dataset.ready==="true"')
             self.assertEqual(evaluate(options, 'document.querySelector("#speed-step").value'), '0.1')
             self.assertFalse(evaluate(options, 'document.querySelector("#auto-hide").checked'))
+            wait_for(self.worker(), 'chrome.action.getPopup({}).then(url => url.endsWith("/picker.html"))')
             self.activate()
+            picker = self.picker_target()
+            palette = {}
+            for scheme in ('light', 'dark'):
+                results = rpc(picker['webSocketDebuggerUrl'], [
+                    {'method': 'Emulation.setEmulatedMedia',
+                     'params': {'features': [{'name': 'prefers-color-scheme', 'value': scheme}]}},
+                    {'method': 'Runtime.evaluate', 'params': {'returnByValue': True, 'expression': '''[
+                      getComputedStyle(document.documentElement).backgroundColor,
+                      getComputedStyle(document.querySelector('.video.playing')).backgroundColor
+                    ]'''}},
+                ])
+                self.assertTrue(all(result['ok'] for result in results), results)
+                palette[scheme] = results[1]['result']['result']['value']
+            self.assertNotEqual(palette['light'][0], palette['dark'][0])
+            self.assertNotEqual(palette['light'][1], palette['dark'][1])
+            self.assertFalse(evaluate(self.page, 'Boolean(documentPictureInPicture.window)'))
+            self.click_at(picker, '.video')
             wait_for(self.page, 'Boolean(documentPictureInPicture.window?.document.querySelector("#pip-rate"))')
             pip = self.pip_target()
             wait_for(pip, 'Array.from(document.querySelector("#pip-rate").options,o=>o.value).includes("1.777")')
@@ -616,7 +746,8 @@ class ExtensionTests(unittest.TestCase):
             self.assertLess(len(rates), len(range(25, 401, 5)))
             evaluate(options, 'document.querySelector("#prefs-reset").click()')
             wait_for(options, 'document.querySelector("#prefs-status").textContent==="Настройки сброшены"')
-            self.assertEqual(evaluate(options, 'chrome.storage.local.get("pipSettings")')['pipSettings'], {'speedMode': 'presets', 'speedStep': 0.05, 'customRates': [], 'autoHide': False, 'showSeekButtons': True, 'waitForVideo': True, 'showSourceOverlay': False})
+            self.assertEqual(evaluate(options, 'chrome.storage.local.get("pipSettings")')['pipSettings'], {'speedMode': 'presets', 'speedStep': 0.05, 'customRates': [], 'autoHide': False, 'showSeekButtons': True, 'waitForVideo': True, 'showSourceOverlay': False, 'directToolbar': True, 'showFavicons': False})
+            wait_for(self.worker(), 'chrome.action.getPopup({}).then(url => url === "")')
             wait_for(pip, 'Array.from(document.querySelector("#pip-rate").options,o=>o.value).includes("1.15")')
         finally:
             rpc(self.browser, [{'method': 'Target.closeTarget', 'params': {'targetId': target_id}}])

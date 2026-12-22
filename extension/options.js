@@ -9,7 +9,10 @@
   const showSeekButtons = document.querySelector('#show-seek-buttons');
   const waitForVideo = document.querySelector('#wait-for-video');
   const showSourceOverlay = document.querySelector('#show-source-overlay');
+  const directToolbar = document.querySelector('#direct-toolbar');
+  const showFavicons = document.querySelector('#show-favicons');
   const status = document.querySelector('#prefs-status');
+  let saved;
   const render = (prefs) => {
     mode.value = prefs.speedMode;
     step.value = String(prefs.speedStep);
@@ -18,34 +21,56 @@
     showSeekButtons.checked = prefs.showSeekButtons;
     waitForVideo.checked = prefs.waitForVideo;
     showSourceOverlay.checked = prefs.showSourceOverlay;
+    directToolbar.checked = prefs.directToolbar;
+    showFavicons.checked = prefs.showFavicons;
   };
-  const save = async (prefs, message) => {
-    form.inert = true;
-    try {
-      await chrome.storage.local.set({ [settings.key]: prefs });
-      render(prefs);
-      status.textContent = message;
-    } catch (error) { status.textContent = `Ошибка: ${error.message || error}`; }
-    finally { form.inert = false; }
+  let pending = Promise.resolve();
+  const save = (prefs, message, reset = false) => {
+    saved = prefs;
+    if (reset) render(prefs);
+    pending = pending.then(async () => {
+      try {
+        await chrome.storage.local.set({ [settings.key]: prefs });
+        if (saved === prefs) status.textContent = message;
+      } catch (error) {
+        if (saved === prefs) status.textContent = `Ошибка: ${error.message || error}`;
+      }
+    });
   };
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
+  form.addEventListener('submit', event => event.preventDefault());
+  form.addEventListener('change', (event) => {
     try {
-      const tokens = custom.value.trim() ? custom.value.trim().split(/[;\s]+/) : [];
-      if (tokens.length > 64) throw new Error('Можно задать не более 64 значений');
-      const customRates = [...new Set(tokens.map(settings.parseRate))].sort((a, b) => a - b);
+      if (event.target === showFavicons && showFavicons.checked) {
+        chrome.permissions.request({ permissions: ['favicon'] }).then(granted => {
+          if (!granted) showFavicons.checked = false;
+          save({ ...saved, showFavicons: showFavicons.checked }, granted ? 'Сохранено' : 'Доступ к значкам не предоставлен');
+        }, error => {
+          showFavicons.checked = false;
+          status.textContent = `Ошибка: ${error.message}`;
+        });
+        return;
+      }
+      let customRates = saved.customRates;
+      if (event.target === custom) {
+        const tokens = custom.value.trim() ? custom.value.trim().split(/[;\s]+/) : [];
+        if (tokens.length > 64) throw new Error('Можно задать не более 64 значений');
+        customRates = tokens.map(settings.parseRate);
+      }
       if (![0.05, 0.1, 0.25, 0.5].includes(Number(step.value))) throw new Error('Выбери допустимый шаг');
-      await save(settings.normalize({
+      save(settings.normalize({
         speedMode: mode.value, speedStep: Number(step.value), customRates,
         autoHide: autoHide.checked, showSeekButtons: showSeekButtons.checked, waitForVideo: waitForVideo.checked,
         showSourceOverlay: showSourceOverlay.checked,
+        directToolbar: directToolbar.checked,
+        showFavicons: showFavicons.checked,
       }), 'Сохранено');
     } catch (error) { status.textContent = `Ошибка: ${error.message || error}`; }
   });
-  document.querySelector('#prefs-reset').addEventListener('click', () => save(settings.normalize(settings.defaults), 'Настройки сброшены'));
+  document.querySelector('#prefs-reset').addEventListener('click', () => save(settings.normalize(settings.defaults), 'Настройки сброшены', true));
   form.inert = true;
   try {
-    render(await settings.read());
+    saved = await settings.read();
+    render(saved);
     form.dataset.ready = 'true';
     form.inert = false;
   } catch (error) { status.textContent = `Ошибка чтения настроек: ${error.message || error}`; }

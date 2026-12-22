@@ -1,6 +1,7 @@
 // Bounded cross-tab discovery. Unresponsive renderers cannot hold the result channel.
 (() => {
   'use strict';
+  const rank = video => video.playing ? 0 : video.notReady ? 2 : 1;
   const create = ({ chrome, scripts }) => {
     async function listVideos(sourceTabId) {
       const tabs = await chrome.tabs.query({});
@@ -57,9 +58,10 @@
             for (const video of result.videos) videos.push({ ...video, frame, frameHost: result.host });
             for (const issue of result.issues) if (!issues.includes(issue)) issues.push(issue);
           }
-          videos.sort((a, b) => Number(b.playing) - Number(a.playing));
-          if (tab.id === sourceTabId && !videos.length && inaccessibleFrame && !scannedFrame) issues.push('inaccessibleFrame');
-          const group = { tabId: tab.id, tabTitle: tab.title, site: tab.url ? new URL(tab.url).host : '', videos, issues };
+          videos.sort((a, b) => rank(a) - rank(b));
+          if (tab.id === sourceTabId && inaccessibleFrame && !scannedFrame && videos.every(video => video.notReady)) issues.push('inaccessibleFrame');
+          const group = { tabId: tab.id, tabTitle: tab.title, site: tab.url ? new URL(tab.url).host : '',
+            pageUrl: tab.url, videos, issues };
           if (tab.id === sourceTabId) currentTab = group;
           else if (videos.length || issues.length) otherTabs.push(group);
         }

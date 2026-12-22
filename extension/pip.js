@@ -77,6 +77,7 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
       rateForm, customRate, menuToggle, menu, optionsButton, populateRates, selectRate
     } = globalThis.IndependentPiPView.create({ document: doc, title });
     preview.srcObject = new MediaStream(capture.getVideoTracks());
+    let frameRequest;
     const abort = new AbortController();
     const nonce = crypto.randomUUID();
     const listen = (target, type, handler) => target.addEventListener(type, handler, { signal: abort.signal });
@@ -335,11 +336,33 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
       pipWindow.clearTimeout(volumeHideTimer);
       chrome.storage.onChanged.removeListener(storageChanged);
       abort.abort();
+      if (frameRequest !== undefined) source.cancelVideoFrameCallback(frameRequest);
       capture.getTracks().forEach(track => track.stop());
       preview.srcObject = null;
       if (globalThis[key] === state) delete globalThis[key];
     }, { once: true });
     await preview.play();
+    const captureRate = stream => stream.getVideoTracks()[0]?.getCapabilities().frameRate?.max;
+    // Blink can start at its 30 FPS default before it knows the video rate.
+    // Keep the first mirror usable; refresh that capture once a frame is presented.
+    if (!abort.signal.aborted && captureRate(capture) === 30) {
+      frameRequest = source.requestVideoFrameCallback(() => {
+        frameRequest = undefined;
+        if (abort.signal.aborted || pipWindow.closed) return;
+        let next;
+        try { next = source.captureStream(); }
+        catch { return; } // The existing mirror is still valid.
+        const rate = captureRate(next);
+        if (!rate || rate === 30) {
+          next.getTracks().forEach(track => track.stop());
+          return;
+        }
+        const prior = capture;
+        capture = state.capture = next;
+        preview.srcObject = new MediaStream(next.getVideoTracks());
+        prior.getTracks().forEach(track => track.stop());
+      });
+    }
     try {
       const message = { type: 'independent-pip:bind', nonce };
       if (windowSnapshot) {

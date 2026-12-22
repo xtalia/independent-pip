@@ -1,16 +1,30 @@
 // Activation-sensitive PiP launch and explicit chooser entry points.
 (() => {
   'use strict';
-  const create = ({ chrome, windows, scripts }) => {
+  const create = ({ chrome, windows, scripts, settings }) => {
     async function openPicker(sourceTabId) {
       if (!Number.isInteger(sourceTabId)) return { ok: false, message: 'Вкладка недоступна' };
-          const url = chrome.runtime.getURL(`picker.html?source=${sourceTabId}`);
-          const existing = (await chrome.windows.getAll({ populate: true })).find(win => win.tabs?.some(item => item.url === url));
-          if (existing) await chrome.windows.update(existing.id, { focused: true });
-          else await chrome.windows.create({ url, type: 'popup', width: 500, height: 600 });
-          await chrome.action.setBadgeText({ tabId: sourceTabId, text: '' });
-          await chrome.action.setTitle({ tabId: sourceTabId, title: 'Выбрать видео для Picture-in-Picture' });
-          return { ok: true, mode: 'choose' };
+      const source = await chrome.tabs.get(sourceTabId);
+      await chrome.action.setBadgeText({ tabId: sourceTabId, text: '' });
+      await chrome.action.setTitle({ tabId: sourceTabId, title: 'Выбрать видео для Picture-in-Picture' });
+      if (source.active && chrome.action.openPopup) {
+        const popup = await chrome.action.getPopup({ tabId: sourceTabId });
+        if (!popup) await chrome.action.setPopup({ popup: 'picker.html' });
+        try {
+          const opened = await chrome.action.openPopup({ windowId: source.windowId }).then(() => true, () => false);
+          if (opened) return { ok: true, mode: 'choose' };
+        } finally {
+          // Changing the next action does not close the popup Chrome just opened.
+          if (!popup && (await settings.read()).directToolbar) await chrome.action.setPopup({ popup: '' });
+        }
+      }
+      const url = chrome.runtime.getURL(`picker.html?source=${sourceTabId}`);
+      const existing = (await chrome.tabs.query({})).find(tab => tab.url === url);
+      if (existing) {
+        await chrome.tabs.update(existing.id, { active: true });
+        if (existing.windowId !== source.windowId) await chrome.windows.update(existing.windowId, { focused: true });
+      } else await chrome.tabs.create({ url, windowId: source.windowId });
+      return { ok: true, mode: 'choose' };
     }
     async function frameLeft(tabId, documentId, videoId) {
       await chrome.scripting.executeScript({
@@ -80,10 +94,10 @@
         }
         await chrome.action.setBadgeText({ tabId: tab.id, text: '' });
         const title = result.mode === 'closed'
-          ? 'Открыть Picture-in-Picture (Alt+Shift+P)'
+          ? 'Выбор видео · Alt+Shift+P — открыть PiP'
           : result.mode === 'native'
-            ? frame ? 'Нативный PiP встроенного видео. Нажми, чтобы закрыть.' : 'Нативный PiP: захват недоступен. Нажми, чтобы закрыть.'
-            : 'Закрыть Picture-in-Picture (Alt+Shift+P)';
+            ? frame ? 'Нативный PiP встроенного видео · Alt+Shift+P — закрыть' : 'Нативный PiP: захват недоступен · Alt+Shift+P — закрыть'
+            : 'Выбор видео · Alt+Shift+P — закрыть PiP';
         await chrome.action.setTitle({ tabId: tab.id, title });
         return result;
       } catch (error) {

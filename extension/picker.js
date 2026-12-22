@@ -1,10 +1,36 @@
 'use strict';
-(() => {
+(async () => {
+const params = new URLSearchParams(location.search);
+const menu = !params.has('source') && !params.has('local');
+document.querySelector('#picker-settings').addEventListener('click', async () => {
+  try {
+    await chrome.runtime.openOptionsPage();
+    if (menu) window.close();
+  } catch (error) {
+    document.querySelector(params.has('local') ? '#local-status' : '#status').textContent = error.message;
+  }
+});
+if (params.has('local')) {
+  document.body.classList.add('local-only');
+  document.querySelector('h1').textContent = 'Локальный видеофайл';
+  document.body.dataset.ready = 'true';
+  return;
+}
+if (menu) document.body.classList.add('toolbar-popup');
 const origins = ['http://*/*', 'https://*/*'];
-const sourceTabId = Number(new URLSearchParams(location.search).get('source'));
+const sourceTabId = menu
+  ? (await chrome.tabs.query({ active: true, currentWindow: true }))[0]?.id
+  : Number(params.get('source'));
 const status = document.querySelector('#status');
 const refreshButton = document.querySelector('#refresh');
+if (!Number.isInteger(sourceTabId)) {
+  status.textContent = 'Не удалось определить текущую вкладку.';
+  refreshButton.disabled = true;
+  document.body.dataset.ready = 'true';
+  return;
+}
 const videos = document.querySelector('#videos');
+const settings = globalThis.IndependentPiPSettings;
 const explanations = {
   blocked: 'Запрещено открывать в PiP: сайт или браузер ограничил доступ.',
   mediaError: 'Не удалось загрузить или воспроизвести видео.',
@@ -14,26 +40,69 @@ const explanations = {
   unscanned: 'Не удалось проверить эту вкладку.',
 };
 let generation = 0;
-function showVideo(video, tabId) {
+let showFavicons;
+function renderFavicon(name) {
+  if (!showFavicons) {
+    name.querySelector('.video-favicon')?.remove();
+    return;
+  }
+  const icon = document.createElement('img');
+  icon.className = 'video-favicon';
+  icon.alt = '';
+  icon.loading = 'lazy';
+  icon.referrerPolicy = 'no-referrer';
+  icon.addEventListener('error', () => icon.remove(), { once: true });
+  const url = new URL(chrome.runtime.getURL('/_favicon/'));
+  url.searchParams.set('pageUrl', name.dataset.favicon);
+  url.searchParams.set('size', '16');
+  icon.src = url.href;
+  name.prepend(icon);
+}
+function showVideo(video, tab, title, duplicate, favicon) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = `video${video.playing ? ' playing' : ''}`;
   button.dataset.videoId = video.id;
-  button.dataset.tabId = String(tabId);
+  button.dataset.tabId = String(tab.tabId);
   if (video.frame) button.dataset.frameHost = video.frameHost;
-  const title = document.createElement('strong');
-  title.textContent = video.title;
-  const detail = document.createElement('span');
-  detail.textContent = `${video.playing ? '▶ Играет' : 'Ⅱ На паузе'} · ${video.width}×${video.height}`;
-  if (video.frame) detail.textContent += ` · ${video.frameHost} · Нативный PiP`;
-  button.append(title, detail);
+  const origin = video.frameHost || tab.site || tab.tabTitle;
+  const native = video.frame && 'Нативный PiP';
+  const state = video.playing ? 'Играет' : video.notReady ? 'Не готово' : 'На паузе';
+  button.title = video.notReady ? explanations.notReady : [title, origin, native].filter(Boolean).join(' · ');
+  button.setAttribute('aria-label', [title, state, duplicate && origin, native].filter(Boolean).join(', '));
+  const mark = document.createElement('span');
+  mark.className = 'video-mark';
+  mark.setAttribute('aria-hidden', 'true');
+  mark.textContent = video.playing ? '▶' : video.notReady ? '⏳' : '⏸';
+  const label = document.createElement('strong');
+  label.textContent = title;
+  const name = document.createElement('span');
+  name.className = 'video-name';
+  if (favicon) {
+    name.dataset.favicon = favicon;
+    renderFavicon(name);
+  }
+  name.append(label);
+  button.append(mark, name);
+  if (duplicate && origin) {
+    const meta = document.createElement('span');
+    meta.className = 'video-origin';
+    meta.textContent = origin;
+    button.append(meta);
+  }
+  if (video.notReady) {
+    // Keep the row focusable and hoverable for the unavailable-state explanation.
+    button.setAttribute('aria-disabled', 'true');
+    button.setAttribute('aria-description', explanations.notReady);
+    return button;
+  }
   button.addEventListener('click', async () => {
-    const buttons = [...videos.querySelectorAll('button')];
+    const buttons = videos.querySelectorAll('button:not([aria-disabled])');
     buttons.forEach(item => { item.disabled = true; });
     status.textContent = 'Открываем PiP…';
     try {
       // Issue sendMessage before any await to preserve the selection gesture.
-      const result = await IndependentPiPPickerClient.select(tabId, video.id, video.frame);
+      const result = await IndependentPiPPickerClient.select(tab.tabId, video.id, video.frame);
       if (!result?.ok) throw new Error(result?.message || 'Не удалось открыть видео. Обнови список.');
       window.close();
     } catch (error) {
@@ -43,28 +112,32 @@ function showVideo(video, tabId) {
   });
   return button;
 }
-function showTab(tab, current = false) {
+const videoTitle = (video, tab, index) => video.title || (tab.videos.length === 1 && tab.tabTitle) || `Видео ${index + 1}`;
+function showTab(tab, titleCounts) {
   const section = document.createElement('section');
   section.className = 'video-group';
-  const heading = document.createElement('h2');
-  const name = tab.tabTitle || tab.site;
-  heading.textContent = current ? ['Текущая вкладка', name].filter(Boolean).join(' · ') : name || 'Вкладка';
-  section.append(heading);
-  if (tab.tabTitle && tab.site) {
-    const site = document.createElement('p');
-    site.className = 'video-site';
-    site.textContent = tab.site;
-    section.append(site);
+  if (tab.videos.length !== 1) {
+    const heading = document.createElement('h2');
+    const name = tab.tabTitle || tab.site;
+    heading.textContent = tab.current ? ['Текущая вкладка', name].filter(Boolean).join(' · ') : name || 'Вкладка';
+    section.append(heading);
   }
   const notes = tab.issues.map(issue => explanations[issue]);
-  if (!tab.videos.length && !notes.length) notes.push('На этой вкладке доступные HTML5-видео не найдены.');
+  if (!tab.videos.length && !tab.issues.length) notes.push('На этой вкладке доступные HTML5-видео не найдены.');
   if (notes.length) {
     const summary = document.createElement('p');
     summary.className = 'video-notes';
     summary.textContent = notes.join(' ');
     section.append(summary);
   }
-  for (const video of tab.videos) section.append(showVideo(video, tab.tabId));
+  const rows = document.createElement('div');
+  rows.className = 'video-rows';
+  const favicon = /^https?:\/\//i.test(tab.pageUrl || '') ? tab.pageUrl : '';
+  for (const [index, video] of tab.videos.entries()) {
+    const title = videoTitle(video, tab, index);
+    rows.append(showVideo(video, tab, title, titleCounts.get(title) > 1, favicon));
+  }
+  section.append(rows);
   return section;
 }
 async function refresh() {
@@ -73,16 +146,29 @@ async function refresh() {
   document.body.dataset.ready = 'false';
   status.textContent = 'Ищем доступные видео…';
   try {
-    const result = await IndependentPiPPickerClient.requestList(sourceTabId);
+    const [result, prefs] = await Promise.all([
+      IndependentPiPPickerClient.requestList(sourceTabId),
+      settings.read().catch(() => settings.defaults),
+    ]);
     if (request !== generation) return;
     if (!result?.ok) throw new Error(result?.message || 'Не удалось получить список видео.');
     document.querySelector('#access').hidden = result.granted;
     const { currentTab, otherTabs } = result;
-    videos.replaceChildren(showTab(currentTab, true), ...otherTabs.map(tab => showTab(tab)));
-    const count = otherTabs.reduce((sum, tab) => sum + tab.videos.length, currentTab.videos.length);
+    const tabs = [{ ...currentTab, current: true }, ...otherTabs];
+    const titleCounts = new Map();
+    let count = 0;
+    for (const tab of tabs) {
+      for (const [index, video] of tab.videos.entries()) {
+        if (!video.notReady) count++;
+        const title = videoTitle(video, tab, index);
+        titleCounts.set(title, (titleCounts.get(title) || 0) + 1);
+      }
+    }
+    showFavicons ??= prefs.showFavicons;
+    videos.replaceChildren(...tabs.map(tab => showTab(tab, titleCounts)));
     document.querySelector('#count').textContent = `Видео: ${count}`;
-    status.textContent = count ? 'Выбор видео на паузе не запускает его.' : 'Доступных HTML5-видео не найдено.';
-    if (result.incomplete) status.textContent += ' Список частичный: некоторые вкладки не ответили или недоступны. Можно повторить поиск.';
+    const note = count ? (menu ? '' : 'Выбор видео на паузе не запускает его.') : 'Доступных HTML5-видео не найдено.';
+    status.textContent = [note, result.incomplete && 'Список частичный: некоторые вкладки не ответили или недоступны. Можно повторить поиск.'].filter(Boolean).join(' ');
   } catch (error) { if (request === generation) status.textContent = error.message; }
   finally {
     if (request === generation) { refreshButton.disabled = false; document.body.dataset.ready = 'true'; }
@@ -97,5 +183,11 @@ document.querySelector('#grant-access').addEventListener('click', async () => {
 });
 refreshButton.addEventListener('click', refresh);
 chrome.permissions.onRemoved.addListener(() => refresh());
+chrome.storage.onChanged.addListener((changes, area) => {
+  const change = changes[settings.key];
+  if (area !== 'local' || !change || (change.oldValue?.showFavicons === true) === (change.newValue?.showFavicons === true)) return;
+  showFavicons = change.newValue?.showFavicons === true;
+  for (const name of videos.querySelectorAll('.video-name[data-favicon]')) renderFavicon(name);
+});
 refresh();
 })();

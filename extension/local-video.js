@@ -3,6 +3,15 @@
   'use strict';
   const input = document.querySelector('#local-file');
   const choose = document.querySelector('#local-choose');
+  const params = new URLSearchParams(location.search);
+  if (!params.has('source') && !params.has('local')) {
+    choose.addEventListener('click', () => {
+      chrome.tabs.create({ url: chrome.runtime.getURL('picker.html?local=1') }).catch(error => {
+        document.querySelector('#status').textContent = error.message;
+      });
+    });
+    return;
+  }
   const open = document.querySelector('#local-open');
   const status = document.querySelector('#local-status');
   const video = document.querySelector('#local-video');

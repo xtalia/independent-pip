@@ -32,7 +32,7 @@ def test_speed_mode_options_and_migration(self):
         wait_for(options,'document.querySelector("#prefs-form")?.dataset.ready==="true"')
         self.assertTrue(evaluate(options,'Boolean(document.querySelector("#speed-mode"))'),'Speed list mode option is missing')
         self.assertEqual(evaluate(options,'document.querySelector("#speed-mode").value'),'presets')
-        evaluate(options,'document.querySelector("#speed-mode").value="step";document.querySelector("#speed-step").value="0.1";document.querySelector("#prefs-form").requestSubmit()')
+        evaluate(options,'document.querySelector("#speed-mode").value="step";document.querySelector("#speed-step").value="0.1";document.querySelector("#speed-step").dispatchEvent(new Event("change",{bubbles:true}))')
         wait_for(options,'document.querySelector("#prefs-status").textContent==="Сохранено"')
         self.assertEqual(evaluate(options,'chrome.storage.local.get("pipSettings")')['pipSettings']['speedMode'],'step')
         self.assertEqual(evaluate(options,'IndependentPiPSettings.normalize({speedStep:0.1,customRates:[1.234]}).speedMode'),'step')
@@ -54,7 +54,7 @@ def test_seek_visibility_live_and_persistent(self):
     try:
         wait_for(options,'document.querySelector("#prefs-form")?.dataset.ready==="true"')
         self.assertTrue(evaluate(options,'Boolean(document.querySelector("#show-seek-buttons"))'),'Seek visibility setting missing')
-        evaluate(options,'document.querySelector("#show-seek-buttons").checked=false;document.querySelector("#prefs-form").requestSubmit()')
+        evaluate(options,'document.querySelector("#show-seek-buttons").checked=false;document.querySelector("#show-seek-buttons").dispatchEvent(new Event("change",{bubbles:true}))')
         wait_for(options,'document.querySelector("#prefs-status").textContent==="Сохранено"')
         wait_for(pip,'document.querySelector("#pip-back").hidden && document.querySelector("#pip-forward").hidden')
         self.assertTrue(evaluate(pip,'document.querySelector("#pip-seek").getBoundingClientRect().width>0'))

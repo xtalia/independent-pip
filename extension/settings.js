@@ -2,7 +2,7 @@
 (() => {
   const key = 'pipSettings';
   const presets = Object.freeze([0.5, 1, 1.10, 1.15, 1.25, 1.5, 2]);
-  const defaults = Object.freeze({ speedMode: 'presets', speedStep: 0.05, customRates: Object.freeze([]), autoHide: false, showSeekButtons: true, waitForVideo: true, showSourceOverlay: false });
+  const defaults = Object.freeze({ speedMode: 'presets', speedStep: 0.05, customRates: Object.freeze([]), autoHide: false, showSeekButtons: true, waitForVideo: true, showSourceOverlay: false, directToolbar: true, showFavicons: false });
   const parseRate = (text) => {
     const input = String(text).trim();
     const value = Number(input.replace(',', '.'));
@@ -23,6 +23,8 @@
       showSeekButtons: data.showSeekButtons !== false,
       waitForVideo: data.waitForVideo !== false,
       showSourceOverlay: data.showSourceOverlay === true,
+      directToolbar: data.directToolbar !== false,
+      showFavicons: data.showFavicons === true,
     };
   };
   const rates = (raw) => {

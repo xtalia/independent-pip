@@ -39,10 +39,11 @@
     const videos = [];
     for (const video of collect(() => { inaccessibleFrame = true; })) {
       const reason = unavailableReason(video);
-      if (reason) issues.add(reason);
+      const notReady = reason === 'notReady';
+      if (reason && !notReady) issues.add(reason);
       else videos.push({
-        id: id(video), playing: playing(video),
-        title: video.getAttribute('aria-label') || video.title || `Видео ${videos.length + 1}`,
+        id: id(video), playing: !notReady && playing(video), notReady,
+        title: video.getAttribute('aria-label')?.trim() || video.title.trim(),
         width: video.videoWidth, height: video.videoHeight,
       });
     }

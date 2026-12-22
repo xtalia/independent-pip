@@ -200,15 +200,21 @@ test('orchestrator uses both modules without delaying activation and releases on
   const sourceWindow = new Target();
   sourceWindow.documentPictureInPicture = {};
   const sourceDocument = { title: 'source title', defaultView: sourceWindow };
-  const videoTrack = { stop() { this.stopped = true; } };
+  const videoTrack = { getCapabilities: () => ({ frameRate: { max: 30 } }), stop() { this.stopped = true; } };
   const audioTrack = { stop() { this.stopped = true; } };
+  const improvedTrack = { getCapabilities: () => ({ frameRate: { max: 60 } }), stop() { this.stopped = true; } };
+  let presentFrame;
   const sourceTrack = { stop() { throw new Error('must not stop the original source track'); } };
   const capture = { getTracks: () => [videoTrack, audioTrack], getVideoTracks: () => [videoTrack] };
   const textTracks = new Target();
   textTracks[Symbol.iterator] = function* () {};
   const source = Object.assign(new Target(), { ownerDocument: sourceDocument, volume: 0.7, muted: false,
     paused: false, playbackRate: 1.234, currentTime: 2, duration: 10, seekable: { length: 0 }, textTracks,
-    isConnected: true, getRootNode: () => sourceDocument, captureStream: () => capture,
+    isConnected: true, getRootNode: () => sourceDocument,
+    captureStream: () => presentFrame
+      ? { getTracks: () => [improvedTrack], getVideoTracks: () => [improvedTrack] }
+      : capture,
+    requestVideoFrameCallback(callback) { presentFrame = callback; return 0; },
     srcObject: { getTracks: () => [sourceTrack] } });
   let viewCalls = 0, dragCalls = 0, dragCleanups = 0, disconnected = false;
   const viewModule = context.IndependentPiPView, dragModule = context.IndependentPiPDrag;
@@ -238,6 +244,10 @@ test('orchestrator uses both modules without delaying activation and releases on
   const preview = descendants(document.body).find(e => e.id === 'pip-video');
   assert.deepEqual(preview.srcObject.tracks, [videoTrack]);
   assert.equal(source.playbackRate, 1.234);
+  presentFrame();
+  assert.deepEqual(preview.srcObject.tracks, [improvedTrack]);
+  assert.equal(videoTrack.stopped, true);
+  assert.equal(audioTrack.stopped, true);
   assert.equal(storedListeners.size, 1);
   [...storedListeners][0]({ prefs: { newValue: { rates: [0.75, 1.5], showSeekButtons: false } } }, 'local');
   const rate = descendants(document.body).find(e => e.id === 'pip-rate');
@@ -253,6 +263,7 @@ test('orchestrator uses both modules without delaying activation and releases on
   assert.equal(preview.srcObject, null);
   assert.equal(videoTrack.stopped, true);
   assert.equal(audioTrack.stopped, true);
+  assert.equal(improvedTrack.stopped, true);
   assert.equal(source.paused, false);
   assert.equal(disconnected, true);
   assert.equal(context.__independentPiPState, undefined);
