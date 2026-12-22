@@ -15,10 +15,21 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
   }
   let capture;
   let pipWindow;
+  let source;
+  const stopOwnedTrack = track => {
+    // Chromium can expose the original components of a MediaStream-backed video.
+    if (!source.srcObject?.getTracks?.().some(upstream => upstream.id === track.id)) track.stop();
+  };
+  const stopAddedTrack = event => stopOwnedTrack(event.track);
+  const retireCapture = stream => {
+    if (!stream) return;
+    // Chromium can add fresh tracks to this stream after the source changes.
+    stream.addEventListener('addtrack', stopAddedTrack);
+    for (const track of stream.getTracks()) stopOwnedTrack(track);
+  };
   try {
     const media = globalThis.IndependentPiPMedia;
     const videos = media.collect();
-    let source;
     if (selectedId) {
       source = videos.find(video => media.id(video) === selectedId);
       if (!source) throw new Error('Видео больше недоступно. Обнови список и выбери заново.');
@@ -58,7 +69,7 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
       }
     }
     const nativePiP = async () => {
-      capture?.getTracks().forEach(track => track.stop());
+      retireCapture(capture);
       capture = undefined;
       if (documentOnly) throw new Error('Chrome не смог открыть этот файл в расширенном PiP.');
       if (!source.ownerDocument.pictureInPictureEnabled || typeof source.requestPictureInPicture !== 'function') throw new Error('Браузер или политика страницы запрещает Picture-in-Picture.');
@@ -337,7 +348,7 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
       chrome.storage.onChanged.removeListener(storageChanged);
       abort.abort();
       if (frameRequest !== undefined) source.cancelVideoFrameCallback(frameRequest);
-      capture.getTracks().forEach(track => track.stop());
+      retireCapture(capture);
       preview.srcObject = null;
       if (globalThis[key] === state) delete globalThis[key];
     }, { once: true });
@@ -354,13 +365,13 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
         catch { return; } // The existing mirror is still valid.
         const rate = captureRate(next);
         if (!rate || rate === 30) {
-          next.getTracks().forEach(track => track.stop());
+          retireCapture(next);
           return;
         }
         const prior = capture;
         capture = state.capture = next;
         preview.srcObject = new MediaStream(next.getVideoTracks());
-        prior.getTracks().forEach(track => track.stop());
+        retireCapture(prior);
       });
     }
     try {
@@ -379,7 +390,7 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
     }
     return { ok: true, mode: 'document' };
   } catch (error) {
-    capture?.getTracks().forEach(track => track.stop());
+    retireCapture(capture);
     pipWindow?.close();
     return { ok: false, message: String(error?.message || error) };
   }

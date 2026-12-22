@@ -33,11 +33,13 @@ class PickerResilienceTests(test_v13.V13GrantedTests):
             run = subprocess.run(['node', str(ROOT / 'tools/cdp.mjs')], input=json.dumps(payload), capture_output=True, text=True, encoding='utf-8', timeout=30, check=True)
             versions = [v for event in json.loads(run.stdout)['events'] if event.get('method') == 'ServiceWorker.workerVersionUpdated' for v in event['params']['versions'] if v.get('scriptURL') == worker['url']]
             self.assertTrue(versions)
+            evaluate(worker, 'chrome.action.setPopup({popup:"picker.html"})')
             self.click(picker, '#refresh')
             wait_for(picker, 'document.body.dataset.ready === "false"')
             stopped = rpc(self.page['webSocketDebuggerUrl'], [{'method': 'ServiceWorker.enable'}, {'method': 'ServiceWorker.stopWorker', 'params': {'versionId': versions[-1]['versionId']}}])[-1]
             self.assertTrue(stopped['ok'], stopped)
             wait_for(picker, 'document.body.dataset.ready === "true"')
+            wait_for(self.worker(), 'chrome.action.getPopup({}).then(url => url === "")')
             status = evaluate(picker, 'document.querySelector("#status").textContent')
             self.assertNotIn('message channel closed', status)
             self.assertIn('Список частичный', status)

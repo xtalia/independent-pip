@@ -4,8 +4,8 @@
   "scope": "Focused toolbar, picker, options, capture and frame regressions",
   "browser": "Chrome/158.0.8127.108",
   "headless": true,
-  "generated_at": "2026-12-22T22:59:46.695772+04:00",
-  "tests_run": 12,
+  "generated_at": "2026-12-22T23:26:43.500719+04:00",
+  "tests_run": 16,
   "tests": [
     {
       "id": "test_extension.ExtensionTests.test_01_toolbar_opens_mirror_without_detaching_source",
@@ -36,6 +36,10 @@
       "status": "passed"
     },
     {
+      "id": "test_extension.ExtensionTests.test_toolbar_menu_opens_local_player_in_a_regular_tab",
+      "status": "passed"
+    },
+    {
       "id": "test_extension.ExtensionTests.test_wait_expires_to_picker_if_video_never_loads",
       "status": "passed"
     },
@@ -54,37 +58,68 @@
     {
       "id": "test_v13.V13GrantedTests.test_51_embedded_picker_opens_native_without_autoplay_and_toolbar_closes_it",
       "status": "passed"
+    },
+    {
+      "id": "test_v13.V13GrantedTests.test_45_toolbar_reopens_attached_picker_without_creating_a_tab",
+      "status": "passed"
+    },
+    {
+      "id": "test_v13.V13Tests.test_40_no_video_opens_picker_with_permission_explanation",
+      "status": "passed"
+    },
+    {
+      "id": "test_picker_resilience.PickerResilienceTests.test_worker_restart_during_list_recovers_without_raw_channel_error",
+      "status": "passed"
     }
   ],
   "tested_code_sha256": {
     "background/discovery.js": "d3965558204a036d263658a91c4bb41ff62cdcafd4ab3f9b954a6629f119d249",
     "background/menus.js": "7021a7b61c3dba6b9623563d45177bbf2da24d6a7c3b060bc12ad12228283239",
     "background/messages.js": "9ae28597d4ff562e750ea65e0a5c6a7258f6f7d6f96c187a425889e2c9260fac",
-    "background/playback.js": "a3785260dd279d10681062a3946a0821f2ede0c03ce1dc3c850c098919e62b06",
+    "background/playback.js": "3767810c2adf519ee79eeeb5f4f7445b0687add3382d5b1c9a229490c0a28135",
     "background/windows.js": "d1e8873795d408402bffc2a0dd21f2b7a3142c3805ef3da31229a411a0e00aa6",
-    "background.js": "ea6acfc7f0278f2932d8a79611174fe5a26ef7a72b4f3ac8b30ed137304d4cea",
+    "background.js": "63995eed49d09ccf11e76e6d9d1cac0eb2b1446c977ab976c175f7d0f1484de1",
     "icons/pip-128.png": "29a8090cd500ef3fc082bc11af8440daf8fd93a081b53e69dd6dccbdda4290f7",
     "icons/pip-16.png": "f232bc3cff5db18c64d35146da66a61c9eae462cb1a6cdfd52a9a48638d48a88",
     "icons/pip-32.png": "f4233c2fee9975525956a5d31e75a31229a840f1b0a3876f77b2c493c89e2bc7",
     "icons/pip-48.png": "8ce828effe878530dc48a6aa811d1385da284e885f6b969425ed150f1dd7fd02",
     "launch.js": "2b6c746b01008c39c93c3cac1b8b921a317eb16e41c469ee80b66b0e525ba612",
-    "local-video.js": "39384b41ac312c26b5af26039bea2d8035ad210b90c5eb7a3c7ea405c853b9ba",
-    "manifest.json": "a96ac1f345debdb1740c7fa6a6c49fc876391a97530d71dd0083b22beaa6faa3",
+    "local-video.js": "9346b34a9b6d05073812b5828e47a113a22b75ce48993baf3a70bfc4990ac186",
+    "manifest.json": "1350b227a26a26e7ecdcf311beb2b8c8bffb8a75c01292409bb0d7c37212a545",
     "media.js": "7c329a7d01c6fee52716622fececa6e0c3ed4615fe5b65a70a6b533ec9a9e68e",
     "options.css": "a69cd364cd61be3e6cbe57600e04fe92d44b7782b6381a773c0c7341a69fdd98",
-    "options.html": "0d3a094dd458a5239da243404642ff7ec22b281a5fed2225ab09a1f883edfc6c",
-    "options.js": "3466831b64589203a6ad71b4367299a45d58d15c360a1595dc3fbde9d5bcc153",
+    "options.html": "f977b52d6d8db7b844ef852d350c10ca8ce287c077d12a974a93b1ea2235e96d",
+    "options.js": "b8125a3b14b454e2aacfd37a91f09b1530895a4d4ba28930838e82a24d2c39c8",
     "picker-client.js": "cfb11c3422f512999990753d69574480688ce625eaaec31d40a58d368835d461",
     "picker.css": "1ae37709ab2682dbb8dc0d4704ef0bf12cc16932de2f3c13f093f16c8648ad2e",
     "picker.html": "14048865e2e1c848dbd337703cc3fd0d2c703f3b71ecda5e7522d89e3d9a902e",
-    "picker.js": "1ab55286ec838bcf2f2a25b626c8d6acdd847114173a88de57b4c28e81b1ae3f",
+    "picker.js": "05ea5f02fd4916052ec445ebf88f53f8ab311f1a36ff0f18e77a324d61b8b0a1",
     "pip-drag.js": "e0595798e7d38f4a080e3923d800c32345fa52b2876392cdafbdb13ac3cda5d5",
     "pip-frame.js": "a3f1d45087636cb3121faadb669467602bf29555d1508647d6454f94e75681d6",
     "pip-source-overlay.js": "3980fa160b6e31203c688d637a02d4c5ddd95bff14cb4c274bbac08cf7e49968",
     "pip-view.js": "35a2234e58799fbcc546ebddf126b4d9670c888c44ace1c4509480f17e0beda4",
-    "pip.js": "6727704b473176d0790ada7488dfe07c170c7192e7e5954ca226e891fa4d3247",
+    "pip.js": "837ecc9f50c74a5607dd325f93ea0e56af7c4a950e0ddda4bde4ec8c2a003189",
     "protocol.js": "2d941c7aaa60c9eb40c57dddddcca80dbbfc165f943439ec4e7055413cfcc1b9",
     "settings.js": "f8853b0537acd9f75aa6127517888363e7e4990052c8d793bb1898ec9d5d91f9",
     "ui.css": "bc9d984b947f0573409e44ad8c37b6dd6a26777bb3c123a7232ab546333673b5"
-  }
+  },
+  "additional_checks": [
+    {
+      "id": "upgrade-from-published-v1.7.0-preserves-assigned-action-shortcut-and-opens-pip",
+      "status": "passed"
+    },
+    {
+      "id": "chrome-favicon-cache-with-prior-consent-and-live-disable",
+      "status": "passed"
+    },
+    {
+      "id": "source-bound-chooser-fallback-when-switching-tabs-during-openPopup",
+      "status": "passed"
+    }
+  ],
+  "manual_unverified": [
+    "Physical OS keyboard shortcut dispatch; assignment persistence checked through Chrome.",
+    "Native favicon consent dialog; prior consent bootstrapped in isolated Chrome.",
+    "Chrome Web Store publication and visible Windows focus/topmost behavior."
+  ]
 }

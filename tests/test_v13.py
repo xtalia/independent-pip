@@ -90,6 +90,11 @@ class V13Tests(base.ExtensionTests):
         self.assertTrue(evaluate(picker, 'Boolean(document.querySelector("#grant-access"))'))
         self.assertIn('других вкладках', evaluate(picker, 'document.body.textContent'))
         self.assertFalse(evaluate(self.page, 'Boolean(documentPictureInPicture.window)'))
+        self.click(picker, '#grant-access')
+        self.assert_picker_dismissed(picker)
+        chooser = self.picker()
+        self.assertRegex(chooser['url'], r'/picker\.html\?source=\d+$')
+        self.assertFalse(evaluate(chooser, 'document.querySelector("#grant-access").hidden'))
 
 
     def test_41_paused_local_videos_can_be_selected_without_autoplay(self):
@@ -115,8 +120,8 @@ class V13Tests(base.ExtensionTests):
         self.assert_picker_dismissed(first)
         self.activate()
         second = self.picker()
-        self.assertTrue(second['url'].endswith('/picker.html'))
-        self.assertEqual(evaluate(self.worker(), 'chrome.tabs.query({url:chrome.runtime.getURL("picker.html")}).then(tabs=>tabs.length)'), 0)
+        self.assertRegex(second['url'], r'/picker\.html\?source=\d+&popup=1$')
+        self.assertEqual(evaluate(self.worker(), 'chrome.tabs.query({}).then(tabs=>tabs.filter(t=>t.url===location.origin + "/picker.html" || t.url?.startsWith(location.origin + "/picker.html?")).length)'), 0)
 
     def other_video(self, suffix='remote'):
         url = f'http://localhost:8766/?{suffix}'

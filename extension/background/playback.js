@@ -2,21 +2,34 @@
 (() => {
   'use strict';
   const create = ({ chrome, windows, scripts, settings }) => {
+    let toolbar = Promise.resolve();
+    const withToolbar = task => {
+      const result = toolbar.then(task);
+      toolbar = result.catch(() => {});
+      return result;
+    };
+    const applyToolbar = async () => {
+      const { directToolbar } = await settings.read();
+      await chrome.action.setPopup({ popup: directToolbar ? '' : 'picker.html' });
+    };
+    const restoreToolbar = () => withToolbar(applyToolbar);
     async function openPicker(sourceTabId) {
       if (!Number.isInteger(sourceTabId)) return { ok: false, message: 'Вкладка недоступна' };
       const source = await chrome.tabs.get(sourceTabId);
       await chrome.action.setBadgeText({ tabId: sourceTabId, text: '' });
       await chrome.action.setTitle({ tabId: sourceTabId, title: 'Выбрать видео для Picture-in-Picture' });
       if (source.active && chrome.action.openPopup) {
-        const popup = await chrome.action.getPopup({ tabId: sourceTabId });
-        if (!popup) await chrome.action.setPopup({ popup: 'picker.html' });
-        try {
-          const opened = await chrome.action.openPopup({ windowId: source.windowId }).then(() => true, () => false);
-          if (opened) return { ok: true, mode: 'choose' };
-        } finally {
-          // Changing the next action does not close the popup Chrome just opened.
-          if (!popup && (await settings.read()).directToolbar) await chrome.action.setPopup({ popup: '' });
-        }
+        const opened = await withToolbar(async () => {
+          if (!(await chrome.tabs.get(sourceTabId)).active) return false;
+          await chrome.action.setPopup({ popup: `picker.html?source=${sourceTabId}&popup=1` });
+          try {
+            if (!(await chrome.tabs.get(sourceTabId)).active) return false;
+            await chrome.action.openPopup({ windowId: source.windowId });
+            return (await chrome.tabs.get(sourceTabId)).active;
+          } catch { return false; }
+          finally { await applyToolbar(); }
+        });
+        if (opened) return { ok: true, mode: 'choose' };
       }
       const url = chrome.runtime.getURL(`picker.html?source=${sourceTabId}`);
       const existing = (await chrome.tabs.query({})).find(tab => tab.url === url);
@@ -108,7 +121,7 @@
         return { ok: false, message };
       } finally { windows.finish(tab.id); }
     }
-    return Object.freeze({ openTab, openPicker, frameLeft });
+    return Object.freeze({ openTab, openPicker, frameLeft, restoreToolbar });
   };
   globalThis.IndependentPiPPlayback = Object.freeze({ create });
 })();

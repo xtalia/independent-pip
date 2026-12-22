@@ -1,7 +1,7 @@
 'use strict';
 (async () => {
 const params = new URLSearchParams(location.search);
-const menu = !params.has('source') && !params.has('local');
+const menu = !params.has('local') && (!params.has('source') || params.has('popup'));
 document.querySelector('#picker-settings').addEventListener('click', async () => {
   try {
     await chrome.runtime.openOptionsPage();
@@ -18,9 +18,12 @@ if (params.has('local')) {
 }
 if (menu) document.body.classList.add('toolbar-popup');
 const origins = ['http://*/*', 'https://*/*'];
-const sourceTabId = menu
-  ? (await chrome.tabs.query({ active: true, currentWindow: true }))[0]?.id
-  : Number(params.get('source'));
+const activeTabId = menu ? (await chrome.tabs.query({ active: true, currentWindow: true }))[0]?.id : undefined;
+const sourceTabId = params.has('source') ? Number(params.get('source')) : activeTabId;
+if (params.has('popup') && sourceTabId !== activeTabId) {
+  window.close();
+  return;
+}
 const status = document.querySelector('#status');
 const refreshButton = document.querySelector('#refresh');
 if (!Number.isInteger(sourceTabId)) {
@@ -66,10 +69,11 @@ function showVideo(video, tab, title, duplicate, favicon) {
   button.dataset.tabId = String(tab.tabId);
   if (video.frame) button.dataset.frameHost = video.frameHost;
   const origin = video.frameHost || tab.site || tab.tabTitle;
+  const description = duplicate && tab.tabTitle !== title ? tab.tabTitle || origin : origin;
   const native = video.frame && 'Нативный PiP';
   const state = video.playing ? 'Играет' : video.notReady ? 'Не готово' : 'На паузе';
-  button.title = video.notReady ? explanations.notReady : [title, origin, native].filter(Boolean).join(' · ');
-  button.setAttribute('aria-label', [title, state, duplicate && origin, native].filter(Boolean).join(', '));
+  button.title = video.notReady ? explanations.notReady : [...new Set([title, duplicate && description, origin, native].filter(Boolean))].join(' · ');
+  button.setAttribute('aria-label', [title, state, duplicate && description, native].filter(Boolean).join(', '));
   const mark = document.createElement('span');
   mark.className = 'video-mark';
   mark.setAttribute('aria-hidden', 'true');
@@ -84,10 +88,10 @@ function showVideo(video, tab, title, duplicate, favicon) {
   }
   name.append(label);
   button.append(mark, name);
-  if (duplicate && origin) {
+  if (duplicate && description) {
     const meta = document.createElement('span');
     meta.className = 'video-origin';
-    meta.textContent = origin;
+    meta.textContent = description;
     button.append(meta);
   }
   if (video.notReady) {
@@ -176,6 +180,11 @@ async function refresh() {
 }
 document.querySelector('#grant-access').addEventListener('click', async () => {
   try {
+    if (menu) {
+      await chrome.tabs.create({ url: chrome.runtime.getURL(`picker.html?source=${sourceTabId}`) });
+      window.close();
+      return;
+    }
     const granted = await chrome.permissions.request({ origins });
     if (granted) await refresh();
     else status.textContent = 'Доступ не предоставлен. Видео текущей вкладки остаются доступны; можно повторить запрос.';

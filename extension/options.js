@@ -13,6 +13,7 @@
   const showFavicons = document.querySelector('#show-favicons');
   const status = document.querySelector('#prefs-status');
   let saved;
+  let customError = '';
   const render = (prefs) => {
     mode.value = prefs.speedMode;
     step.value = String(prefs.speedStep);
@@ -27,11 +28,14 @@
   let pending = Promise.resolve();
   const save = (prefs, message, reset = false) => {
     saved = prefs;
-    if (reset) render(prefs);
+    if (reset) {
+      customError = '';
+      render(prefs);
+    }
     pending = pending.then(async () => {
       try {
         await chrome.storage.local.set({ [settings.key]: prefs });
-        if (saved === prefs) status.textContent = message;
+        if (saved === prefs) status.textContent = customError || message;
       } catch (error) {
         if (saved === prefs) status.textContent = `Ошибка: ${error.message || error}`;
       }
@@ -55,6 +59,7 @@
         const tokens = custom.value.trim() ? custom.value.trim().split(/[;\s]+/) : [];
         if (tokens.length > 64) throw new Error('Можно задать не более 64 значений');
         customRates = tokens.map(settings.parseRate);
+        customError = '';
       }
       if (![0.05, 0.1, 0.25, 0.5].includes(Number(step.value))) throw new Error('Выбери допустимый шаг');
       save(settings.normalize({
@@ -62,9 +67,13 @@
         autoHide: autoHide.checked, showSeekButtons: showSeekButtons.checked, waitForVideo: waitForVideo.checked,
         showSourceOverlay: showSourceOverlay.checked,
         directToolbar: directToolbar.checked,
-        showFavicons: showFavicons.checked,
+        showFavicons: event.target === showFavicons ? false : saved.showFavicons,
       }), 'Сохранено');
-    } catch (error) { status.textContent = `Ошибка: ${error.message || error}`; }
+    } catch (error) {
+      const message = `Ошибка: ${error.message || error}`;
+      if (event.target === custom) customError = message;
+      status.textContent = message;
+    }
   });
   document.querySelector('#prefs-reset').addEventListener('click', () => save(settings.normalize(settings.defaults), 'Настройки сброшены', true));
   form.inert = true;
@@ -73,5 +82,10 @@
     render(saved);
     form.dataset.ready = 'true';
     form.inert = false;
+    chrome.commands.getAll().then(commands => {
+      const legacy = commands.some(command => command.name === '_execute_action' && command.shortcut);
+      const dedicated = commands.some(command => command.name === 'toggle-pip' && command.shortcut);
+      document.querySelector('#legacy-shortcut').hidden = !legacy || dedicated;
+    }).catch(() => {});
   } catch (error) { status.textContent = `Ошибка чтения настроек: ${error.message || error}`; }
 })();

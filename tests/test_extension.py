@@ -83,7 +83,7 @@ class ExtensionTests(unittest.TestCase):
         self.activate()
         picker = self.picker_target()
         self.addCleanup(self.close_picker, picker)
-        self.assertTrue(picker['url'].endswith('/picker.html'))
+        self.assertRegex(picker['url'], r'/picker\.html\?source=\d+&popup=1$')
         self.assertEqual(evaluate(picker, 'document.querySelector(".video").textContent'), '⏸PiP laboratory')
         self.assertEqual(evaluate(self.worker(), 'chrome.action.getPopup({})'), '')
 
@@ -101,9 +101,11 @@ class ExtensionTests(unittest.TestCase):
         self.assert_picker_dismissed(picker)
 
     def test_toolbar_menu_opens_local_player_in_a_regular_tab(self):
-        self.activate(menu=True)
+        evaluate(self.page, 'originalNode.pause()')
+        self.activate()
         picker = self.picker_target()
         self.addCleanup(self.close_picker, picker)
+        self.assertRegex(picker['url'], r'/picker\.html\?source=\d+&popup=1$')
         self.click_control('local-choose', picker)
         url = f'chrome-extension://{self.extension_id}/picker.html?local=1'
         tab_id = wait_for(self.worker(), f'chrome.tabs.query({{url:{json.dumps(url)}}}).then(tabs=>tabs[0]?.id)')

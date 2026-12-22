@@ -204,15 +204,15 @@ test('orchestrator uses both modules without delaying activation and releases on
   const audioTrack = { stop() { this.stopped = true; } };
   const improvedTrack = { getCapabilities: () => ({ frameRate: { max: 60 } }), stop() { this.stopped = true; } };
   let presentFrame;
-  const sourceTrack = { stop() { throw new Error('must not stop the original source track'); } };
-  const capture = { getTracks: () => [videoTrack, audioTrack], getVideoTracks: () => [videoTrack] };
+  const sourceTrack = { id: 'page-track', stop() { throw new Error('must not stop the original source track'); } };
+  const capture = Object.assign(new Target(), { getTracks: () => [videoTrack, audioTrack], getVideoTracks: () => [videoTrack] });
   const textTracks = new Target();
   textTracks[Symbol.iterator] = function* () {};
   const source = Object.assign(new Target(), { ownerDocument: sourceDocument, volume: 0.7, muted: false,
     paused: false, playbackRate: 1.234, currentTime: 2, duration: 10, seekable: { length: 0 }, textTracks,
     isConnected: true, getRootNode: () => sourceDocument,
     captureStream: () => presentFrame
-      ? { getTracks: () => [improvedTrack], getVideoTracks: () => [improvedTrack] }
+      ? Object.assign(new Target(), { getTracks: () => [improvedTrack], getVideoTracks: () => [improvedTrack] })
       : capture,
     requestVideoFrameCallback(callback) { presentFrame = callback; return 0; },
     srcObject: { getTracks: () => [sourceTrack] } });
@@ -248,6 +248,11 @@ test('orchestrator uses both modules without delaying activation and releases on
   assert.deepEqual(preview.srcObject.tracks, [improvedTrack]);
   assert.equal(videoTrack.stopped, true);
   assert.equal(audioTrack.stopped, true);
+  const lateTrack = { id: 'captured-late', stop() { this.stopped = true; } };
+  capture.emit('addtrack', { track: lateTrack });
+  assert.equal(lateTrack.stopped, true);
+  const sharedTrack = { id: 'page-track', stop() { throw new Error('must not stop shared components'); } };
+  capture.emit('addtrack', { track: sharedTrack });
   assert.equal(storedListeners.size, 1);
   [...storedListeners][0]({ prefs: { newValue: { rates: [0.75, 1.5], showSeekButtons: false } } }, 'local');
   const rate = descendants(document.body).find(e => e.id === 'pip-rate');
