@@ -1,8 +1,9 @@
 'use strict';
 (() => {
   const key = 'pipSettings';
+  const loadFaviconsKey = 'loadSiteFavicons';
   const presets = Object.freeze([0.5, 1, 1.10, 1.15, 1.25, 1.5, 2]);
-  const defaults = Object.freeze({ speedMode: 'presets', speedStep: 0.05, customRates: Object.freeze([]), autoHide: false, showSeekButtons: true, waitForVideo: true, showSourceOverlay: false, directToolbar: true, showFavicons: false });
+  const defaults = Object.freeze({ speedMode: 'presets', speedStep: 0.05, customRates: Object.freeze([]), autoHide: false, showSeekButtons: true, waitForVideo: true, showSourceOverlay: false, directToolbar: true, showFavicons: false, loadFavicons: false });
   const parseRate = (text) => {
     const input = String(text).trim();
     const value = Number(input.replace(',', '.'));
@@ -25,6 +26,7 @@
       showSourceOverlay: data.showSourceOverlay === true,
       directToolbar: data.directToolbar !== false,
       showFavicons: data.showFavicons === true,
+      loadFavicons: data.loadFavicons === true,
     };
   };
   const rates = (raw) => {
@@ -35,6 +37,9 @@
     for (let tick = stride; tick <= 400; tick += stride) if (tick >= 25) values.add(tick / 100);
     return [...values].sort((a, b) => a - b);
   };
-  const read = async () => normalize((await chrome.storage.local.get(key))[key]);
-  globalThis.IndependentPiPSettings = Object.freeze({ key, defaults, parseRate, normalize, rates, read });
+  const read = async () => {
+    const stored = await chrome.storage.local.get([key, loadFaviconsKey]);
+    return normalize({ ...stored[key], loadFavicons: stored[loadFaviconsKey] });
+  };
+  globalThis.IndependentPiPSettings = Object.freeze({ key, loadFaviconsKey, defaults, parseRate, normalize, rates, read });
 })();

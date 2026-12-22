@@ -1,0 +1,64 @@
+{
+  "version": "1.8.1",
+  "passed": true,
+  "scope": "Opt-in network favicons and picker regressions",
+  "browser": "Chrome/158.0.8127.108",
+  "headless": true,
+  "generated_at": "2026-12-23T00:00:13.968469+04:00",
+  "tests_run": 4,
+  "tests": [
+    {
+      "id": "test_extension.ExtensionTests.test_21_options_save_validate_restore_and_reset_preferences",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_site_favicon_loads_without_cache_permission_and_can_be_disabled",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_toolbar_click_opens_attached_menu_and_selects_its_video",
+      "status": "passed"
+    },
+    {
+      "id": "test_v13.V13GrantedTests.test_42_current_tab_precedes_playing_remote_video_that_opens_from_real_click",
+      "status": "passed"
+    }
+  ],
+  "tested_code_sha256": {
+    "background.js": "63995eed49d09ccf11e76e6d9d1cac0eb2b1446c977ab976c175f7d0f1484de1",
+    "launch.js": "2b6c746b01008c39c93c3cac1b8b921a317eb16e41c469ee80b66b0e525ba612",
+    "local-video.js": "9346b34a9b6d05073812b5828e47a113a22b75ce48993baf3a70bfc4990ac186",
+    "manifest.json": "5d555623686035b78c1c44031a50c3069f366dd108b963c2fd195ae2c0014a5e",
+    "media.js": "7c329a7d01c6fee52716622fececa6e0c3ed4615fe5b65a70a6b533ec9a9e68e",
+    "options.css": "a69cd364cd61be3e6cbe57600e04fe92d44b7782b6381a773c0c7341a69fdd98",
+    "options.html": "2a2d572de05fb381b15d3d50fbee401c4722a589e0b87cc68e823d74b12a32e1",
+    "options.js": "cb8a8ce085305ff2b0f33233173818abde23680716463fcd3d3795e599aecb85",
+    "picker-client.js": "cfb11c3422f512999990753d69574480688ce625eaaec31d40a58d368835d461",
+    "picker.css": "1ae37709ab2682dbb8dc0d4704ef0bf12cc16932de2f3c13f093f16c8648ad2e",
+    "picker.html": "14048865e2e1c848dbd337703cc3fd0d2c703f3b71ecda5e7522d89e3d9a902e",
+    "picker.js": "145302e7d6bc7ab0e7b1bd6f0e385513362629eeb92d6090fa70c5458d5d2a35",
+    "pip-drag.js": "e0595798e7d38f4a080e3923d800c32345fa52b2876392cdafbdb13ac3cda5d5",
+    "pip-frame.js": "a3f1d45087636cb3121faadb669467602bf29555d1508647d6454f94e75681d6",
+    "pip-source-overlay.js": "3980fa160b6e31203c688d637a02d4c5ddd95bff14cb4c274bbac08cf7e49968",
+    "pip-view.js": "35a2234e58799fbcc546ebddf126b4d9670c888c44ace1c4509480f17e0beda4",
+    "pip.js": "837ecc9f50c74a5607dd325f93ea0e56af7c4a950e0ddda4bde4ec8c2a003189",
+    "protocol.js": "2d941c7aaa60c9eb40c57dddddcca80dbbfc165f943439ec4e7055413cfcc1b9",
+    "settings.js": "9a5e15990974069f35cb3ed3ae136acb0219e4b56757e16c602c8efc7ea2a30f",
+    "ui.css": "bc9d984b947f0573409e44ad8c37b6dd6a26777bb3c123a7232ab546333673b5",
+    "background/discovery.js": "951274693f4335c5f6dbcd46ed1bd14621c4109100b2292fed0d64ba6ca92449",
+    "background/menus.js": "7021a7b61c3dba6b9623563d45177bbf2da24d6a7c3b060bc12ad12228283239",
+    "background/messages.js": "9ae28597d4ff562e750ea65e0a5c6a7258f6f7d6f96c187a425889e2c9260fac",
+    "background/playback.js": "3767810c2adf519ee79eeeb5f4f7445b0687add3382d5b1c9a229490c0a28135",
+    "background/windows.js": "d1e8873795d408402bffc2a0dd21f2b7a3142c3805ef3da31229a411a0e00aa6",
+    "icons/pip-128.png": "29a8090cd500ef3fc082bc11af8440daf8fd93a081b53e69dd6dccbdda4290f7",
+    "icons/pip-16.png": "f232bc3cff5db18c64d35146da66a61c9eae462cb1a6cdfd52a9a48638d48a88",
+    "icons/pip-32.png": "f4233c2fee9975525956a5d31e75a31229a840f1b0a3876f77b2c493c89e2bc7",
+    "icons/pip-48.png": "8ce828effe878530dc48a6aa811d1385da284e885f6b969425ed150f1dd7fd02"
+  },
+  "additional_checks": [
+    {
+      "id": "network-404-without-referer-falls-back-to-Chrome-cache",
+      "status": "passed"
+    }
+  ]
+}

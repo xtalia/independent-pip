@@ -11,6 +11,7 @@
   const showSourceOverlay = document.querySelector('#show-source-overlay');
   const directToolbar = document.querySelector('#direct-toolbar');
   const showFavicons = document.querySelector('#show-favicons');
+  const loadFavicons = document.querySelector('#load-favicons');
   const status = document.querySelector('#prefs-status');
   let saved;
   let customError = '';
@@ -24,9 +25,10 @@
     showSourceOverlay.checked = prefs.showSourceOverlay;
     directToolbar.checked = prefs.directToolbar;
     showFavicons.checked = prefs.showFavicons;
+    loadFavicons.checked = prefs.loadFavicons;
   };
   let pending = Promise.resolve();
-  const save = (prefs, message, reset = false) => {
+  const save = (prefs, message, reset = false, changeNetworkIcons = false) => {
     saved = prefs;
     if (reset) {
       customError = '';
@@ -34,7 +36,10 @@
     }
     pending = pending.then(async () => {
       try {
-        await chrome.storage.local.set({ [settings.key]: prefs });
+        const { loadFavicons, ...ordinaryPrefs } = prefs;
+        const updates = { [settings.key]: ordinaryPrefs };
+        if (reset || changeNetworkIcons) updates[settings.loadFaviconsKey] = loadFavicons;
+        await chrome.storage.local.set(updates);
         if (saved === prefs) status.textContent = customError || message;
       } catch (error) {
         if (saved === prefs) status.textContent = `Ошибка: ${error.message || error}`;
@@ -68,7 +73,8 @@
         showSourceOverlay: showSourceOverlay.checked,
         directToolbar: directToolbar.checked,
         showFavicons: event.target === showFavicons ? false : saved.showFavicons,
-      }), 'Сохранено');
+        loadFavicons: loadFavicons.checked,
+      }), 'Сохранено', false, event.target === loadFavicons);
     } catch (error) {
       const message = `Ошибка: ${error.message || error}`;
       if (event.target === custom) customError = message;
@@ -76,6 +82,11 @@
     }
   });
   document.querySelector('#prefs-reset').addEventListener('click', () => save(settings.normalize(settings.defaults), 'Настройки сброшены', true));
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes[settings.loadFaviconsKey]) {
+      loadFavicons.checked = changes[settings.loadFaviconsKey].newValue === true;
+    }
+  });
   form.inert = true;
   try {
     saved = await settings.read();

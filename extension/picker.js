@@ -43,25 +43,36 @@ const explanations = {
   unscanned: 'Не удалось проверить эту вкладку.',
 };
 let generation = 0;
-let showFavicons;
+let iconPreferences;
 function renderFavicon(name) {
-  if (!showFavicons) {
-    name.querySelector('.video-favicon')?.remove();
-    return;
-  }
+  name.querySelector('.video-favicon')?.remove();
+  const { showFavicons, loadFavicons } = iconPreferences;
+  const direct = loadFavicons && name.dataset.directFavicon;
+  if (!showFavicons && !direct) return;
   const icon = document.createElement('img');
   icon.className = 'video-favicon';
   icon.alt = '';
   icon.loading = 'lazy';
   icon.referrerPolicy = 'no-referrer';
-  icon.addEventListener('error', () => icon.remove(), { once: true });
-  const url = new URL(chrome.runtime.getURL('/_favicon/'));
-  url.searchParams.set('pageUrl', name.dataset.favicon);
-  url.searchParams.set('size', '16');
-  icon.src = url.href;
+  if (direct) icon.crossOrigin = 'anonymous';
+  const cachedUrl = () => {
+    const url = new URL(chrome.runtime.getURL('/_favicon/'));
+    url.searchParams.set('pageUrl', name.dataset.favicon);
+    url.searchParams.set('size', '16');
+    return url.href;
+  };
+  const remove = () => icon.remove();
+  icon.addEventListener('error', () => {
+    if (direct && showFavicons && icon.parentNode === name) {
+      icon.addEventListener('error', remove, { once: true });
+      icon.removeAttribute('crossorigin');
+      icon.src = cachedUrl();
+    } else remove();
+  }, { once: true });
+  icon.src = direct || cachedUrl();
   name.prepend(icon);
 }
-function showVideo(video, tab, title, duplicate, favicon) {
+function showVideo(video, tab, title, duplicate, pageUrl, directFavicon) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = `video${video.playing ? ' playing' : ''}`;
@@ -82,8 +93,9 @@ function showVideo(video, tab, title, duplicate, favicon) {
   label.textContent = title;
   const name = document.createElement('span');
   name.className = 'video-name';
-  if (favicon) {
-    name.dataset.favicon = favicon;
+  if (pageUrl) {
+    name.dataset.favicon = pageUrl;
+    name.dataset.directFavicon = directFavicon;
     renderFavicon(name);
   }
   name.append(label);
@@ -136,10 +148,12 @@ function showTab(tab, titleCounts) {
   }
   const rows = document.createElement('div');
   rows.className = 'video-rows';
-  const favicon = /^https?:\/\//i.test(tab.pageUrl || '') ? tab.pageUrl : '';
+  const pageUrl = /^https?:\/\//i.test(tab.pageUrl || '') ? tab.pageUrl : '';
+  const directFavicon = !pageUrl ? '' : /^(?:https?:\/\/|data:image\/)/i.test(tab.favIconUrl || '')
+    ? tab.favIconUrl : new URL('/favicon.ico', pageUrl).href;
   for (const [index, video] of tab.videos.entries()) {
     const title = videoTitle(video, tab, index);
-    rows.append(showVideo(video, tab, title, titleCounts.get(title) > 1, favicon));
+    rows.append(showVideo(video, tab, title, titleCounts.get(title) > 1, pageUrl, directFavicon));
   }
   section.append(rows);
   return section;
@@ -168,7 +182,7 @@ async function refresh() {
         titleCounts.set(title, (titleCounts.get(title) || 0) + 1);
       }
     }
-    showFavicons ??= prefs.showFavicons;
+    iconPreferences = { ...prefs, ...iconPreferences };
     videos.replaceChildren(...tabs.map(tab => showTab(tab, titleCounts)));
     document.querySelector('#count').textContent = `Видео: ${count}`;
     const note = count ? (menu ? '' : 'Выбор видео на паузе не запускает его.') : 'Доступных HTML5-видео не найдено.';
@@ -193,9 +207,16 @@ document.querySelector('#grant-access').addEventListener('click', async () => {
 refreshButton.addEventListener('click', refresh);
 chrome.permissions.onRemoved.addListener(() => refresh());
 chrome.storage.onChanged.addListener((changes, area) => {
-  const change = changes[settings.key];
-  if (area !== 'local' || !change || (change.oldValue?.showFavicons === true) === (change.newValue?.showFavicons === true)) return;
-  showFavicons = change.newValue?.showFavicons === true;
+  if (area !== 'local') return;
+  const cache = changes[settings.key];
+  const direct = changes[settings.loadFaviconsKey];
+  const cacheChanged = cache && (cache.oldValue?.showFavicons === true) !== (cache.newValue?.showFavicons === true);
+  if (!cacheChanged && !direct) return;
+  iconPreferences = {
+    ...iconPreferences,
+    ...(cacheChanged && { showFavicons: cache.newValue?.showFavicons === true }),
+    ...(direct && { loadFavicons: direct.newValue === true }),
+  };
   for (const name of videos.querySelectorAll('.video-name[data-favicon]')) renderFavicon(name);
 });
 refresh();

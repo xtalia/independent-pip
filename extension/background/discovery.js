@@ -61,7 +61,7 @@
           videos.sort((a, b) => rank(a) - rank(b));
           if (tab.id === sourceTabId && inaccessibleFrame && !scannedFrame && videos.every(video => video.notReady)) issues.push('inaccessibleFrame');
           const group = { tabId: tab.id, tabTitle: tab.title, site: tab.url ? new URL(tab.url).host : '',
-            pageUrl: tab.url, videos, issues };
+            pageUrl: tab.url, favIconUrl: tab.favIconUrl, videos, issues };
           if (tab.id === sourceTabId) currentTab = group;
           else if (videos.length || issues.length) otherTabs.push(group);
         }

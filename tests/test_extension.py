@@ -754,6 +754,54 @@ class ExtensionTests(unittest.TestCase):
         finally:
             rpc(self.browser, [{'method': 'Target.closeTarget', 'params': {'targetId': target_id}}])
 
+    def test_site_favicon_loads_without_cache_permission_and_can_be_disabled(self):
+        from functools import partial
+        from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+        from threading import Thread
+
+        class IconHandler(SimpleHTTPRequestHandler):
+            def end_headers(self):
+                self.send_header('Access-Control-Allow-Origin', '*')
+                super().end_headers()
+
+        server = ThreadingHTTPServer(('127.0.0.1', 0), partial(IconHandler, directory=ROOT / 'tests/fixtures'))
+        self.addCleanup(server.server_close)
+        Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        icon_url = f'http://127.0.0.1:{server.server_port}/site-icon.svg'
+        evaluate(self.page, f'''(() => {{
+          const icon = document.createElement('link');
+          icon.rel = 'icon';
+          icon.href = {json.dumps(icon_url)};
+          document.head.append(icon);
+        }})()''')
+        url = f'chrome-extension://{self.extension_id}/options.html'
+        target_id = rpc(self.browser, [{'method': 'Target.createTarget', 'params': {'url': url}}])[0]['result']['targetId']
+        self.addCleanup(rpc, self.browser, [{'method': 'Target.closeTarget', 'params': {'targetId': target_id}}])
+        options = next(t for t in fetch(f'http://127.0.0.1:{PORT}/json/list') if t['id'] == target_id)
+        wait_for(options, 'document.querySelector("#prefs-form")?.dataset.ready === "true"')
+        self.assertFalse(evaluate(options, 'document.querySelector("#load-favicons").checked'))
+        self.activate(menu=True)
+        picker = self.picker_target()
+        self.addCleanup(self.close_picker, picker)
+        worker = self.worker()
+        wait_for(worker, f'chrome.tabs.query({{url:{json.dumps(URL)}}}).then(([tab]) => tab.favIconUrl === {json.dumps(icon_url)})')
+        self.click_control('refresh', picker)
+        wait_for(picker, 'document.body.dataset.ready === "true"')
+        self.assertFalse(evaluate(picker, 'Boolean(document.querySelector(".video-favicon"))'))
+        self.assertFalse(evaluate(options, 'chrome.permissions.contains({permissions:["favicon"]})'))
+        self.click_control('load-favicons', options)
+        wait_for(picker, f'document.querySelector(".video-favicon")?.src === {json.dumps(icon_url)} && document.querySelector(".video-favicon").naturalWidth === 16')
+        self.assertEqual(evaluate(picker, 'document.querySelector(".video-favicon").referrerPolicy'), 'no-referrer')
+        self.assertEqual(evaluate(picker, 'document.querySelector(".video-favicon").crossOrigin'), 'anonymous')
+        self.assertTrue(evaluate(options, 'chrome.storage.local.get("loadSiteFavicons").then(({loadSiteFavicons}) => loadSiteFavicons)'))
+        rpc(options['webSocketDebuggerUrl'], [{'method': 'Page.reload'}])
+        wait_for(options, 'document.querySelector("#prefs-form")?.dataset.ready === "true" && document.querySelector("#load-favicons").checked')
+        self.click_control('prefs-reset', options)
+        wait_for(options, 'document.querySelector("#prefs-status").textContent === "Настройки сброшены"')
+        self.assertFalse(evaluate(options, 'chrome.storage.local.get("loadSiteFavicons").then(({loadSiteFavicons}) => loadSiteFavicons)'))
+        wait_for(picker, 'Boolean(document.querySelector(".video")) && !document.querySelector(".video-favicon")')
+
     def test_22_overlay_layout_fills_window_and_fits_compact_width(self):
         self.activate()
         wait_for(self.page, 'Boolean(documentPictureInPicture.window?.document.querySelector("#pip-video"))')

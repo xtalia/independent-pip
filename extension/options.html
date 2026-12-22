@@ -34,7 +34,11 @@
       <section aria-labelledby="interface-title">
         <h2 id="interface-title">Интерфейс</h2>
         <div class="panel">
-          <label class="row">Значки сайтов в списке видео <input id="show-favicons" type="checkbox" role="switch"></label>
+          <label class="row">Значки сайтов из кэша Chrome <input id="show-favicons" type="checkbox" role="switch"></label>
+          <label class="row">
+            <span>Загружать значки с сайтов<span class="hint" id="load-favicons-hint">Работает и без доступа к кэшу Chrome. Браузер может отправить запрос сайту или его CDN.</span></span>
+            <input id="load-favicons" type="checkbox" role="switch" aria-label="Загружать значки с сайтов" aria-describedby="load-favicons-hint">
+          </label>
           <label class="row">
             <span>Автоскрытие панели<span class="hint" id="auto-hide-hint">Через 3 секунды бездействия во время воспроизведения.</span></span>
             <input id="auto-hide" type="checkbox" role="switch" aria-label="Автоскрытие панели" aria-describedby="auto-hide-hint">
