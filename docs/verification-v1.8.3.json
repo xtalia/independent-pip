@@ -1,0 +1,119 @@
+{
+  "version": "1.8.3",
+  "passed": true,
+  "scope": "Capture replay and ownership, drag boundary, toolbar startup, settings, overlay, local and native playback",
+  "browser": "Chrome/158.0.8127.108",
+  "headless": true,
+  "generated_at": "2026-12-23T22:35:54.608052+04:00",
+  "tests_run": 18,
+  "tests": [
+    {
+      "id": "test_extension.ExtensionTests.test_default_toolbar_launches_playing_video_and_uses_popup_for_paused_video",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_pip_replays_after_video_ends",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_pip_source_swap_keeps_old_live_stream_playing",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_11_toggle_releases_tracks_and_can_reopen",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_12_source_change_closes_stale_mirror",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_03_source_removal_closes_window_and_releases_capture",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_05_cross_origin_capture_denial_uses_real_native_pip",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_local_mp4_file_opens_document_pip_and_controls_the_source",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_21_options_save_validate_restore_and_reset_preferences",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_source_overlay_returns_video_without_interrupting_playback",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_29_close_releases_capture_and_storage_listener_with_pending_hide",
+      "status": "passed"
+    },
+    {
+      "id": "test_v12.V12Tests.test_39_options_merge_live_and_reset_site_icon_opt_in",
+      "status": "passed"
+    },
+    {
+      "id": "test_v14.V14Tests.test_drag_at_screen_boundary_keeps_last_position_and_recovers",
+      "status": "passed"
+    },
+    {
+      "id": "test_v14.V14Tests.test_drag_at_screen_boundary_does_not_leave_controls_visible",
+      "status": "passed"
+    },
+    {
+      "id": "test_v14.V14Tests.test_62_slow_move_coalesces_positions_and_applies_final_release",
+      "status": "passed"
+    },
+    {
+      "id": "test_picker_resilience.PickerResilienceTests.test_first_click_after_worker_restart_obeys_toolbar_preference",
+      "status": "passed"
+    },
+    {
+      "id": "test_picker_resilience.PickerResilienceTests.test_worker_restart_during_list_recovers_without_raw_channel_error",
+      "status": "passed"
+    },
+    {
+      "id": "test_context_menu.ContextMenuTests.test_action_menu_routes_to_settings_and_explicit_picker",
+      "status": "passed"
+    }
+  ],
+  "tested_code_sha256": {
+    "_locales/en/messages.json": "9e07db1a35eed94c790f4ad769ac008a75e36c6e8408547c82ea53bd66e168a5",
+    "_locales/ru/messages.json": "a9d0a63956cd248d7495731daadb31f8436432f8221cdac085c0c5b89c07587b",
+    "background/discovery.js": "6998e58e97ea542327108d25a9be1bab111dcdcca73c54f6e29eeecb1d05ec8c",
+    "background/menus.js": "aeb57447054b6fedb784becb311beb0588fd676db00e4bb9f27b3bf134f37a47",
+    "background/messages.js": "365c3dbc7f2df50983784e11f51b520a8a69351440b62d7754beb54c6980ab42",
+    "background/playback.js": "7cce40488eaba382f46d2cda395c6d512fe2151c6d1a4c3fd8da1248a9852389",
+    "background/windows.js": "4b393695ec4037d7a16fcdcc9c80ec989b95104e2aabd62b3758fbe5863741f1",
+    "background.js": "3844df843e8576d9bb04e4f7e77f450a39a8a3ac6c7e52ad7ee5515213be2cfb",
+    "icons/pip-128.png": "29a8090cd500ef3fc082bc11af8440daf8fd93a081b53e69dd6dccbdda4290f7",
+    "icons/pip-16.png": "f232bc3cff5db18c64d35146da66a61c9eae462cb1a6cdfd52a9a48638d48a88",
+    "icons/pip-32.png": "f4233c2fee9975525956a5d31e75a31229a840f1b0a3876f77b2c493c89e2bc7",
+    "icons/pip-48.png": "8ce828effe878530dc48a6aa811d1385da284e885f6b969425ed150f1dd7fd02",
+    "launch-cold.js": "4048adba0b6a0ba202470d1649e0985f5bb5bd83be1873cc88b3f18ca20868a3",
+    "launch.js": "2b6c746b01008c39c93c3cac1b8b921a317eb16e41c469ee80b66b0e525ba612",
+    "local-video.js": "459285d8636085af435b77bde1f009a6bee03687862123faba2a7b60e2d95207",
+    "localize.js": "8aa58ba883a698d25054573575fe5fb8f945ebc0fe62805e0be77d070968582c",
+    "manifest.json": "12334d9b1c4edad6b61d6b8d8f33a61ce05079eb2abc95d05deeb95872ec1650",
+    "media.js": "7c329a7d01c6fee52716622fececa6e0c3ed4615fe5b65a70a6b533ec9a9e68e",
+    "options.css": "b696d520fb63e6167eac0c1f0d4d8faeeab9847d296fc0911fbf0cf69b9c4a4f",
+    "options.html": "6480205490603380e83bc5f30926bca83ac1ec99f48d6f14960680bfb8c2771c",
+    "options.js": "912930e940f386a9a92abe6aacce782548590ab819ef0365fe38f13854e8dc0b",
+    "picker-client.js": "028a8571c498bec93568862b019d598e38df029574bd0b6218c380d0a0e8f49f",
+    "picker.css": "639c664196b6c00fed11b16c9bae763663f1fd2d9fe1004a15d74091fa101979",
+    "picker.html": "7da334b895cbaf635efba358929b54a613b4d88d39f5e84168ea45c58d438d5f",
+    "picker.js": "69afc9791aa5139b9499b1f432e47a7950bd6ac17422a87e0f7f11441f725cc9",
+    "pip-capture.js": "ee32bf45cfef1a76bec16a3dc21d8903468ed0eb48d4056458c570d9ed492b10",
+    "pip-drag.js": "1e17e809ca31c2f1ef30dade6fdd4b1a8e4045e66945f66883d5bc9a8d9144f9",
+    "pip-frame.js": "5c096da1120635e8e342d970d18e24d5bfb3bf5c32bb8e0a9ec98e7104b34bee",
+    "pip-source-overlay.js": "e1f8789fa33588b25e4e7b450ce1728f11989de32b7c8626a4afa601a61c5056",
+    "pip-view.js": "15347b661f4f158db578f3db3d48ba45444f5a1dc025126362e449d638fa6397",
+    "pip.js": "2a64be9368568495002b13ec7fc0f4556d25bc74034c818e89cb6098aa7092ac",
+    "protocol.js": "ac8ad994fc00124f47e789b20a7dbc174e05fba2d0665746ff3d8c8936a6f950",
+    "settings.js": "3882a49563a61bcd4aae4627fb11909ae61fcb2c48aa751b9d18e83e41cf10d2",
+    "ui.css": "bc9d984b947f0573409e44ad8c37b6dd6a26777bb3c123a7232ab546333673b5"
+  }
+}

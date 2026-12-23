@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Independent PiP",
-  "version": "1.8.2",
+  "version": "1.8.3",
   "description": "__MSG_extensionDescription__",
   "default_locale": "en",
   "minimum_chrome_version": "116",
@@ -13,7 +13,6 @@
   "icons": {"16": "icons/pip-16.png", "32": "icons/pip-32.png", "48": "icons/pip-48.png", "128": "icons/pip-128.png"},
   "action": {
     "default_title": "__MSG_actionTitle__",
-    "default_popup": "picker.html",
     "default_icon": {"16": "icons/pip-16.png", "32": "icons/pip-32.png", "48": "icons/pip-48.png"}
   },
   "commands": {

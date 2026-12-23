@@ -1,6 +1,8 @@
 // A page-side cover for Document PiP; never modifies the source video.
 (() => {
   'use strict';
+  const visibilityOptions = { checkOpacity: true, checkVisibilityCSS: true };
+
   function show(source, returnToPage) {
     const doc = source.ownerDocument;
     const view = doc.defaultView;
@@ -36,47 +38,94 @@
     shadow.append(panel);
     doc.documentElement.append(host);
 
+    let intersectsFully = false;
     let frame;
     let previous;
-    function update() {
-      const rect = source.getBoundingClientRect();
-      const rootStyle = view.getComputedStyle(doc.documentElement);
-      const hit = doc.elementsFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2).find(node => node !== host);
-      let rendered = source;
-      while (rendered.getRootNode().host) rendered = rendered.getRootNode().host;
-      const hidden = Boolean(doc.fullscreenElement) || rect.width < 160 || rect.height < 80 ||
-        view.getComputedStyle(source).visibility !== 'visible' || view.getComputedStyle(source).opacity === '0' ||
-        rootStyle.transform !== 'none' || rootStyle.translate !== 'none' || rootStyle.rotate !== 'none' ||
-        rootStyle.scale !== 'none' || rootStyle.perspective !== 'none' || rootStyle.filter !== 'none' ||
-        (hit !== source && hit !== rendered);
-      if (host.hidden !== hidden) host.hidden = hidden;
-      if (!host.hidden && (!previous || rect.x !== previous.x || rect.y !== previous.y ||
-          rect.width !== previous.width || rect.height !== previous.height)) {
-        host.style.setProperty('--pip-left', `${rect.x}px`);
-        host.style.setProperty('--pip-top', `${rect.y}px`);
-        host.style.setProperty('--pip-width', `${rect.width}px`);
-        host.style.setProperty('--pip-height', `${rect.height}px`);
-        previous = rect;
+    let placement;
+
+    function canCover() {
+      return intersectsFully && !doc.fullscreenElement && source.isConnected && source.ownerDocument === doc;
+    }
+
+    function hide() {
+      if (!host.hidden) host.hidden = true;
+    }
+
+    function stopFrame() {
+      if (frame === undefined) return;
+      view.cancelAnimationFrame(frame);
+      frame = undefined;
+    }
+
+    function syncFrame() {
+      if (canCover()) frame ??= view.requestAnimationFrame(update);
+      else {
+        stopFrame();
+        hide();
       }
-      if (!hidden) {
-        const placed = host.getBoundingClientRect();
-        const aligned = Math.abs(placed.x - rect.x) < 1 && Math.abs(placed.y - rect.y) < 1;
+    }
+
+    function safeToPlace(rect) {
+      if (rect.width < 160 || rect.height < 80 || !source.checkVisibility(visibilityOptions)) return false;
+      const rootStyle = view.getComputedStyle(doc.documentElement);
+      if (rootStyle.transform !== 'none' || rootStyle.translate !== 'none' || rootStyle.rotate !== 'none' ||
+          rootStyle.scale !== 'none' || rootStyle.perspective !== 'none' || rootStyle.filter !== 'none') return false;
+
+      const hits = doc.elementsFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+      let index = 0;
+      while (hits[index] === host) index++;
+      const hit = hits[index];
+      if (hit === source) return true;
+      if (!hit) return false;
+      // Document hit testing can retarget a video in a shadow tree to its outer host.
+      let rendered = source;
+      for (let root = rendered.getRootNode(); root.host; root = rendered.getRootNode()) rendered = root.host;
+      return hit === rendered;
+    }
+
+    function place(rect) {
+      if (!previous || rect.x !== previous.x) host.style.setProperty('--pip-left', `${rect.x}px`);
+      if (!previous || rect.y !== previous.y) host.style.setProperty('--pip-top', `${rect.y}px`);
+      if (!previous || rect.width !== previous.width) host.style.setProperty('--pip-width', `${rect.width}px`);
+      if (!previous || rect.height !== previous.height) host.style.setProperty('--pip-height', `${rect.height}px`);
+      previous = rect;
+      if (host.hidden) host.hidden = false;
+
+      const placed = host.getBoundingClientRect();
+      const aligned = Math.abs(placed.x - rect.x) < 1 && Math.abs(placed.y - rect.y) < 1 &&
+        Math.abs(placed.width - rect.width) < 1 && Math.abs(placed.height - rect.height) < 1;
+      if (aligned !== placement) {
+        placement = aligned;
         host.style.setProperty('--pip-placement', aligned ? 'visible' : 'hidden');
       }
-      frame = window.requestAnimationFrame(update);
     }
+
+    function update() {
+      frame = undefined;
+      if (!canCover()) {
+        hide();
+        return;
+      }
+      // A full intersection does not report motion within the viewport, or changes in occlusion.
+      // Keep those checks frame-aligned (including during CSS animations), but only write changed placement.
+      const rect = source.getBoundingClientRect();
+      if (safeToPlace(rect)) place(rect);
+      else hide();
+      frame = view.requestAnimationFrame(update);
+    }
+
     // Do not paint over a clipping ancestor or outside the visible player.
     const intersection = new view.IntersectionObserver(entries => {
-      const entry = entries[entries.length - 1];
-      window.cancelAnimationFrame(frame);
-      if (entry.intersectionRatio === 1 && source.isConnected) frame = window.requestAnimationFrame(update);
-      else host.hidden = true;
+      intersectsFully = entries[entries.length - 1].intersectionRatio === 1;
+      syncFrame();
     }, { threshold: 1 });
     intersection.observe(source);
+    doc.addEventListener('fullscreenchange', syncFrame);
     return () => {
       intersection.disconnect();
       intersection.takeRecords();
-      window.cancelAnimationFrame(frame);
+      doc.removeEventListener('fullscreenchange', syncFrame);
+      stopFrame();
       host.remove();
     };
   }

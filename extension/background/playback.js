@@ -1,34 +1,63 @@
 // Activation-sensitive PiP launch and explicit chooser entry points.
 (() => {
   'use strict';
+  const popupTabKey = 'toolbarPopupTab';
   const create = ({ chrome, windows, scripts, settings }) => {
+    let directToolbar;
+    // Do not let the initial read overwrite a newer storage notification.
+    settings.read().then(prefs => { directToolbar ??= prefs.directToolbar; }, () => {});
+
+    let popupTabId; // undefined before recovery, null when no override is pending
     let toolbar = Promise.resolve();
     const withToolbar = task => {
       const result = toolbar.then(task);
       toolbar = result.catch(() => {});
       return result;
     };
-    const applyToolbar = async () => {
-      const { directToolbar } = await settings.read();
-      await chrome.action.setPopup({ popup: directToolbar ? '' : 'picker.html' });
-    };
-    const restoreToolbar = () => withToolbar(applyToolbar);
+    async function clearAttachedPopup() {
+      if (popupTabId === undefined) {
+        popupTabId = (await chrome.storage.session.get(popupTabKey))[popupTabKey] ?? null;
+      }
+      if (popupTabId === null) return;
+      // An empty string explicitly disables the per-tab popup. That matches
+      // our permanent no-popup default; Chrome has no unset-to-inherit API.
+      try { await chrome.action.setPopup({ tabId: popupTabId, popup: '' }); }
+      catch (error) {
+        // Chrome already cleared the override if the tab was closed.
+        if (await chrome.tabs.get(popupTabId).catch(() => null)) throw error;
+      }
+      await chrome.storage.session.remove(popupTabKey);
+      popupTabId = null;
+    }
+    const restoreToolbar = () => withToolbar(clearAttachedPopup);
+    async function openAttachedPopup({ id: tabId, windowId }) {
+      await clearAttachedPopup();
+      const sourceIsActive = async () => {
+        const tab = await chrome.tabs.get(tabId);
+        return tab.active && tab.windowId === windowId;
+      };
+      if (!await sourceIsActive()) return false;
+      // Action state survives worker loss. Journal before touching it so the
+      // next worker can remove the override, even if this one never enters finally.
+      await chrome.storage.session.set({ [popupTabKey]: tabId });
+      popupTabId = tabId;
+      try {
+        await chrome.action.setPopup({ tabId, popup: `picker.html?source=${tabId}&popup=1` });
+        if (!await sourceIsActive()) return false;
+        // openPopup targets the active tab of a window, not a tab ID. If the
+        // user switches tabs here, the other tab has no temporary popup to open.
+        await chrome.action.openPopup({ windowId });
+        return await sourceIsActive();
+      } finally { await clearAttachedPopup(); }
+    }
     async function openPicker(sourceTabId) {
       if (!Number.isInteger(sourceTabId)) return { ok: false, message: chrome.i18n.getMessage('tabUnavailable') };
       const source = await chrome.tabs.get(sourceTabId);
       await chrome.action.setBadgeText({ tabId: sourceTabId, text: '' });
       await chrome.action.setTitle({ tabId: sourceTabId, title: chrome.i18n.getMessage('chooseForPiP') });
       if (source.active && chrome.action.openPopup) {
-        const opened = await withToolbar(async () => {
-          if (!(await chrome.tabs.get(sourceTabId)).active) return false;
-          await chrome.action.setPopup({ popup: `picker.html?source=${sourceTabId}&popup=1` });
-          try {
-            if (!(await chrome.tabs.get(sourceTabId)).active) return false;
-            await chrome.action.openPopup({ windowId: source.windowId });
-            return (await chrome.tabs.get(sourceTabId)).active;
-          } catch { return false; }
-          finally { await applyToolbar(); }
-        });
+        // openPopup can be unavailable or restricted (notably before Chrome 127).
+        const opened = await withToolbar(() => openAttachedPopup(source)).catch(() => false);
         if (opened) return { ok: true, mode: 'choose' };
       }
       const url = chrome.runtime.getURL(`picker.html?source=${sourceTabId}`);
@@ -61,7 +90,7 @@
       }).catch(() => []);
       return results[0]?.result;
     }
-    async function openTab(tab, selectedId, frame) {
+    async function openTab(tab, selectedId, frame, launchFile = 'launch.js') {
       if (!Number.isInteger(tab?.id)) return { ok: false, message: chrome.i18n.getMessage('tabUnavailable') };
       if (windows.hasOpening(tab.id)) return { ok: false, message: chrome.i18n.getMessage('alreadyOpening') };
       try {
@@ -79,7 +108,7 @@
         } : {
           target: { tabId: tab.id, allFrames: false },
           world: 'ISOLATED',
-          files: [...scripts, 'launch.js'],
+          files: [...scripts, launchFile],
         }).catch(error => {
           if (frame) throw new Error(chrome.i18n.getMessage('frameGoneRefresh'), { cause: error });
           if (selectedId) throw error;
@@ -127,7 +156,13 @@
         return { ok: false, message };
       } finally { windows.finish(tab.id); }
     }
-    return Object.freeze({ openTab, openPicker, focusTab, frameLeft, restoreToolbar });
+    // With no manifest popup, even a cold toolbar click reaches this listener
+    // with its gesture. Resolve an unknown preference in the activated page,
+    // not by awaiting storage before executeScript in the worker.
+    const openToolbar = tab => directToolbar === false ? openPicker(tab?.id)
+      : openTab(tab, undefined, undefined, directToolbar === undefined ? 'launch-cold.js' : 'launch.js');
+    const setDirectToolbar = value => { directToolbar = value; };
+    return Object.freeze({ openTab, openToolbar, openPicker, focusTab, frameLeft, restoreToolbar, setDirectToolbar });
   };
   globalThis.IndependentPiPPlayback = Object.freeze({ create });
 })();

@@ -1,7 +1,7 @@
 // Pointer gestures and the latest-position queue for one owned PiP window.
 (() => {
   'use strict';
-  const attach = ({ document: doc, preview, pipWindow, signal, nonce, sendMessage, createGesture, onError }) => {
+  const attach = ({ document: doc, preview, pipWindow, signal, nonce, sendMessage, createGesture, onError, onBoundary }) => {
     const abort = new AbortController();
     const listen = (target, type, handler) => target.addEventListener(type, handler, { signal: abort.signal });
     let drag;
@@ -23,6 +23,7 @@
         if (abort.signal.aborted) return;
         const response = await sendMessage({ type: `independent-pip:${command.type}`, nonce, ...command.data });
         if (!response?.ok) throw new Error(response?.message || chrome.i18n.getMessage('pipWindowUnavailable'));
+        if (!abort.signal.aborted && drag?.gesture === command.data.gesture && command.type === 'drag-move') onBoundary?.(response.limited === true);
       }).catch(error => {
         if (!abort.signal.aborted) onError(error);
       });
@@ -35,6 +36,14 @@
         drag.latest = null;
       }
     };
+    const sample = event => {
+      if (!drag || !event.isTrusted || event.pointerId !== drag.pointerId) return false;
+      const dx = Math.round(event.screenX - drag.x), dy = Math.round(event.screenY - drag.y);
+      if (!drag.moved && Math.abs(dx) <= 4 && Math.abs(dy) <= 4) return false;
+      drag.moved = true;
+      if (drag.last?.dx !== dx || drag.last?.dy !== dy) drag.latest = drag.last = { dx, dy };
+      return true;
+    };
     const finishDrag = () => {
       if (!drag) return;
       flushDrag();
@@ -42,6 +51,7 @@
       dragCommand('drag-end', { gesture: drag.gesture });
       const pointerId = drag.pointerId;
       drag = undefined;
+      onBoundary?.(false);
       preview.style.cursor = '';
       if (preview.hasPointerCapture(pointerId)) preview.releasePointerCapture(pointerId);
     };
@@ -53,16 +63,21 @@
       dragCommand('drag-start', { gesture: drag.gesture });
     });
     listen(preview, 'pointermove', event => {
-      if (!drag || !event.isTrusted || event.pointerId !== drag.pointerId) return;
-      const dx = Math.round(event.screenX - drag.x), dy = Math.round(event.screenY - drag.y);
-      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) drag.moved = true;
-      if (!drag.moved) return;
+      if (!sample(event)) return;
       event.preventDefault();
       preview.style.cursor = 'grabbing';
-      drag.latest = { dx, dy };
-      if (dragFrame === undefined) dragFrame = pipWindow.requestAnimationFrame(flushDrag);
+      if (drag.latest && dragFrame === undefined) dragFrame = pipWindow.requestAnimationFrame(flushDrag);
     });
-    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) listen(preview, event, finishDrag);
+    listen(preview, 'pointerup', event => {
+      if (!event.isTrusted || event.pointerId !== drag?.pointerId) return;
+      sample(event);
+      finishDrag();
+    });
+    for (const type of ['pointercancel', 'lostpointercapture']) {
+      listen(preview, type, event => {
+        if (event.isTrusted && event.pointerId === drag?.pointerId) finishDrag();
+      });
+    }
     listen(pipWindow, 'blur', finishDrag);
     const shouldSuppressClick = (event) => {
       if (suppressClick && event.detail !== 0) { suppressClick = false; return true; }

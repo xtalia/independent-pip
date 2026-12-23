@@ -110,13 +110,21 @@ class Target {
       abortCallbacks.get(signal).push(() => handlers.delete(handler));
     }
   }
+  removeEventListener(type, handler) { this.listeners.get(type)?.delete(handler); }
   emit(type, detail = {}) {
-    const event = { isTrusted: true, button: 0, pointerId: 7, screenX: 100, screenY: 100,
+    const event = { currentTarget: this, isTrusted: true, button: 0, pointerId: 7, screenX: 100, screenY: 100,
       detail: 1, preventDefault() { this.defaultPrevented = true; }, ...detail };
     for (const handler of [...(this.listeners.get(type) || [])]) handler(event);
     return event;
   }
   get listenerCount() { return [...this.listeners.values()].reduce((sum, handlers) => sum + handlers.size, 0); }
+}
+class Stream extends Target {
+  constructor(tracks) { super(); this.tracks = [...tracks]; }
+  getTracks() { return [...this.tracks]; }
+  getVideoTracks() { return this.tracks.filter(track => track.kind === 'video'); }
+  removeTrack(track) { this.tracks = this.tracks.filter(item => item !== track); }
+  add(track) { this.tracks.push(track); this.emit('addtrack', { track }); }
 }
 const settle = () => new Promise(resolve => setImmediate(resolve));
 function dragFixture() {
@@ -136,15 +144,16 @@ function dragFixture() {
   pipWindow.cancelAnimationFrame = id => frames.delete(id);
   const document = { body: { dataset: { dragAvailable: 'true' } } };
   const abort = new AbortController();
-  const requests = [], errors = [];
+  const requests = [], errors = [], boundary = [];
   let gesture = 0;
   const controller = context.IndependentPiPDrag.attach({
     document, preview, pipWindow, signal: abort.signal, nonce: 'window-nonce',
     createGesture: () => `gesture-${++gesture}`,
     sendMessage: message => new Promise((resolve, reject) => requests.push({ ...message, resolve, reject })),
     onError: error => errors.push(String(error.message || error)),
+    onBoundary: limited => boundary.push(limited),
   });
-  return { controller, document, preview, pipWindow, abort, requests, errors, frames, captures,
+  return { controller, document, preview, pipWindow, abort, requests, errors, boundary, frames, captures,
     tick() { const callbacks = [...frames.values()]; frames.clear(); callbacks.forEach(fn => fn()); },
     reply(index, response = { ok: true }) { requests[index].resolve(response); return settle(); },
   };
@@ -169,16 +178,16 @@ test('drag coalesces unsent positions with one in-flight request and start/end b
     assert.equal(f.requests[1].dx, 40, 'only the latest unsent position survives');
     assert.equal(f.requests[1].sequence, 2);
     f.preview.emit('pointermove', { screenX: 150 });
-    f.preview.emit('pointerup');
+    f.preview.emit('pointerup', { screenX: 160 });
     assert.equal(f.frames.size, 0, 'pointer release flushes the final position synchronously');
     f.preview.emit('pointerdown', { screenX: 200 });
     f.preview.emit('pointermove', { screenX: 220 });
-    f.preview.emit('pointerup');
+    f.preview.emit('pointerup', { screenX: 220 });
     assert.equal(f.requests.length, 2, 'the second move is still the only request in flight');
     for (let i = 1; i < 7; i++) await f.reply(i);
     assert.deepEqual(f.requests.map(r => r.type.replace('independent-pip:', '')),
       ['drag-start', 'drag-move', 'drag-move', 'drag-end', 'drag-start', 'drag-move', 'drag-end']);
-    assert.equal(f.requests[2].dx, 50);
+    assert.equal(f.requests[2].dx, 60);
     assert.equal(f.requests[2].sequence, 3);
     assert.equal(f.requests[3].gesture, 'gesture-1');
     assert.equal(f.requests[4].gesture, 'gesture-2');
@@ -189,7 +198,7 @@ test('drag coalesces unsent positions with one in-flight request and start/end b
 
 test('orchestrator uses both modules without delaying activation and releases only its capture', async () => {
   const context = load('pip-view.js');
-  for (const file of ['pip-drag.js', 'pip.js']) {
+  for (const file of ['pip-drag.js', 'pip-capture.js', 'pip.js']) {
     vm.runInContext(readFileSync(new URL(file, extension), 'utf8'), context, { filename: file });
   }
   const order = [], messages = [], storedListeners = new Set();
@@ -201,22 +210,18 @@ test('orchestrator uses both modules without delaying activation and releases on
   const sourceWindow = new Target();
   sourceWindow.documentPictureInPicture = {};
   const sourceDocument = { title: 'source title', defaultView: sourceWindow };
-  const videoTrack = { getCapabilities: () => ({ frameRate: { max: 30 } }), stop() { this.stopped = true; } };
-  const audioTrack = { stop() { this.stopped = true; } };
-  const improvedTrack = { getCapabilities: () => ({ frameRate: { max: 60 } }), stop() { this.stopped = true; } };
+  const videoTrack = { kind: 'video', getCapabilities: () => ({ frameRate: { max: 30 } }), stop() { this.stopped = true; } };
+  const audioTrack = { kind: 'audio', stop() { this.stopped = true; } };
+  const improvedTrack = { kind: 'video', getCapabilities: () => ({ frameRate: { max: 60 } }), stop() { this.stopped = true; } };
   let presentFrame;
-  const sourceTrack = { id: 'page-track', stop() { throw new Error('must not stop the original source track'); } };
-  const capture = Object.assign(new Target(), { getTracks: () => [videoTrack, audioTrack], getVideoTracks: () => [videoTrack] });
+  const capture = new Stream([videoTrack, audioTrack]);
   const textTracks = new Target();
   textTracks[Symbol.iterator] = function* () {};
   const source = Object.assign(new Target(), { ownerDocument: sourceDocument, volume: 0.7, muted: false,
     paused: false, playbackRate: 1.234, currentTime: 2, duration: 10, seekable: { length: 0 }, textTracks,
     isConnected: true, getRootNode: () => sourceDocument,
-    captureStream: () => presentFrame
-      ? Object.assign(new Target(), { getTracks: () => [improvedTrack], getVideoTracks: () => [improvedTrack] })
-      : capture,
-    requestVideoFrameCallback(callback) { presentFrame = callback; return 0; },
-    srcObject: { getTracks: () => [sourceTrack] } });
+    captureStream: () => presentFrame ? new Stream([improvedTrack]) : capture,
+    requestVideoFrameCallback(callback) { presentFrame = callback; return 0; } });
   let viewCalls = 0, dragCalls = 0, dragCleanups = 0, disconnected = false;
   const viewModule = context.IndependentPiPView, dragModule = context.IndependentPiPDrag;
   context.IndependentPiPView = { create(args) { viewCalls++; return viewModule.create(args); } };
@@ -228,7 +233,7 @@ test('orchestrator uses both modules without delaying activation and releases on
   Object.assign(context, {
     document: sourceDocument, window: sourceWindow, queueMicrotask,
     crypto: { randomUUID: () => 'nonce' },
-    MediaStream: class { constructor(tracks) { this.tracks = tracks; } },
+    MediaStream: Stream,
     MutationObserver: class { observe() {} disconnect() { disconnected = true; } },
     documentPictureInPicture: { requestWindow() { order.push('requestWindow'); return Promise.resolve(pipWindow); } },
     IndependentPiPMedia: { collect: () => [source], id: () => 'source', unavailableReason: () => undefined },
@@ -249,11 +254,9 @@ test('orchestrator uses both modules without delaying activation and releases on
   assert.deepEqual(preview.srcObject.tracks, [improvedTrack]);
   assert.equal(videoTrack.stopped, true);
   assert.equal(audioTrack.stopped, true);
-  const lateTrack = { id: 'captured-late', stop() { this.stopped = true; } };
-  capture.emit('addtrack', { track: lateTrack });
-  assert.equal(lateTrack.stopped, true);
-  const sharedTrack = { id: 'page-track', stop() { throw new Error('must not stop shared components'); } };
-  capture.emit('addtrack', { track: sharedTrack });
+  const sharedTrack = { id: 'page-track', kind: 'video', stop() { throw new Error('must not stop shared components'); } };
+  capture.add(sharedTrack);
+  assert.deepEqual(capture.getTracks(), []);
   assert.equal(storedListeners.size, 1);
   [...storedListeners][0]({ prefs: { newValue: { rates: [0.75, 1.5], showSeekButtons: false } } }, 'local');
   const rate = descendants(document.body).find(e => e.id === 'pip-rate');
@@ -296,7 +299,7 @@ for (const finishEvent of ['pointerup', 'pointercancel', 'lostpointercapture', '
       const event = f.preview.emit('pointermove', { screenX: 105, screenY: 91 });
       assert.equal(event.defaultPrevented, true);
       assert.equal(f.preview.style.cursor, 'grabbing');
-      (finishEvent === 'blur' ? f.pipWindow : f.preview).emit(finishEvent);
+      (finishEvent === 'blur' ? f.pipWindow : f.preview).emit(finishEvent, { screenX: 105, screenY: 91 });
       assert.equal(f.frames.size, 0);
       assert.equal(f.captures.size, 0);
       assert.equal(f.preview.style.cursor, '');
@@ -344,7 +347,7 @@ test('message failure is reported without poisoning the next ordered drag comman
     f.preview.emit('pointerdown');
     await settle();
     f.preview.emit('pointermove', { screenX: 120 });
-    f.preview.emit('pointerup');
+    f.preview.emit('pointerup', { screenX: 120 });
     await f.reply(0, { ok: false, message: 'binding gone' });
     assert.deepEqual(f.errors, ['binding gone']);
     assert.equal(f.requests[1].type, 'independent-pip:drag-move');
@@ -353,5 +356,27 @@ test('message failure is reported without poisoning the next ordered drag comman
     assert.deepEqual(f.errors, ['binding gone', 'transport closed']);
     assert.equal(f.requests[2].type, 'independent-pip:drag-end');
     await f.reply(2);
+  } finally { f.controller.cleanup(); }
+});
+
+test('a late boundary response cannot bring back the hint after release', async () => {
+  const f = dragFixture();
+  try {
+    f.preview.emit('pointerdown');
+    await settle();
+    await f.reply(0);
+    f.preview.emit('pointermove', { screenX: 120 });
+    f.tick();
+    await settle();
+    await f.reply(1, { ok: true, limited: true });
+    assert.deepEqual(f.boundary, [true]);
+    f.preview.emit('pointermove', { screenX: 130 });
+    f.tick();
+    await settle();
+    f.preview.emit('pointerup', { screenX: 130 });
+    assert.deepEqual(f.boundary, [true, false]);
+    await f.reply(2, { ok: true, limited: true });
+    assert.deepEqual(f.boundary, [true, false]);
+    await f.reply(3);
   } finally { f.controller.cleanup(); }
 });

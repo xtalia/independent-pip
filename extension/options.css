@@ -1,11 +1,12 @@
+body { font-size: 15px; }
 main { max-width: 640px; margin: 32px auto; padding: 0 20px; }
 form { display: grid; gap: 16px; margin: 18px 0 0; }
-h2 { margin: 0 0 6px; color: var(--muted); font-size: 13px; font-weight: 650; }
+h2 { margin: 0 0 6px; color: var(--muted); font-size: 14px; font-weight: 650; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; }
 .row + .row, .advanced { border-top: 1px solid var(--border); }
 label { font-weight: 550; }
 label.row, summary { cursor: pointer; }
-.hint { color: var(--muted); font-size: 12px; font-weight: 400; }
+.hint { color: var(--muted); font-size: 13px; font-weight: 400; }
 span.hint { display: block; margin-top: 2px; }
 input[role="switch"] {
   appearance: none;
@@ -33,5 +34,5 @@ summary { padding: 9px 12px; color: var(--muted); }
 textarea { resize: vertical; }
 .form-end { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 #prefs-status { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
-footer { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+footer { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
 footer a { color: inherit; text-underline-offset: 2px; }

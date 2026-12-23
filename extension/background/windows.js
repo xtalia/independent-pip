@@ -31,6 +31,7 @@
       if (!binding || binding.nonce !== message.nonce || binding.sourceTabId !== sender.tab.id) throw new Error(chrome.i18n.getMessage('commandForClosedWindow'));
       if (message.type === 'independent-pip:release') { await chrome.storage.session.remove(key); return { ok: true }; }
       const win = await ownedWindow(binding);
+      let limited = false;
       if (!validId(message.gesture)) throw new Error(chrome.i18n.getMessage('invalidGesture'));
       if (message.type === 'independent-pip:drag-start') binding.drag = { gesture: message.gesture, left: win.left, top: win.top, sequence: 0 };
       else {
@@ -40,12 +41,17 @@
           if (![message.dx, message.dy].every(n => Number.isInteger(n) && Math.abs(n) <= 32000) || !Number.isSafeInteger(message.sequence) || message.sequence <= binding.drag.sequence) throw new Error(chrome.i18n.getMessage('invalidPositionSequence'));
           const left = binding.drag.left + message.dx, top = binding.drag.top + message.dy;
           if (![left, top].every(n => Number.isInteger(n) && Math.abs(n) <= 32767)) throw new Error(chrome.i18n.getMessage('positionOutOfRange'));
-          await chrome.windows.update(binding.windowId, { left, top });
+          try { await chrome.windows.update(binding.windowId, { left, top }); }
+          catch (error) {
+            // Chrome checks the actual display layout; keep the last legal position.
+            if (error?.message !== 'Invalid value for bounds. Bounds must be at least 50% within visible screen space.') throw error;
+            limited = true;
+          }
           binding.drag.sequence = message.sequence;
         } else throw new Error(chrome.i18n.getMessage('unknownCommand'));
       }
       await chrome.storage.session.set({ [key]: binding });
-      return { ok: true };
+      return limited ? { ok: true, limited: true } : { ok: true };
     }
 
     const dispatch = (message, sender) => {

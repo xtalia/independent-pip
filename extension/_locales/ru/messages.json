@@ -401,6 +401,9 @@
   "dragClickHint": {
     "message": "Клик — пауза; удерживай и тяни — перемещение окна"
   },
+  "dragScreenBoundary": {
+    "message": "Chrome требует, чтобы не меньше половины окна PiP оставалось на экране."
+  },
   "moveNativeFrame": {
     "message": "Перемещай окно за рамку Chrome"
   },

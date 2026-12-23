@@ -32,7 +32,11 @@ def test_speed_mode_options_and_migration(self):
         wait_for(options,'document.querySelector("#prefs-form")?.dataset.ready==="true"')
         self.assertTrue(evaluate(options,'Boolean(document.querySelector("#speed-mode"))'),'Speed list mode option is missing')
         self.assertEqual(evaluate(options,'document.querySelector("#speed-mode").value'),'presets')
-        evaluate(options,'document.querySelector("#speed-mode").value="step";document.querySelector("#speed-step").value="0.1";document.querySelector("#speed-step").dispatchEvent(new Event("change",{bubbles:true}))')
+        evaluate(options, '''for (const [id, value] of [["speed-mode", "step"], ["speed-step", "0.1"]]) {
+            const control = document.getElementById(id);
+            control.value = value;
+            control.dispatchEvent(new Event("change", {bubbles: true}));
+        }''')
         wait_for(options,'document.querySelector("#prefs-status").textContent==="Сохранено"')
         self.assertEqual(evaluate(options,'chrome.storage.local.get("pipSettings")')['pipSettings']['speedMode'],'step')
         self.assertEqual(evaluate(options,'IndependentPiPSettings.normalize({speedStep:0.1,customRates:[1.234]}).speedMode'),'step')
@@ -211,6 +215,65 @@ def test_mute_restores_last_volume_after_zero_slider(self):
     self.assertFalse(evaluate(self.page,'originalNode.muted'))
     self.assertAlmostEqual(evaluate(self.page,'originalNode.volume'),.38)
 V12Tests.test_38_mute_restores_last_volume_after_zero_slider=test_mute_restores_last_volume_after_zero_slider
+
+def test_options_merge_live_and_reset_site_icon_opt_in(self):
+    url = f'chrome-extension://{self.extension_id}/options.html'
+    tabs = []
+    for _ in range(2):
+        target = rpc(self.browser, [{'method': 'Target.createTarget', 'params': {'url': url}}])[0]['result']['targetId']
+        self.addCleanup(rpc, self.browser, [{'method': 'Target.closeTarget', 'params': {'targetId': target}}])
+        options = next(t for t in fetch(f'http://127.0.0.1:{PORT}/json/list') if t['id'] == target)
+        wait_for(options, 'document.querySelector("#prefs-form")?.dataset.ready === "true"')
+        tabs.append(options)
+    first, second = tabs
+    evaluate(first, 'document.querySelector("#prefs-reset").click()')
+    wait_for(first, 'document.querySelector("#prefs-status").textContent === chrome.i18n.getMessage("settingsReset")')
+    evaluate(first, '''document.querySelector("#auto-hide").click();
+        document.querySelector("#load-favicons").click();''')
+    evaluate(second, 'document.querySelector("#show-seek-buttons").click()')
+    for tab in tabs:
+        wait_for(tab, '''document.querySelector("#auto-hide").checked &&
+            !document.querySelector("#show-seek-buttons").checked &&
+            document.querySelector("#load-favicons").checked''')
+
+    evaluate(second, '''const custom = document.querySelector("#custom-rates");
+        custom.value = "1.25;";
+        custom.dispatchEvent(new Event("input", {bubbles: true}));''')
+    evaluate(first, '''const custom = document.querySelector("#custom-rates");
+        custom.value = "1.5";
+        custom.dispatchEvent(new Event("change", {bubbles: true}));
+        document.querySelector("#wait-for-video").click();''')
+    wait_for(second, '!document.querySelector("#wait-for-video").checked')
+    self.assertEqual(evaluate(second, 'document.querySelector("#custom-rates").value'), '1.25;')
+
+    error = evaluate(second, '''(() => {
+        const custom = document.querySelector("#custom-rates");
+        custom.value = "1.25; bad";
+        custom.dispatchEvent(new Event("change", {bubbles: true}));
+        return document.querySelector("#prefs-status").textContent;
+    })()''')
+    self.assertTrue(error.startswith('Ошибка:'))
+    evaluate(second, '''chrome.storage.onChanged.addListener((changes, area) => {
+        if (area === "local" && changes.loadSiteFavicons?.newValue === false) {
+            globalThis.resetAlsoClearedAutoHide = changes.pipSettings?.newValue?.autoHide === false;
+        }
+    });''')
+    evaluate(first, 'document.querySelector("#prefs-reset").click()')
+    wait_for(first, 'document.querySelector("#prefs-status").textContent === chrome.i18n.getMessage("settingsReset")')
+    evaluate(second, 'document.querySelector("#show-source-overlay").click()')
+    for tab in tabs:
+        wait_for(tab, '''!document.querySelector("#auto-hide").checked &&
+            document.querySelector("#show-seek-buttons").checked &&
+            !document.querySelector("#load-favicons").checked &&
+            document.querySelector("#show-source-overlay").checked''')
+    self.assertTrue(evaluate(second, 'globalThis.resetAlsoClearedAutoHide === true'))
+    self.assertEqual(evaluate(second, 'document.querySelector("#custom-rates").value'), '1.25; bad')
+    self.assertEqual(evaluate(second, 'document.querySelector("#prefs-status").textContent'), error)
+    stored = evaluate(first, 'chrome.storage.local.get(["pipSettings", "loadSiteFavicons"])')
+    self.assertFalse(stored['loadSiteFavicons'])
+    self.assertNotIn('loadFavicons', stored['pipSettings'])
+    self.assertEqual(stored['pipSettings']['customRates'], [])
+V12Tests.test_39_options_merge_live_and_reset_site_icon_opt_in = test_options_merge_live_and_reset_site_icon_opt_in
 
 if __name__=='__main__':
     unittest.main(verbosity=2)

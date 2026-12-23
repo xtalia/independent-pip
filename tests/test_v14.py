@@ -65,6 +65,44 @@ class V14Tests(base.ExtensionTests):
             time.sleep(.05)
         self.fail(f'Drag probe timed out: {expression}')
 
+    def test_drag_at_screen_boundary_keeps_last_position_and_recovers(self):
+        self.open_drag_probe(hold='none')
+        positioned = rpc(self.browser, [{'method': 'Browser.setWindowBounds', 'params': {
+            'windowId': self.window_id, 'bounds': {'left': 200, 'top': 200},
+        }}])[0]
+        self.assertTrue(positioned['ok'], positioned)
+        self.origin = self.bounds()
+        self.pointer('mousePressed')
+        self.wait_probe('__dragProbe.messages.length && __dragProbe.active === 0')
+        self.isolated('''globalThis.moveProbe = (dx, sequence) => {
+          const [start] = __dragProbe.messages;
+          return chrome.runtime.sendMessage({ ...start, type: 'independent-pip:drag-move', dx, dy: 0, sequence });
+        }; void 0''')
+        self.assertEqual(self.isolated('moveProbe(10000, 1)'), {'ok': True, 'limited': True})
+        self.assertEqual(self.bounds()['left'], self.origin['left'])
+        self.assertEqual(self.isolated('moveProbe(32, 2)'), {'ok': True})
+        self.assertEqual(self.bounds()['left'], self.origin['left'] + 32)
+        self.pointer('mouseReleased')
+
+    def test_drag_at_screen_boundary_does_not_leave_controls_visible(self):
+        self.open_drag_probe(hold='none')
+        worker = self.worker()
+        settings = evaluate(worker, 'chrome.storage.local.get("pipSettings")')
+        self.addCleanup(evaluate, worker, 'chrome.storage.local.remove("pipSettings")' if not settings
+                        else f'chrome.storage.local.set({json.dumps(settings)})')
+        evaluate(worker, 'chrome.storage.local.set({pipSettings:{autoHide:true}})')
+        wait_for(self.pip, 'document.body.dataset.autoHide === "true"')
+        self.isolated('''(() => {
+          const send = chrome.runtime.sendMessage.bind(chrome.runtime);
+          chrome.runtime.sendMessage = message => send(message.type.endsWith(':drag-move') ? {...message, dx:10000} : message);
+        })()''')
+        self.pointer('mousePressed')
+        self.pointer('mouseMoved', 25)
+        wait_for(self.pip, 'Boolean(document.querySelector("#pip-status").textContent)')
+        self.pointer('mouseReleased', 25)
+        wait_for(self.pip, '!document.querySelector("#pip-status").textContent')
+        wait_for(self.pip, 'document.body.classList.contains("pip-ui-hidden")', timeout=5)
+
     def test_60_slow_start_keeps_only_latest_position_before_release(self):
         self.open_drag_probe()
         self.pointer('mousePressed')

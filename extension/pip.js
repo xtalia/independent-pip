@@ -16,17 +16,6 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
   let capture;
   let pipWindow;
   let source;
-  const stopOwnedTrack = track => {
-    // Chromium can expose the original components of a MediaStream-backed video.
-    if (!source.srcObject?.getTracks?.().some(upstream => upstream.id === track.id)) track.stop();
-  };
-  const stopAddedTrack = event => stopOwnedTrack(event.track);
-  const retireCapture = stream => {
-    if (!stream) return;
-    // Chromium can add fresh tracks to this stream after the source changes.
-    stream.addEventListener('addtrack', stopAddedTrack);
-    for (const track of stream.getTracks()) stopOwnedTrack(track);
-  };
   try {
     const media = globalThis.IndependentPiPMedia;
     const videos = media.collect();
@@ -37,7 +26,6 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
       const reason = media.unavailableReason(source);
       if (reason === 'blocked') throw new Error(chrome.i18n.getMessage('videoNoLongerAllowed'));
       if (reason) throw new Error(chrome.i18n.getMessage('videoGone'));
-      if (previous?.window && !previous.window.closed) previous.window.close();
     } else {
       const nativeSource = videos.find(video => video.ownerDocument.pictureInPictureElement === video);
       if (nativeSource) {
@@ -69,17 +57,18 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
       }
     }
     const nativePiP = async () => {
-      retireCapture(capture);
+      capture?.dispose();
       capture = undefined;
       if (documentOnly) throw new Error(chrome.i18n.getMessage('localPiPFailed'));
       if (!source.ownerDocument.pictureInPictureEnabled || typeof source.requestPictureInPicture !== 'function') throw new Error(chrome.i18n.getMessage('pipPolicyBlocked'));
       await source.requestPictureInPicture();
+      previous?.window.close();
       return { ok: true, mode: 'native' };
     };
     if (!window.documentPictureInPicture || source.mediaKeys || typeof source.captureStream !== 'function') return await nativePiP();
-    try { capture = source.captureStream(); }
+    try { capture = globalThis.IndependentPiPCapture.open(source); }
     catch { return await nativePiP(); }
-    if (!capture.getVideoTracks().length) return await nativePiP();
+    if (!capture.hasVideo()) return await nativePiP();
     try { pipWindow = await documentPictureInPicture.requestWindow({ width: 520, height: 360, disallowReturnToOpener: false }); }
     catch { return await nativePiP(); }
     const doc = pipWindow.document;
@@ -87,8 +76,6 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
       back, play, forward, mute, volume, volumeControl, volumePopup, rate, status,
       rateForm, customRate, menuToggle, menu, optionsButton, populateRates, selectRate
     } = globalThis.IndependentPiPView.create({ document: doc, title });
-    preview.srcObject = new MediaStream(capture.getVideoTracks());
-    let frameRequest;
     const abort = new AbortController();
     const nonce = crypto.randomUUID();
     const listen = (target, type, handler) => target.addEventListener(type, handler, { signal: abort.signal });
@@ -228,13 +215,21 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
       update();
     };
     listen(play, 'click', togglePlay);
+    const screenBoundaryHint = chrome.i18n.getMessage('dragScreenBoundary');
     const dragController = globalThis.IndependentPiPDrag.attach({
       document: doc, preview, pipWindow, signal: abort.signal, nonce,
       sendMessage: message => chrome.runtime.sendMessage(message),
       createGesture: () => crypto.randomUUID(),
+      onBoundary: limited => {
+        const next = limited ? screenBoundaryHint : '';
+        if (limited ? status.textContent !== next : status.textContent === screenBoundaryHint) {
+          status.textContent = next;
+          revealControls();
+        }
+      },
       onError: error => { status.textContent = chrome.i18n.getMessage('dragError', String(error.message || error)); revealControls(); }
     });
-    listen(pipWindow, 'blur', () => { pointerDown = false; });
+    listen(pipWindow, 'blur', () => { pointerDown = false; revealControls(); });
     listen(preview, 'click', event => {
       if (dragController.shouldSuppressClick(event)) { event.preventDefault(); return; }
       togglePlay();
@@ -312,7 +307,7 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
     listen(source, 'emptied', () => pipWindow.close());
     listen(window, 'pagehide', () => pipWindow.close());
     if (source.ownerDocument.defaultView !== window) listen(source.ownerDocument.defaultView, 'pagehide', () => pipWindow.close());
-    const state = { window: pipWindow, capture };
+    const state = { window: pipWindow };
     globalThis[key] = state;
     let removeSourceOverlay;
     const applyPreferences = (raw) => {
@@ -347,33 +342,10 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
       pipWindow.clearTimeout(volumeHideTimer);
       chrome.storage.onChanged.removeListener(storageChanged);
       abort.abort();
-      if (frameRequest !== undefined) source.cancelVideoFrameCallback(frameRequest);
-      retireCapture(capture);
-      preview.srcObject = null;
+      capture.dispose();
       if (globalThis[key] === state) delete globalThis[key];
     }, { once: true });
-    await preview.play();
-    const captureRate = stream => stream.getVideoTracks()[0]?.getCapabilities().frameRate?.max;
-    // Blink can start at its 30 FPS default before it knows the video rate.
-    // Keep the first mirror usable; refresh that capture once a frame is presented.
-    if (!abort.signal.aborted && captureRate(capture) === 30) {
-      frameRequest = source.requestVideoFrameCallback(() => {
-        frameRequest = undefined;
-        if (abort.signal.aborted || pipWindow.closed) return;
-        let next;
-        try { next = source.captureStream(); }
-        catch { return; } // The existing mirror is still valid.
-        const rate = captureRate(next);
-        if (!rate || rate === 30) {
-          retireCapture(next);
-          return;
-        }
-        const prior = capture;
-        capture = state.capture = next;
-        preview.srcObject = new MediaStream(next.getVideoTracks());
-        retireCapture(prior);
-      });
-    }
+    await capture.attach(preview);
     try {
       const message = { type: 'independent-pip:bind', nonce };
       if (windowSnapshot) {
@@ -390,7 +362,7 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
     }
     return { ok: true, mode: 'document' };
   } catch (error) {
-    retireCapture(capture);
+    capture?.dispose();
     pipWindow?.close();
     return { ok: false, message: String(error?.message || error) };
   }

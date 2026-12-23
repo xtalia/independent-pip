@@ -401,6 +401,9 @@
   "dragClickHint": {
     "message": "Click to pause; hold and drag to move the window"
   },
+  "dragScreenBoundary": {
+    "message": "Chrome requires at least half the PiP window to stay on screen."
+  },
   "moveNativeFrame": {
     "message": "Move the window using the Chrome frame"
   },

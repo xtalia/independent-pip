@@ -282,6 +282,38 @@ class ExtensionTests(unittest.TestCase):
         wait_for(self.page, f'{overlay}?.hidden')
         evaluate(self.page, 'originalNode.style.transform=""')
         wait_for(self.page, f'{overlay}?.getBoundingClientRect().width > 0')
+        aligned = f'''(() => {{
+          const cover = {overlay}, a = cover.getBoundingClientRect(), b = originalNode.getBoundingClientRect();
+          return !cover.hidden && getComputedStyle(cover).visibility === 'visible' &&
+            ['x', 'y', 'width', 'height'].every(key => Math.abs(a[key] - b[key]) < 1);
+        }})()'''
+        evaluate(self.page, '''window.overlayMotion = originalNode.animate(
+          [{transform:'translateX(0px)'}, {transform:'translateX(36px)'}], {duration:1000, fill:'both'});
+          overlayMotion.pause(); overlayMotion.currentTime = 500''')
+        wait_for(self.page, aligned)
+        evaluate(self.page, '''overlayMotion.cancel();
+          window.coverProbe = document.createElement('div');
+          const r = originalNode.getBoundingClientRect();
+          Object.assign(coverProbe.style, {position:'fixed', zIndex:99, left:`${r.x+r.width/2-5}px`,
+            top:`${r.y+r.height/2-5}px`, width:'10px', height:'10px'});
+          document.body.append(coverProbe)''')
+        wait_for(self.page, f'{overlay}.hidden')
+        evaluate(self.page, 'coverProbe.remove(); document.body.style.minHeight = "200vh"; scrollTo(0, 100)')
+        wait_for(self.page, f'{overlay}.hidden && scrollY > 0')
+        evaluate(self.page, 'scrollTo(0, 0)')
+        wait_for(self.page, aligned)
+        evaluate(self.page, 'originalNode.requestFullscreen()', True)
+        wait_for(self.page, f'Boolean(document.fullscreenElement) && {overlay}.hidden')
+        evaluate(self.page, 'document.exitFullscreen()')
+        wait_for(self.page, aligned)
+        worker = self.worker()
+        tab_id = evaluate(worker, 'chrome.tabs.query({url:"http://127.0.0.1:8766/"}).then(tabs => tabs[0].id)')
+        evaluate(worker, f'chrome.tabs.setZoom({tab_id}, 1.25)')
+        try:
+            wait_for(self.page, aligned)
+        finally:
+            evaluate(worker, f'chrome.tabs.setZoom({tab_id}, 1)')
+        wait_for(self.page, aligned)
         point = evaluate(self.page, f'(() => {{const r={overlay}.shadowRoot.querySelector("button").getBoundingClientRect();return {{x:r.x+r.width/2,y:r.y+r.height/2}};}})()')
         results = rpc(self.page['webSocketDebuggerUrl'], [
             {'method': 'Input.dispatchMouseEvent', 'params': {'type': event, 'button':'left', 'clickCount':1, **point}}
@@ -610,6 +642,56 @@ class ExtensionTests(unittest.TestCase):
         evaluate(self.page, 'originalNode.src="flower.mp4?changed=1"')
         wait_for(self.page, '!documentPictureInPicture.window')
 
+    def test_pip_replays_after_video_ends(self):
+        evaluate(self.page, 'originalNode.loop = false')
+        self.activate()
+        preview = 'documentPictureInPicture.window?.document.querySelector("#pip-video")'
+        wait_for(self.page, f'{preview}?.readyState >= 2')
+        evaluate(self.page, 'originalNode.currentTime = originalNode.duration - 0.1')
+        wait_for(self.page, 'originalNode.ended')
+        self.click_control('pip-play')
+        wait_for(self.page, f'!originalNode.ended && {preview}?.srcObject.getVideoTracks().some(t => t.readyState === "live")')
+        evaluate(self.page, f'window.replayedFrame = false; {preview}.requestVideoFrameCallback(() => window.replayedFrame = true)')
+        wait_for(self.page, 'window.replayedFrame')
+        evaluate(self.page, f'window.replayedTrack = {preview}.srcObject.getVideoTracks()[0]; documentPictureInPicture.window.close()')
+        wait_for(self.page, 'replayedTrack.readyState === "ended"')
+
+    def test_pip_source_swap_keeps_old_live_stream_playing(self):
+        evaluate(self.page, '''(() => {
+          window.oldCanvas = document.createElement('canvas');
+          const ctx = oldCanvas.getContext('2d');
+          ctx.fillRect(0, 0, 10, 10);
+          const stream = oldCanvas.captureStream(0);
+          window.oldTrack = stream.getVideoTracks()[0];
+          window.drawSourceFrame = () => {
+            oldTrack.requestFrame();
+            ctx.fillStyle = ctx.fillStyle === '#ff0000' ? '#00ff00' : '#ff0000';
+            ctx.fillRect(0, 0, 10, 10);
+          };
+          window.frameTimer = setInterval(drawSourceFrame, 50);
+          window.oldPlayer = document.createElement('video');
+          oldPlayer.muted = true;
+          oldPlayer.srcObject = originalNode.srcObject = stream;
+          originalNode.play();
+        })()''', True)
+        try:
+            wait_for(self.page, 'originalNode.readyState >= 2')
+            self.activate()
+            wait_for(self.page, 'documentPictureInPicture.window?.document.querySelector("#pip-video")?.readyState >= 2')
+            evaluate(self.page, '''(() => {
+              const next = document.createElement('canvas');
+              next.getContext('2d').fillRect(0, 0, 10, 10);
+              originalNode.srcObject = next.captureStream(0);
+              document.body.append(oldPlayer);
+              oldPlayer.play();
+            })()''', True)
+            wait_for(self.page, '!documentPictureInPicture.window')
+            self.assertEqual(evaluate(self.page, 'oldTrack.readyState'), 'live')
+            evaluate(self.page, 'window.oldFrame = false; oldPlayer.requestVideoFrameCallback(() => window.oldFrame = true)')
+            wait_for(self.page, 'window.oldFrame')
+        finally:
+            evaluate(self.page, 'clearInterval(frameTimer); oldTrack.stop(); originalNode.srcObject?.getTracks().forEach(t => t.stop())')
+
     def test_13_opening_does_not_autoplay_paused_source(self):
         evaluate(self.page, 'originalNode.pause()')
         self.activate()
@@ -741,7 +823,16 @@ class ExtensionTests(unittest.TestCase):
         options = next(t for t in fetch(f'http://127.0.0.1:{PORT}/json/list') if t['id'] == target_id)
         try:
             wait_for(options, 'document.querySelector("#prefs-form")?.dataset.ready==="true"')
-            evaluate(options, 'document.querySelector("#speed-mode").value="step";document.querySelector("#speed-step").value="0.1";document.querySelector("#custom-rates").value="1.234; 1,777";document.querySelector("#auto-hide").checked=false;document.querySelector("#direct-toolbar").checked=false;document.querySelector("#custom-rates").dispatchEvent(new Event("change",{bubbles:true}))')
+            evaluate(options, '''(() => {
+              for (const [id, value] of Object.entries({
+                'speed-mode': 'step', 'speed-step': '0.1', 'custom-rates': '1.234; 1,777',
+                'auto-hide': false, 'direct-toolbar': false
+              })) {
+                const control = document.getElementById(id);
+                control[typeof value === 'boolean' ? 'checked' : 'value'] = value;
+                control.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+            })()''')
             wait_for(options, 'document.querySelector("#prefs-status").textContent==="Сохранено"')
             saved = evaluate(options, 'chrome.storage.local.get("pipSettings")')['pipSettings']
             self.assertFalse(saved['directToolbar'])
@@ -755,9 +846,9 @@ class ExtensionTests(unittest.TestCase):
             wait_for(options, 'document.querySelector("#prefs-form")?.dataset.ready==="true"')
             self.assertEqual(evaluate(options, 'document.querySelector("#speed-step").value'), '0.1')
             self.assertFalse(evaluate(options, 'document.querySelector("#auto-hide").checked'))
-            wait_for(self.worker(), 'chrome.action.getPopup({}).then(url => url.endsWith("/picker.html"))')
             self.activate()
             picker = self.picker_target()
+            self.assertRegex(picker['url'], r'/picker\.html\?source=\d+&popup=1$')
             palette = {}
             for scheme in ('light', 'dark'):
                 results = rpc(picker['webSocketDebuggerUrl'], [
@@ -784,7 +875,6 @@ class ExtensionTests(unittest.TestCase):
             evaluate(options, 'document.querySelector("#prefs-reset").click()')
             wait_for(options, 'document.querySelector("#prefs-status").textContent==="Настройки сброшены"')
             self.assertEqual(evaluate(options, 'chrome.storage.local.get("pipSettings")')['pipSettings'], {'speedMode': 'presets', 'speedStep': 0.05, 'customRates': [], 'autoHide': False, 'showSeekButtons': True, 'waitForVideo': True, 'showSourceOverlay': False, 'directToolbar': True, 'showFavicons': False})
-            wait_for(self.worker(), 'chrome.action.getPopup({}).then(url => url === "")')
             wait_for(pip, 'Array.from(document.querySelector("#pip-rate").options,o=>o.value).includes("1.15")')
         finally:
             rpc(self.browser, [{'method': 'Target.closeTarget', 'params': {'targetId': target_id}}])
@@ -1078,9 +1168,9 @@ class ExtensionTests(unittest.TestCase):
         self.assertTrue(isolated(context,'chrome.storage.onChanged.hasListeners()'))
         isolated(context, 'chrome.storage.local.set({pipSettings:{speedStep:0.05,customRates:[],autoHide:true}})')
         wait_for(self.pip_target(), 'document.body.dataset.autoHide==="true"')
-        isolated(context,'globalThis.__testCapture=globalThis.__independentPiPState.capture;globalThis.__independentPiPState.window.close()')
+        isolated(context,'globalThis.__testTracks=globalThis.__independentPiPState.window.document.querySelector("#pip-video").srcObject.getTracks();globalThis.__independentPiPState.window.close()')
         wait_for(self.page, '!documentPictureInPicture.window')
-        result = isolated(context, '({tracksEnded:__testCapture.getTracks().every(t=>t.readyState==="ended"),stateGone:!globalThis.__independentPiPState,listenersGone:!chrome.storage.onChanged.hasListeners()})')
+        result = isolated(context, '({tracksEnded:__testTracks.every(t=>t.readyState==="ended"),stateGone:!globalThis.__independentPiPState,listenersGone:!chrome.storage.onChanged.hasListeners()})')
         self.assertTrue(all(result.values()),result)
         isolated(context, 'chrome.storage.local.set({pipSettings:{speedStep:0.05,customRates:[],autoHide:false}})')
         self.assertTrue(evaluate(self.page, 'originalNode.parentNode===originalParent && !originalNode.paused'))

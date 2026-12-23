@@ -20,7 +20,7 @@ if (menu) document.body.classList.add('toolbar-popup');
 const origins = ['http://*/*', 'https://*/*'];
 const activeTabId = menu ? (await chrome.tabs.query({ active: true, currentWindow: true }))[0]?.id : undefined;
 const sourceTabId = params.has('source') ? Number(params.get('source')) : activeTabId;
-if (params.has('popup') && sourceTabId !== activeTabId) {
+if (params.has('popup') && (!params.has('source') || sourceTabId !== activeTabId)) {
   window.close();
   return;
 }
