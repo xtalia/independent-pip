@@ -32,11 +32,11 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
     const videos = media.collect();
     if (selectedId) {
       source = videos.find(video => media.id(video) === selectedId);
-      if (!source) throw new Error('Видео больше недоступно. Обнови список и выбери заново.');
+      if (!source) throw new Error(chrome.i18n.getMessage('videoGone'));
       if (!documentOnly && source.ownerDocument.pictureInPictureElement === source) return { ok: true, mode: 'native' };
       const reason = media.unavailableReason(source);
-      if (reason === 'blocked') throw new Error('Видео больше недоступно: сайт или браузер запретил PiP.');
-      if (reason) throw new Error('Видео больше недоступно. Обнови список и выбери заново.');
+      if (reason === 'blocked') throw new Error(chrome.i18n.getMessage('videoNoLongerAllowed'));
+      if (reason) throw new Error(chrome.i18n.getMessage('videoGone'));
       if (previous?.window && !previous.window.closed) previous.window.close();
     } else {
       const nativeSource = videos.find(video => video.ownerDocument.pictureInPictureElement === video);
@@ -71,8 +71,8 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
     const nativePiP = async () => {
       retireCapture(capture);
       capture = undefined;
-      if (documentOnly) throw new Error('Chrome не смог открыть этот файл в расширенном PiP.');
-      if (!source.ownerDocument.pictureInPictureEnabled || typeof source.requestPictureInPicture !== 'function') throw new Error('Браузер или политика страницы запрещает Picture-in-Picture.');
+      if (documentOnly) throw new Error(chrome.i18n.getMessage('localPiPFailed'));
+      if (!source.ownerDocument.pictureInPictureEnabled || typeof source.requestPictureInPicture !== 'function') throw new Error(chrome.i18n.getMessage('pipPolicyBlocked'));
       await source.requestPictureInPicture();
       return { ok: true, mode: 'native' };
     };
@@ -194,10 +194,10 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
       if (source.volume > 0) lastVolume = source.volume;
       if (source.paused || status.textContent) revealControls();
       play.textContent = source.paused ? '▶' : '⏸';
-      play.setAttribute('aria-label', source.paused ? 'Воспроизвести' : 'Пауза');
+      play.setAttribute('aria-label', source.paused ? chrome.i18n.getMessage('play') : chrome.i18n.getMessage('pause'));
       play.title = play.getAttribute('aria-label');
       mute.textContent = source.muted || source.volume === 0 ? '🔇' : '🔊';
-      mute.setAttribute('aria-label', source.muted || source.volume === 0 ? 'Включить звук' : 'Выключить звук');
+      mute.setAttribute('aria-label', source.muted || source.volume === 0 ? chrome.i18n.getMessage('unmute') : chrome.i18n.getMessage('mute'));
       mute.title = mute.getAttribute('aria-label');
       mute.setAttribute('aria-pressed', String(source.muted));
       volume.value = String(source.muted ? 0 : source.volume);
@@ -232,7 +232,7 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
       document: doc, preview, pipWindow, signal: abort.signal, nonce,
       sendMessage: message => chrome.runtime.sendMessage(message),
       createGesture: () => crypto.randomUUID(),
-      onError: error => { status.textContent = `Перемещение: ${error.message || error}`; revealControls(); }
+      onError: error => { status.textContent = chrome.i18n.getMessage('dragError', String(error.message || error)); revealControls(); }
     });
     listen(pipWindow, 'blur', () => { pointerDown = false; });
     listen(preview, 'click', event => {
@@ -271,7 +271,7 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
     listen(optionsButton, 'click', async () => {
       try {
         const response = await chrome.runtime.sendMessage({ type: 'independent-pip:options' });
-        if (!response?.ok) throw new Error(response?.message || 'Настройки не открыты');
+        if (!response?.ok) throw new Error(response?.message || chrome.i18n.getMessage('openSettingsFailed'));
         status.textContent = '';
       } catch (error) { status.textContent = String(error.message || error); }
     });
@@ -336,7 +336,7 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
     chrome.storage.onChanged.addListener(storageChanged);
     // Read only after requestWindow: storage must not delay the activating gesture.
     settings.read().then(applyPreferences).catch(error => {
-      if (!abort.signal.aborted) { status.textContent = `Настройки не прочитаны: ${error.message || error}`; revealControls(); }
+      if (!abort.signal.aborted) { status.textContent = chrome.i18n.getMessage('settingsNotRead', String(error.message || error)); revealControls(); }
     });
     pipWindow.addEventListener('pagehide', () => {
       removeSourceOverlay?.();
@@ -378,15 +378,15 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
       const message = { type: 'independent-pip:bind', nonce };
       if (windowSnapshot) {
         message.priorWindowIds = await windowSnapshot;
-        if (!message.priorWindowIds || abort.signal.aborted) throw new Error('Окно PiP недоступно для перемещения');
+        if (!message.priorWindowIds || abort.signal.aborted) throw new Error(chrome.i18n.getMessage('windowNotDraggable'));
       }
       const bound = await chrome.runtime.sendMessage(message);
       if (!abort.signal.aborted) {
         doc.body.dataset.dragAvailable = String(Boolean(bound?.ok));
-        preview.title = bound?.ok ? 'Клик — пауза; удерживай и тяни — перемещение окна' : bound?.message || 'Перемещай окно за рамку Chrome';
+        preview.title = bound?.ok ? chrome.i18n.getMessage('dragClickHint') : bound?.message || chrome.i18n.getMessage('moveNativeFrame');
       }
     } catch {
-      if (!abort.signal.aborted) { doc.body.dataset.dragAvailable = 'false'; preview.title = 'Перемещай окно за рамку Chrome'; }
+      if (!abort.signal.aborted) { doc.body.dataset.dragAvailable = 'false'; preview.title = chrome.i18n.getMessage('moveNativeFrame'); }
     }
     return { ok: true, mode: 'document' };
   } catch (error) {

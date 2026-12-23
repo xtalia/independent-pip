@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { i18n } from './i18n-fixture.mjs';
 
 const source = readFileSync(new URL('../extension/picker-client.js', import.meta.url), 'utf8');
 function load(sendMessage) {
-  const context = vm.createContext({ chrome: { runtime: { sendMessage } }, setTimeout, clearTimeout });
+  const context = vm.createContext({ chrome: { i18n, runtime: { sendMessage } }, setTimeout, clearTimeout });
   vm.runInContext(source, context);
   return context.IndependentPiPPickerClient;
 }

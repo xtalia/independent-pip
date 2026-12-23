@@ -22,7 +22,7 @@
         if (pendingMove === command) pendingMove = undefined;
         if (abort.signal.aborted) return;
         const response = await sendMessage({ type: `independent-pip:${command.type}`, nonce, ...command.data });
-        if (!response?.ok) throw new Error(response?.message || 'Окно PiP недоступно');
+        if (!response?.ok) throw new Error(response?.message || chrome.i18n.getMessage('pipWindowUnavailable'));
       }).catch(error => {
         if (!abort.signal.aborted) onError(error);
       });

@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Independent PiP — настройки</title>
+  <title data-i18n="settingsTitle">Independent PiP — Settings</title>
   <link rel="stylesheet" href="ui.css">
   <link rel="stylesheet" href="options.css">
+  <script src="localize.js" defer></script>
   <script src="settings.js" defer></script>
   <script src="options.js" defer></script>
 </head>
@@ -13,71 +14,71 @@
   <main>
     <header>
       <span class="eyebrow">Independent PiP</span>
-      <h1>Настройки</h1>
-      <p class="hint">Изменения сохраняются только в этом профиле Chrome.</p>
+      <h1 data-i18n="settings">Settings</h1>
+      <p class="hint" data-i18n="settingsProfile">Changes are saved only in this Chrome profile.</p>
     </header>
     <form id="prefs-form">
       <section aria-labelledby="launch-title">
-        <h2 id="launch-title">Запуск</h2>
+        <h2 id="launch-title" data-i18n="launch">Launch</h2>
         <div class="panel">
           <label class="row">
-            <span>Ждать загрузки видео<span class="hint" id="wait-for-video-hint">До 2 секунд при быстром запуске. Если видео не заиграло, откроется список.</span></span>
-            <input id="wait-for-video" type="checkbox" role="switch" aria-label="Ждать загрузки видео" aria-describedby="wait-for-video-hint">
+            <span><span data-i18n="waitForVideo">Wait for video to load</span><span class="hint" id="wait-for-video-hint" data-i18n="waitForVideoHint">Wait up to 2 seconds on quick launch. If playback doesn't start, the video list opens.</span></span>
+            <input id="wait-for-video" type="checkbox" role="switch" aria-label="Wait for video to load" data-i18n-label="waitForVideo" aria-describedby="wait-for-video-hint">
           </label>
           <label class="row">
-            <span>Открывать PiP сразу по клику на значке<span class="hint" id="direct-toolbar-hint">Если играет одно видео, открывается PiP. Выключи, чтобы значок всегда показывал список.</span></span>
-            <input id="direct-toolbar" type="checkbox" role="switch" aria-label="Открывать PiP сразу по клику на значке" aria-describedby="direct-toolbar-hint">
+            <span><span data-i18n="directToolbar">Open PiP directly from the toolbar icon</span><span class="hint" id="direct-toolbar-hint" data-i18n="directToolbarHint">If one video is playing, open PiP. Turn off to always show the list.</span></span>
+            <input id="direct-toolbar" type="checkbox" role="switch" aria-label="Open PiP directly from the toolbar icon" data-i18n-label="directToolbar" aria-describedby="direct-toolbar-hint">
           </label>
-          <p class="row hint" id="legacy-shortcut" hidden>После обновления прежняя клавиша управляет значком. Если значок открывает список, переназначь клавишу на «Открыть или закрыть Picture-in-Picture» в <code>chrome://extensions/shortcuts</code>.</p>
+          <p class="row hint" id="legacy-shortcut" data-i18n="legacyShortcut" hidden>After updating, the old shortcut still controls the toolbar icon. If the icon opens the list, assign your shortcut to “Toggle Picture-in-Picture” at chrome://extensions/shortcuts.</p>
         </div>
       </section>
       <section aria-labelledby="interface-title">
-        <h2 id="interface-title">Интерфейс</h2>
+        <h2 id="interface-title" data-i18n="interface">Interface</h2>
         <div class="panel">
-          <label class="row">Значки сайтов из кэша Chrome <input id="show-favicons" type="checkbox" role="switch"></label>
+          <label class="row"><span data-i18n="cachedFavicons">Site icons from the Chrome cache</span><input id="show-favicons" type="checkbox" role="switch"></label>
           <label class="row">
-            <span>Загружать значки с сайтов<span class="hint" id="load-favicons-hint">Работает и без доступа к кэшу Chrome. Браузер может отправить запрос сайту или его CDN.</span></span>
-            <input id="load-favicons" type="checkbox" role="switch" aria-label="Загружать значки с сайтов" aria-describedby="load-favicons-hint">
+            <span><span data-i18n="loadFavicons">Load icons from websites</span><span class="hint" id="load-favicons-hint" data-i18n="loadFaviconsHint">Works without access to the Chrome cache. Chrome may contact the site or its CDN.</span></span>
+            <input id="load-favicons" type="checkbox" role="switch" aria-label="Load icons from websites" data-i18n-label="loadFavicons" aria-describedby="load-favicons-hint">
           </label>
           <label class="row">
-            <span>Автоскрытие панели<span class="hint" id="auto-hide-hint">Через 3 секунды бездействия во время воспроизведения.</span></span>
-            <input id="auto-hide" type="checkbox" role="switch" aria-label="Автоскрытие панели" aria-describedby="auto-hide-hint">
+            <span><span data-i18n="autoHide">Auto-hide controls</span><span class="hint" id="auto-hide-hint" data-i18n="autoHideHint">After 3 seconds of inactivity during playback.</span></span>
+            <input id="auto-hide" type="checkbox" role="switch" aria-label="Auto-hide controls" data-i18n-label="autoHide" aria-describedby="auto-hide-hint">
           </label>
-          <label class="row">Кнопки перемотки <input id="show-seek-buttons" type="checkbox" role="switch"></label>
+          <label class="row"><span data-i18n="seekButtons">Skip buttons</span><input id="show-seek-buttons" type="checkbox" role="switch"></label>
           <label class="row">
-            <span>Заглушка на странице<span class="hint" id="show-source-overlay-hint">Закрывает картинку, не останавливая видео и звук.</span></span>
-            <input id="show-source-overlay" type="checkbox" role="switch" aria-label="Заглушка на странице" aria-describedby="show-source-overlay-hint">
+            <span><span data-i18n="sourceOverlay">Overlay on the source page</span><span class="hint" id="show-source-overlay-hint" data-i18n="sourceOverlayHint">Covers the video without stopping playback or audio.</span></span>
+            <input id="show-source-overlay" type="checkbox" role="switch" aria-label="Overlay on the source page" data-i18n-label="sourceOverlay" aria-describedby="show-source-overlay-hint">
           </label>
         </div>
       </section>
       <section aria-labelledby="speeds-title">
-        <h2 id="speeds-title">Скорости</h2>
+        <h2 id="speeds-title" data-i18n="speeds">Playback speeds</h2>
         <div class="panel">
           <div class="row speed-mode">
-            <label for="speed-mode">Список скоростей</label>
+            <label for="speed-mode" data-i18n="speedList">Speed list</label>
             <select id="speed-mode">
-              <option value="presets">Избранные</option>
-              <option value="step">Расширенный</option>
+              <option value="presets" data-i18n="speedPresets">Presets</option>
+              <option value="step" data-i18n="speedAdvanced">Advanced</option>
             </select>
           </div>
           <details class="advanced">
-            <summary>Шаг и свои скорости</summary>
+            <summary data-i18n="customSpeedSummary">Step size and custom speeds</summary>
             <div class="fields">
-              <label for="speed-step">Шаг расширенного списка</label>
+              <label for="speed-step" data-i18n="speedStep">Advanced list step size</label>
               <select id="speed-step"><option value="0.05">0.05×</option><option value="0.1">0.10×</option><option value="0.25">0.25×</option><option value="0.5">0.50×</option></select>
-              <label for="custom-rates">Свои скорости</label>
+              <label for="custom-rates" data-i18n="customSpeeds">Custom speeds</label>
               <textarea id="custom-rates" rows="2" maxlength="1200" placeholder="1.1; 1.234; 1.777" aria-describedby="custom-rates-hint"></textarea>
-              <p class="hint" id="custom-rates-hint">От 0.25× до 4×. Разделяй числа пробелами или точкой с запятой; можно использовать десятичную запятую. Не более 64 значений.</p>
+              <p class="hint" id="custom-rates-hint" data-i18n="customSpeedsHint">From 0.25× to 4×. Separate values with spaces or semicolons. Decimal commas are accepted. Up to 64 values.</p>
             </div>
           </details>
         </div>
       </section>
       <div class="form-end">
-        <button type="button" id="prefs-reset">Сбросить настройки</button>
+        <button type="button" id="prefs-reset" data-i18n="resetSettings">Reset settings</button>
         <p id="prefs-status" role="status" aria-live="polite"></p>
       </div>
     </form>
-    <footer><a href="https://github.com/xtalia/independent-pip" target="_blank" rel="noopener noreferrer">Репозиторий на GitHub</a></footer>
+    <footer><a href="https://github.com/xtalia/independent-pip" target="_blank" rel="noopener noreferrer" data-i18n="repository">GitHub repository</a></footer>
   </main>
 </body>
 </html>

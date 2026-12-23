@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   const create = ({ document: doc, title: titleText }) => {
+    doc.documentElement.lang = chrome.i18n.getMessage('language');
     doc.title = 'Independent PiP';
     const style = doc.createElement('style');
     style.textContent = `
@@ -53,11 +54,11 @@
     title.title = title.textContent;
     header.append(title);
     const returnButton = make('button', 'pip-return', '↩');
-    returnButton.title = 'Вернуться во вкладку';
+    returnButton.title = chrome.i18n.getMessage('returnToTab');
     returnButton.setAttribute('aria-label', returnButton.title);
     const closeButton = make('button', 'pip-close', '✕');
-    closeButton.title = 'Закрыть окно';
-    closeButton.setAttribute('aria-label', 'Закрыть окно');
+    closeButton.title = chrome.i18n.getMessage('closeWindow');
+    closeButton.setAttribute('aria-label', chrome.i18n.getMessage('closeWindow'));
     header.append(returnButton, closeButton);
     const viewport = make('div', 'pip-viewport');
     const subtitles = make('div', 'pip-subtitles');
@@ -66,7 +67,7 @@
     const timeline = make('div', 'pip-timeline');
     const seek = make('input', 'pip-seek');
     Object.assign(seek, { type: 'range', min: '0', step: '0.05' });
-    seek.setAttribute('aria-label', 'Позиция видео');
+    seek.setAttribute('aria-label', chrome.i18n.getMessage('videoPosition'));
     const seekTooltip = make('span', 'pip-seek-tooltip');
     seekTooltip.hidden = true;
     seekTooltip.setAttribute('aria-hidden', 'true');
@@ -75,16 +76,16 @@
     const row = make('div');
     row.className = 'pip-row';
     const back = make('button', 'pip-back', '⏪');
-    back.title = 'Назад на 10 секунд';
-    back.setAttribute('aria-label', 'Назад на 10 секунд');
+    back.title = chrome.i18n.getMessage('skipBack');
+    back.setAttribute('aria-label', chrome.i18n.getMessage('skipBack'));
     const play = make('button', 'pip-play', '⏸');
     const forward = make('button', 'pip-forward', '⏩');
-    forward.title = 'Вперёд на 10 секунд';
-    forward.setAttribute('aria-label', 'Вперёд на 10 секунд');
+    forward.title = chrome.i18n.getMessage('skipForward');
+    forward.setAttribute('aria-label', chrome.i18n.getMessage('skipForward'));
     const mute = make('button', 'pip-mute', '🔊');
     const volume = make('input', 'pip-volume');
     Object.assign(volume, { type: 'range', min: '0', max: '1', step: '0.01' });
-    volume.setAttribute('aria-label', 'Громкость');
+    volume.setAttribute('aria-label', chrome.i18n.getMessage('volume'));
     const volumeControl = make('div', 'pip-volume-control');
     const volumePopup = make('div', 'pip-volume-popup');
     volumePopup.hidden = true;
@@ -93,7 +94,7 @@
     mute.setAttribute('aria-controls', volumePopup.id);
     mute.setAttribute('aria-expanded', 'false');
     const rate = make('select', 'pip-rate');
-    rate.setAttribute('aria-label', 'Скорость воспроизведения');
+    rate.setAttribute('aria-label', chrome.i18n.getMessage('playbackSpeed'));
     const selectRate = (currentRate) => {
       if (![...rate.options].some(option => option.value === String(currentRate))) {
         const current = make('option', '', `${currentRate}×`);
@@ -117,24 +118,24 @@
     rateForm.className = 'pip-row';
     const customRate = make('input', 'pip-rate-custom');
     Object.assign(customRate, { type: 'text', inputMode: 'decimal', placeholder: '1.234', size: 6 });
-    customRate.setAttribute('aria-label', 'Точная скорость от 0.25 до 4');
-    customRate.title = 'Точная скорость 0.25–4×; Enter — применить';
+    customRate.setAttribute('aria-label', chrome.i18n.getMessage('exactSpeedLabel'));
+    customRate.title = chrome.i18n.getMessage('exactSpeedHint');
     const applyRateButton = make('button', 'pip-rate-apply', '✓');
     applyRateButton.type = 'submit';
-    applyRateButton.title = 'Применить точную скорость';
+    applyRateButton.title = chrome.i18n.getMessage('applyExactSpeed');
     applyRateButton.setAttribute('aria-label', applyRateButton.title);
-    rateForm.append(make('label', '', 'Скорость ×'), customRate, applyRateButton);
+    rateForm.append(make('label', '', chrome.i18n.getMessage('speedMultiplier')), customRate, applyRateButton);
     const menuToggle = make('button', 'pip-menu-toggle', '⋮');
-    menuToggle.title = 'Меню: точная скорость, громкость и настройки';
+    menuToggle.title = chrome.i18n.getMessage('pipMenu');
     menuToggle.setAttribute('aria-label', menuToggle.title);
     menuToggle.setAttribute('aria-expanded', 'false');
     menuToggle.setAttribute('aria-controls', 'pip-menu');
     const menu = make('section', 'pip-menu');
     menu.hidden = true;
-    menu.setAttribute('aria-label', 'Дополнительные настройки видео');
+    menu.setAttribute('aria-label', chrome.i18n.getMessage('moreVideoSettings'));
 
-    const optionsButton = make('button', 'pip-options', '⚙ Настройки');
-    optionsButton.title = 'Открыть настройки расширения';
+    const optionsButton = make('button', 'pip-options', chrome.i18n.getMessage('pipSettings'));
+    optionsButton.title = chrome.i18n.getMessage('openExtensionSettings');
     optionsButton.setAttribute('aria-label', optionsButton.title);
     menu.append(rateForm, optionsButton);
     const left = make('div');
@@ -147,7 +148,7 @@
     controls.append(timeline, row, status);
     doc.body.append(viewport, header, controls, menu);
     preview.tabIndex = 0;
-    preview.setAttribute('aria-label', 'Нажми для паузы или продолжения');
+    preview.setAttribute('aria-label', chrome.i18n.getMessage('previewLabel'));
     return { preview, returnButton, closeButton, subtitles, seek, seekTooltip, timeLabel,
       back, play, forward, mute, volume, volumeControl, volumePopup, rate, status,
       rateForm, customRate, applyRateButton, menuToggle, menu, optionsButton, populateRates, selectRate };

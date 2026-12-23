@@ -17,7 +17,7 @@
   async function open(videoId) {
     const media = IndependentPiPMedia;
     const video = media.collect().find(item => media.id(item) === videoId);
-    if (!video || media.unavailableReason(video)) return { ok: false, message: 'Видео больше недоступно. Обнови список и выбери заново.' };
+    if (!video || media.unavailableReason(video)) return { ok: false, message: chrome.i18n.getMessage('videoGone') };
     if (video.getRootNode().pictureInPictureElement !== video) {
       try { await video.requestPictureInPicture(); }
       catch (error) { return { ok: false, message: error.message }; }

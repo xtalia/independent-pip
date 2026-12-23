@@ -100,6 +100,39 @@ class ExtensionTests(unittest.TestCase):
         wait_for(self.page, 'documentPictureInPicture.window?.document.querySelector("#pip-video")?.readyState >= 2')
         self.assert_picker_dismissed(picker)
 
+    def test_picker_settings_and_pip_follow_the_chrome_ui_language(self):
+        language = evaluate(self.worker(), 'chrome.i18n.getUILanguage()')
+        russian = language == 'ru' or language.startswith('ru-')
+        expected = {
+            'lang': 'ru' if russian else 'en',
+            'picker': 'Выбор видео' if russian else 'Choose a video',
+            'refresh': 'Обновить список' if russian else 'Refresh list',
+            'count': 'Видео: 1' if russian else 'Videos: 1',
+            'settings': 'Настройки' if russian else 'Settings',
+            'reset': 'Сбросить настройки' if russian else 'Reset settings',
+            'close': 'Закрыть окно' if russian else 'Close window',
+        }
+        self.activate(menu=True)
+        picker = self.picker_target()
+        self.addCleanup(self.close_picker, picker)
+        self.assertEqual(evaluate(picker, '''[
+          document.documentElement.lang, document.querySelector('h1').textContent,
+          document.querySelector('#refresh').getAttribute('aria-label'), document.querySelector('#count').textContent
+        ]'''), [expected['lang'], expected['picker'], expected['refresh'], expected['count']])
+        self.click_at(picker, '.video')
+        wait_for(self.page, 'documentPictureInPicture.window?.document.querySelector("#pip-video")?.readyState >= 2')
+        self.assertEqual(evaluate(self.pip_target(), '[document.documentElement.lang, document.querySelector("#pip-close").title]'),
+                         [expected['lang'], expected['close']])
+        url = f'chrome-extension://{self.extension_id}/options.html'
+        created = rpc(self.browser, [{'method': 'Target.createTarget', 'params': {'url': url}}])[0]
+        self.assertTrue(created['ok'], created)
+        target_id = created['result']['targetId']
+        self.addCleanup(rpc, self.browser, [{'method': 'Target.closeTarget', 'params': {'targetId': target_id}}])
+        options = next(t for t in fetch(f'http://127.0.0.1:{PORT}/json/list') if t['id'] == target_id)
+        wait_for(options, 'document.querySelector("#prefs-form")?.dataset.ready === "true"')
+        self.assertEqual(evaluate(options, '[document.documentElement.lang, document.querySelector("h1").textContent, document.querySelector("#prefs-reset").textContent]'),
+                         [expected['lang'], expected['settings'], expected['reset']])
+
     def test_toolbar_menu_opens_local_player_in_a_regular_tab(self):
         evaluate(self.page, 'originalNode.pause()')
         self.activate()
@@ -435,6 +468,7 @@ class ExtensionTests(unittest.TestCase):
         wait_for(picker, 'document.body?.dataset.ready === "true"')
         self.assertIn('Видео ещё не готово', evaluate(picker, 'document.querySelector(".video[aria-disabled=true]").title'))
         self.assertEqual(evaluate(picker, 'document.querySelector(".video[aria-disabled=true] .video-mark").textContent'), '⏳')
+        self.assertIn('Перейти на вкладку', evaluate(picker, 'document.querySelector(".video-source-action").textContent'))
         self.click_at(picker, '.video[aria-disabled=true]')
         self.assertFalse(evaluate(self.page, 'Boolean(documentPictureInPicture.window || document.pictureInPictureElement)'))
         self.assertEqual(evaluate(picker, 'document.querySelector("#status").textContent'), 'Доступных HTML5-видео не найдено.')
@@ -442,6 +476,7 @@ class ExtensionTests(unittest.TestCase):
         wait_for(self.page, 'originalNode.readyState >= 2')
         self.click_control('refresh', picker)
         wait_for(picker, 'Boolean(document.querySelector(".video.playing:not([aria-disabled])"))')
+        self.assertFalse(evaluate(picker, 'Boolean(document.querySelector(".video-source-action"))'))
         self.click_at(picker, '.video')
         wait_for(self.page, 'documentPictureInPicture.window?.document.querySelector("#pip-video")?.readyState >= 2')
 

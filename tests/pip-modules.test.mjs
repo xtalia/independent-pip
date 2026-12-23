@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
+import { i18n } from './i18n-fixture.mjs';
 
 const extension = new URL('../extension/', import.meta.url);
 function load(name) {
   const file = new URL(name, extension);
   assert.ok(existsSync(file), `${name} feature module must exist`);
-  const context = vm.createContext({ AbortController });
+  const context = vm.createContext({ AbortController, chrome: { i18n } });
   vm.runInContext(readFileSync(file, 'utf8'), context, { filename: name });
   return context;
 }
@@ -36,7 +37,7 @@ class Element {
 }
 function documentFixture() {
   const document = {
-    head: new Element('head'), body: new Element('body'),
+    head: new Element('head'), body: new Element('body'), documentElement: new Element('html'),
     createElement: tag => new Element(tag),
   };
   return document;
@@ -48,7 +49,7 @@ function descendants(element) {
 
 test('view factory isolates DOM, safe title and accessible controls behind a frozen namespace', () => {
   const context = load('pip-view.js');
-  assert.deepEqual(Object.keys(context), ['AbortController', 'IndependentPiPView']);
+  assert.deepEqual(Object.keys(context), ['AbortController', 'chrome', 'IndependentPiPView']);
   assert.ok(Object.isFrozen(context.IndependentPiPView));
   const document = documentFixture();
   const view = context.IndependentPiPView.create({ document, title: 'Long <b>safe</b> title' });
@@ -120,7 +121,7 @@ class Target {
 const settle = () => new Promise(resolve => setImmediate(resolve));
 function dragFixture() {
   const context = load('pip-drag.js');
-  assert.deepEqual(Object.keys(context), ['AbortController', 'IndependentPiPDrag']);
+  assert.deepEqual(Object.keys(context), ['AbortController', 'chrome', 'IndependentPiPDrag']);
   assert.ok(Object.isFrozen(context.IndependentPiPDrag));
   const preview = new Target();
   preview.style = {};
@@ -233,7 +234,7 @@ test('orchestrator uses both modules without delaying activation and releases on
     IndependentPiPMedia: { collect: () => [source], id: () => 'source', unavailableReason: () => undefined },
     IndependentPiPSettings: { defaults: {}, key: 'prefs', normalize: value => value, rates: prefs => prefs.rates || [1, 1.1, 2],
       read() { order.push('settings.read'); return Promise.resolve({}); } },
-    chrome: { runtime: { sendMessage(message) { messages.push(message); return Promise.resolve({ ok: true }); } },
+    chrome: { i18n, runtime: { sendMessage(message) { messages.push(message); return Promise.resolve({ ok: true }); } },
       storage: { onChanged: { addListener: fn => storedListeners.add(fn), removeListener: fn => storedListeners.delete(fn) } } },
   });
   const result = await context.IndependentPiPOpen('source');

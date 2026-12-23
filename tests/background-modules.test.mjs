@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
+import { i18n } from './i18n-fixture.mjs';
 const files = ['protocol.js', 'background/windows.js', 'background/discovery.js', 'background/playback.js', 'background/messages.js', 'background/menus.js'];
 function load() {
   const scope = vm.createContext({ setTimeout, clearTimeout, URL, navigator: { userAgent: 'HeadlessChrome/test' } });
@@ -34,7 +35,7 @@ test('router ignores unknown or foreign messages and invokes selection before re
 test('action menus register settings and explicit chooser only in the toolbar context', async () => {
   const scope = load();
   const items = [];
-  const chrome = { runtime: { lastError: undefined }, contextMenus: { removeAll: callback => callback(), create: (item, callback) => { items.push(item); callback(); } } };
+  const chrome = { i18n, runtime: { lastError: undefined }, contextMenus: { removeAll: callback => callback(), create: (item, callback) => { items.push(item); callback(); } } };
   scope.IndependentPiPMenus.install(chrome);
   assert.deepEqual(items.map(item => [item.id, item.title, [...item.contexts]]), [['pip-settings', 'Настройки', ['action']], ['pip-picker', 'Выбор видео', ['action']]]);
 });
@@ -45,6 +46,7 @@ test('a replaced iframe does not hide an unchanged sibling video from the picker
   const stable = { frameId: 2, documentId: 'stable' };
   const removed = { frameId: 3, documentId: 'removed' };
   const chrome = {
+    i18n,
     tabs: { query: async () => [{ id: 1, url: 'https://example.test/' }] },
     permissions: { contains: async () => true },
     scripting: {

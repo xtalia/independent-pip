@@ -182,6 +182,33 @@ class V13GrantedTests(V13Tests):
         self.click(picker, '.video.playing')
         wait_for(remote, 'documentPictureInPicture.window?.document.querySelector("#pip-video")?.readyState>=2')
 
+    def test_unavailable_video_can_focus_its_tab_in_another_window(self):
+        url = f'http://localhost:8766/?unavailable-source'
+        created = rpc(self.browser, [{'method': 'Target.createTarget', 'params': {'url': url, 'newWindow': True}}])[0]
+        self.assertTrue(created['ok'], created)
+        target_id = created['result']['targetId']
+        self.extra_targets.append(target_id)
+        remote = next(t for t in fetch(f'http://127.0.0.1:{PORT}/json/list') if t['id'] == target_id)
+        wait_for(remote, 'document.querySelector("video")?.readyState >= 2')
+        evaluate(remote, '''(() => {
+          const video = document.querySelector('video');
+          video.pause();
+          video.disablePictureInPicture = true;
+          document.title = 'Недоступное видео';
+        })()''')
+        worker = self.worker()
+        window_id = evaluate(worker, f'chrome.tabs.query({{url:{json.dumps(url)}}}).then(([tab]) => tab.windowId)')
+        blank_id = evaluate(worker, f'chrome.tabs.create({{windowId:{window_id},url:"about:blank"}}).then(tab => tab.id)')
+        self.addCleanup(evaluate, worker, f'chrome.tabs.remove({blank_id})')
+        source_window = evaluate(worker, f'chrome.tabs.query({{url:{json.dumps(URL)}}}).then(([tab]) => tab.windowId)')
+        self.assertNotEqual(source_window, window_id)
+        self.activate(menu=True)
+        picker = self.picker()
+        self.click(picker, '[aria-label="Перейти на вкладку: Недоступное видео"]')
+        wait_for(worker, f'chrome.tabs.query({{active:true,windowId:{window_id}}}).then(([tab]) => tab.url === {json.dumps(url)})')
+        self.assert_picker_dismissed(picker)
+        self.assertTrue(evaluate(remote, 'document.querySelector("video").paused && !documentPictureInPicture.window && !document.pictureInPictureElement'))
+
     def test_44_stale_video_does_not_open_a_different_player(self):
         remote = self.other_video('stale-source')
         evaluate(self.page, 'originalNode.remove()')
@@ -192,8 +219,10 @@ class V13GrantedTests(V13Tests):
         self.click(picker, '.video')
         wait_for(picker, 'document.querySelector("#status").textContent.includes("больше недоступно")')
         self.assertFalse(evaluate(remote, 'Boolean(documentPictureInPicture.window)'))
+        self.assertTrue(evaluate(picker, 'Boolean(document.querySelector(".video-source-action"))'))
         self.click(picker, '#refresh')
         wait_for(picker, 'document.body.dataset.ready==="true" && document.querySelectorAll(".video").length===0')
+        self.assertFalse(evaluate(picker, 'Boolean(document.querySelector(".video-source-action"))'))
 
     def setUp(self):
         base.ExtensionTests.setUp(self)

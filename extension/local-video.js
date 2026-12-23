@@ -23,16 +23,16 @@
   function updateButtons() {
     choose.disabled = opening;
     open.disabled = opening || video.hidden;
-    open.textContent = pipWindow ? 'Закрыть PiP' : 'В PiP';
+    open.textContent = pipWindow ? chrome.i18n.getMessage('closePiP') : chrome.i18n.getMessage('openInPiP');
   }
   function select(files) {
     if (!files.length) return;
     if (files.length !== 1) {
-      status.textContent = 'Выбери один файл за раз.';
+      status.textContent = chrome.i18n.getMessage('oneFileAtATime');
       return;
     }
     if (opening) {
-      status.textContent = 'Подожди, пока откроется PiP, и попробуй снова.';
+      status.textContent = chrome.i18n.getMessage('waitForPiP');
       return;
     }
     const [file] = files;
@@ -43,7 +43,7 @@
     objectUrl = URL.createObjectURL(file);
     video.title = file.name;
     video.src = objectUrl;
-    status.textContent = `Открываем ${file.name}…`;
+    status.textContent = chrome.i18n.getMessage('openingFile', String(file.name));
     updateButtons();
   }
 
@@ -54,12 +54,12 @@
   });
   video.addEventListener('loadeddata', () => {
     video.hidden = video.videoWidth === 0;
-    status.textContent = video.hidden ? 'В этом файле нет видеодорожки.' : video.title;
+    status.textContent = video.hidden ? chrome.i18n.getMessage('fileHasNoVideo') : video.title;
     updateButtons();
   });
   video.addEventListener('error', () => {
     video.hidden = true;
-    status.textContent = `Chrome не смог воспроизвести «${video.title}». Проверь формат, кодек или целостность файла.`;
+    status.textContent = chrome.i18n.getMessage('filePlaybackFailed', String(video.title));
     updateButtons();
   });
 

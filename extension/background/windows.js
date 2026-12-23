@@ -10,39 +10,39 @@
     const headless = /HeadlessChrome\//.test(userAgent);
     const ownedWindow = async (binding) => {
       const win = await chrome.windows.get(binding.windowId, { populate: true });
-      if (win.id === binding.sourceWindowId || (!win.alwaysOnTop && !headless) || win.tabs?.length !== 1 || win.tabs[0].id !== binding.childTabId || win.tabs[0].openerTabId !== binding.sourceTabId) throw new Error('Привязка окна PiP больше не действительна');
+      if (win.id === binding.sourceWindowId || (!win.alwaysOnTop && !headless) || win.tabs?.length !== 1 || win.tabs[0].id !== binding.childTabId || win.tabs[0].openerTabId !== binding.sourceTabId) throw new Error(chrome.i18n.getMessage('bindingInvalid'));
       return win;
     };
     async function handleDrag(message, sender) {
-      if (sender.frameId !== 0 || !Number.isInteger(sender.tab?.id) || !validId(message.nonce)) throw new Error('Некорректный источник команды');
+      if (sender.frameId !== 0 || !Number.isInteger(sender.tab?.id) || !validId(message.nonce)) throw new Error(chrome.i18n.getMessage('invalidCommandSource'));
       const key = bindingKey(sender.tab.id);
       if (message.type === 'independent-pip:bind') {
         // The trusted chooser can open its own Document PiP without script injection.
         const snapshot = pickerSender(chrome.runtime, sender) && Array.isArray(message.priorWindowIds)
           ? new Set(message.priorWindowIds) : await opening.get(sender.tab.id);
-        if (!snapshot) throw new Error('Окно не было открыто действием расширения');
+        if (!snapshot) throw new Error(chrome.i18n.getMessage('notOpenedByExtension'));
         const candidates = (await chrome.windows.getAll({ populate: true })).filter(win => !snapshot.has(win.id) && win.id !== sender.tab.windowId && (win.alwaysOnTop || headless) && win.tabs?.length === 1 && win.tabs[0].openerTabId === sender.tab.id);
-        if (candidates.length !== 1) throw new Error('Не удалось однозначно определить своё окно PiP. Перемещай за рамку Chrome.');
+        if (candidates.length !== 1) throw new Error(chrome.i18n.getMessage('ambiguousWindow'));
         const win = candidates[0];
         await chrome.storage.session.set({ [key]: { nonce: message.nonce, windowId: win.id, childTabId: win.tabs[0].id, sourceTabId: sender.tab.id, sourceWindowId: sender.tab.windowId } });
         return { ok: true };
       }
       const binding = (await chrome.storage.session.get(key))[key];
-      if (!binding || binding.nonce !== message.nonce || binding.sourceTabId !== sender.tab.id) throw new Error('Команда относится к закрытому окну PiP');
+      if (!binding || binding.nonce !== message.nonce || binding.sourceTabId !== sender.tab.id) throw new Error(chrome.i18n.getMessage('commandForClosedWindow'));
       if (message.type === 'independent-pip:release') { await chrome.storage.session.remove(key); return { ok: true }; }
       const win = await ownedWindow(binding);
-      if (!validId(message.gesture)) throw new Error('Некорректный жест');
+      if (!validId(message.gesture)) throw new Error(chrome.i18n.getMessage('invalidGesture'));
       if (message.type === 'independent-pip:drag-start') binding.drag = { gesture: message.gesture, left: win.left, top: win.top, sequence: 0 };
       else {
-        if (binding.drag?.gesture !== message.gesture) throw new Error('Жест уже завершён');
+        if (binding.drag?.gesture !== message.gesture) throw new Error(chrome.i18n.getMessage('gestureEnded'));
         if (message.type === 'independent-pip:drag-end') delete binding.drag;
         else if (message.type === 'independent-pip:drag-move') {
-          if (![message.dx, message.dy].every(n => Number.isInteger(n) && Math.abs(n) <= 32000) || !Number.isSafeInteger(message.sequence) || message.sequence <= binding.drag.sequence) throw new Error('Некорректные координаты или порядок');
+          if (![message.dx, message.dy].every(n => Number.isInteger(n) && Math.abs(n) <= 32000) || !Number.isSafeInteger(message.sequence) || message.sequence <= binding.drag.sequence) throw new Error(chrome.i18n.getMessage('invalidPositionSequence'));
           const left = binding.drag.left + message.dx, top = binding.drag.top + message.dy;
-          if (![left, top].every(n => Number.isInteger(n) && Math.abs(n) <= 32767)) throw new Error('Координаты вне диапазона');
+          if (![left, top].every(n => Number.isInteger(n) && Math.abs(n) <= 32767)) throw new Error(chrome.i18n.getMessage('positionOutOfRange'));
           await chrome.windows.update(binding.windowId, { left, top });
           binding.drag.sequence = message.sequence;
-        } else throw new Error('Неизвестная команда');
+        } else throw new Error(chrome.i18n.getMessage('unknownCommand'));
       }
       await chrome.storage.session.set({ [key]: binding });
       return { ok: true };

@@ -77,7 +77,7 @@ def ensure_owned(kind):
     return _validate_owned(kind, version, state)
 
 
-def start(kind):
+def start(kind, *, language='ru'):
     port = PORTS[kind]
     try:
         fetch(f'http://127.0.0.1:{port}/json/version')
@@ -92,7 +92,7 @@ def start(kind):
     profile.mkdir(parents=True, exist_ok=True)
     RUNTIME.mkdir(parents=True, exist_ok=True)
     log = (RUNTIME / f'{kind}.log').open('ab')
-    args = [BINARIES[kind], '--headless=new', '--enable-automation', f'--user-data-dir={profile}', f'--remote-debugging-port={port}', '--remote-debugging-address=127.0.0.1', '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--disable-component-update', '--window-size=1200,800', '--screen-info={1920x1080}', '--enable-unsafe-extension-debugging', 'about:blank']
+    args = [BINARIES[kind], '--headless=new', '--enable-automation', f'--lang={language}', f'--user-data-dir={profile}', f'--remote-debugging-port={port}', '--remote-debugging-address=127.0.0.1', '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--disable-component-update', '--window-size=1200,800', '--screen-info={1920x1080}', '--enable-unsafe-extension-debugging', 'about:blank']
     process = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=log, stderr=log)
     OWNED_PROCESSES.append(process)
     log.close()
@@ -113,8 +113,9 @@ def start(kind):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('kind', choices=BINARIES)
+    parser.add_argument('--lang', default='ru', help='Chrome UI language (default: ru for the regression suite)')
     args = parser.parse_args()
-    print(json.dumps(start(args.kind), indent=2))
+    print(json.dumps(start(args.kind, language=args.lang), indent=2))
     print(json.dumps(fetch(f'http://127.0.0.1:{PORTS[args.kind]}/json/list'), indent=2))
 
 

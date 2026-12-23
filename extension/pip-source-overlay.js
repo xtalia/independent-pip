@@ -23,10 +23,10 @@
     shadow.adoptedStyleSheets = [style];
     const panel = doc.createElement('section');
     const message = doc.createElement('span');
-    message.textContent = 'Видео воспроизводится в PiP';
+    message.textContent = chrome.i18n.getMessage('overlayPlaying');
     const button = doc.createElement('button');
     button.type = 'button';
-    button.textContent = 'Вернуть на страницу';
+    button.textContent = chrome.i18n.getMessage('returnToPage');
     button.addEventListener('click', event => {
       if (!event.isTrusted) return;
       event.stopPropagation();

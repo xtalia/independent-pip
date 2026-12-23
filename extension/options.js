@@ -42,7 +42,7 @@
         await chrome.storage.local.set(updates);
         if (saved === prefs) status.textContent = customError || message;
       } catch (error) {
-        if (saved === prefs) status.textContent = `Ошибка: ${error.message || error}`;
+        if (saved === prefs) status.textContent = chrome.i18n.getMessage('errorDetail', String(error.message || error));
       }
     });
   };
@@ -52,21 +52,21 @@
       if (event.target === showFavicons && showFavicons.checked) {
         chrome.permissions.request({ permissions: ['favicon'] }).then(granted => {
           if (!granted) showFavicons.checked = false;
-          save({ ...saved, showFavicons: showFavicons.checked }, granted ? 'Сохранено' : 'Доступ к значкам не предоставлен');
+          save({ ...saved, showFavicons: showFavicons.checked }, granted ? chrome.i18n.getMessage('saved') : chrome.i18n.getMessage('faviconPermissionDenied'));
         }, error => {
           showFavicons.checked = false;
-          status.textContent = `Ошибка: ${error.message}`;
+          status.textContent = chrome.i18n.getMessage('errorDetail', String(error.message));
         });
         return;
       }
       let customRates = saved.customRates;
       if (event.target === custom) {
         const tokens = custom.value.trim() ? custom.value.trim().split(/[;\s]+/) : [];
-        if (tokens.length > 64) throw new Error('Можно задать не более 64 значений');
+        if (tokens.length > 64) throw new Error(chrome.i18n.getMessage('tooManyCustomSpeeds'));
         customRates = tokens.map(settings.parseRate);
         customError = '';
       }
-      if (![0.05, 0.1, 0.25, 0.5].includes(Number(step.value))) throw new Error('Выбери допустимый шаг');
+      if (![0.05, 0.1, 0.25, 0.5].includes(Number(step.value))) throw new Error(chrome.i18n.getMessage('invalidSpeedStep'));
       save(settings.normalize({
         speedMode: mode.value, speedStep: Number(step.value), customRates,
         autoHide: autoHide.checked, showSeekButtons: showSeekButtons.checked, waitForVideo: waitForVideo.checked,
@@ -74,14 +74,14 @@
         directToolbar: directToolbar.checked,
         showFavicons: event.target === showFavicons ? false : saved.showFavicons,
         loadFavicons: loadFavicons.checked,
-      }), 'Сохранено', false, event.target === loadFavicons);
+      }), chrome.i18n.getMessage('saved'), false, event.target === loadFavicons);
     } catch (error) {
-      const message = `Ошибка: ${error.message || error}`;
+      const message = chrome.i18n.getMessage('errorDetail', String(error.message || error));
       if (event.target === custom) customError = message;
       status.textContent = message;
     }
   });
-  document.querySelector('#prefs-reset').addEventListener('click', () => save(settings.normalize(settings.defaults), 'Настройки сброшены', true));
+  document.querySelector('#prefs-reset').addEventListener('click', () => save(settings.normalize(settings.defaults), chrome.i18n.getMessage('settingsReset'), true));
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes[settings.loadFaviconsKey]) {
       loadFavicons.checked = changes[settings.loadFaviconsKey].newValue === true;
@@ -98,5 +98,5 @@
       const dedicated = commands.some(command => command.name === 'toggle-pip' && command.shortcut);
       document.querySelector('#legacy-shortcut').hidden = !legacy || dedicated;
     }).catch(() => {});
-  } catch (error) { status.textContent = `Ошибка чтения настроек: ${error.message || error}`; }
+  } catch (error) { status.textContent = chrome.i18n.getMessage('settingsReadError', String(error.message || error)); }
 })();

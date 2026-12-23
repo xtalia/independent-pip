@@ -14,6 +14,7 @@ body { padding: 18px; }
   background: linear-gradient(90deg, var(--border) 72%, transparent) top / 100% 1px no-repeat;
 }
 .video-notes { margin: 0 0 6px; overflow-wrap: anywhere; }
+.video-source-action { margin: 3px 0; padding: 3px 8px; border: 0; background: transparent; color: var(--accent); font-size: 12px; }
 .video {
   display: grid;
   grid-template-columns: 14px minmax(0, 1fr) auto;

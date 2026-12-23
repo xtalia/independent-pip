@@ -14,7 +14,9 @@
           work = playback.frameLeft(sender.tab.id, sender.documentId, message.videoId);
         } else if (!pickerSender(chrome.runtime, sender)) return false;
         else if (message?.type === 'independent-pip:list' && Number.isInteger(message.sourceTabId)) work = discovery.listVideos(message.sourceTabId);
-        else if (message?.type === 'independent-pip:select' && Number.isInteger(message.tabId) && validId(message.videoId)) {
+        else if (message?.type === 'independent-pip:focus-tab' && Number.isInteger(message.tabId) && message.tabId >= 0) {
+          work = playback.focusTab(message.tabId);
+        } else if (message?.type === 'independent-pip:select' && Number.isInteger(message.tabId) && validId(message.videoId)) {
           const frame = message.frame;
           if (frame !== undefined && (!validDocumentId(frame?.documentId) || !validDocumentId(frame.openerDocumentId)
             || frame.documentId === frame.openerDocumentId)) return false;

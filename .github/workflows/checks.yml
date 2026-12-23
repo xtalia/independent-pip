@@ -42,6 +42,8 @@ jobs:
           assert manifest['optional_host_permissions'] == ['http://*/*', 'https://*/*']
           references = {manifest['background']['service_worker'], manifest['options_ui']['page'], 'protocol.js', 'background/windows.js', 'background/discovery.js', 'background/playback.js', 'background/messages.js', 'background/menus.js', 'media.js', 'settings.js', 'pip-view.js', 'pip-drag.js', 'pip.js', 'launch.js', 'picker.html', 'picker.css', 'picker-client.js', 'picker.js', *manifest['icons'].values(), *manifest['action']['default_icon'].values()}
           references.update(('pip-frame.js', 'local-video.js', 'pip-source-overlay.js', 'ui.css'))
+          assert manifest['default_locale'] == 'en'
+          references.update(('localize.js', '_locales/en/messages.json', '_locales/ru/messages.json'))
           assert all((root / path).is_file() for path in references)
           hashes = {path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest() for path in root.rglob('*') if path.is_file()}
           assert hashes == verification['tested_code_sha256'], 'Runtime changed: rerun browser verification and update evidence before release'

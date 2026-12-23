@@ -12,7 +12,7 @@ document.querySelector('#picker-settings').addEventListener('click', async () =>
 });
 if (params.has('local')) {
   document.body.classList.add('local-only');
-  document.querySelector('h1').textContent = 'Локальный видеофайл';
+  document.querySelector('h1').textContent = chrome.i18n.getMessage('localVideo');
   document.body.dataset.ready = 'true';
   return;
 }
@@ -27,7 +27,7 @@ if (params.has('popup') && sourceTabId !== activeTabId) {
 const status = document.querySelector('#status');
 const refreshButton = document.querySelector('#refresh');
 if (!Number.isInteger(sourceTabId)) {
-  status.textContent = 'Не удалось определить текущую вкладку.';
+  status.textContent = chrome.i18n.getMessage('activeTabUnknown');
   refreshButton.disabled = true;
   document.body.dataset.ready = 'true';
   return;
@@ -35,12 +35,12 @@ if (!Number.isInteger(sourceTabId)) {
 const videos = document.querySelector('#videos');
 const settings = globalThis.IndependentPiPSettings;
 const explanations = {
-  blocked: 'Запрещено открывать в PiP: сайт или браузер ограничил доступ.',
-  mediaError: 'Не удалось загрузить или воспроизвести видео.',
-  notReady: 'Видео ещё не готово. Запусти его на странице и обнови список.',
-  noVideoTrack: 'У медиа нет видеодорожки.',
-  inaccessibleFrame: 'Недоступные встроенные фреймы не проверены. Если видео внутри, попробуй открыть страницу плеера отдельно.',
-  unscanned: 'Не удалось проверить эту вкладку.',
+  blocked: chrome.i18n.getMessage('pipBlocked'),
+  mediaError: chrome.i18n.getMessage('mediaError'),
+  notReady: chrome.i18n.getMessage('videoNotReady'),
+  noVideoTrack: chrome.i18n.getMessage('noVideoTrack'),
+  inaccessibleFrame: chrome.i18n.getMessage('inaccessibleFrame'),
+  unscanned: chrome.i18n.getMessage('unscannedTab'),
 };
 let generation = 0;
 let iconPreferences;
@@ -72,6 +72,25 @@ function renderFavicon(name) {
   icon.src = direct || cachedUrl();
   name.prepend(icon);
 }
+function showSourceAction(section, tab) {
+  if (section.querySelector('.video-source-action')) return;
+  const action = document.createElement('button');
+  action.type = 'button';
+  action.className = 'video-source-action';
+  action.textContent = chrome.i18n.getMessage('goToTab');
+  const name = tab.tabTitle || tab.site;
+  if (name) action.setAttribute('aria-label', chrome.i18n.getMessage('goToNamedTab', String(name)));
+  action.addEventListener('click', async () => {
+    action.disabled = true;
+    try {
+      const result = await IndependentPiPPickerClient.focusTab(tab.tabId);
+      if (!result?.ok) throw new Error(result?.message || chrome.i18n.getMessage('goToTabFailed'));
+      if (menu) window.close();
+    } catch (error) { status.textContent = error.message; }
+    finally { action.disabled = false; }
+  });
+  section.append(action);
+}
 function showVideo(video, tab, title, duplicate, pageUrl, directFavicon) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -81,8 +100,8 @@ function showVideo(video, tab, title, duplicate, pageUrl, directFavicon) {
   if (video.frame) button.dataset.frameHost = video.frameHost;
   const origin = video.frameHost || tab.site || tab.tabTitle;
   const description = duplicate && tab.tabTitle !== title ? tab.tabTitle || origin : origin;
-  const native = video.frame && 'Нативный PiP';
-  const state = video.playing ? 'Играет' : video.notReady ? 'Не готово' : 'На паузе';
+  const native = video.frame && chrome.i18n.getMessage('nativePiP');
+  const state = video.playing ? chrome.i18n.getMessage('playing') : video.notReady ? chrome.i18n.getMessage('notReady') : chrome.i18n.getMessage('paused');
   button.title = video.notReady ? explanations.notReady : [...new Set([title, duplicate && description, origin, native].filter(Boolean))].join(' · ');
   button.setAttribute('aria-label', [title, state, duplicate && description, native].filter(Boolean).join(', '));
   const mark = document.createElement('span');
@@ -115,31 +134,33 @@ function showVideo(video, tab, title, duplicate, pageUrl, directFavicon) {
   button.addEventListener('click', async () => {
     const buttons = videos.querySelectorAll('button:not([aria-disabled])');
     buttons.forEach(item => { item.disabled = true; });
-    status.textContent = 'Открываем PiP…';
+    status.textContent = chrome.i18n.getMessage('openingPiP');
     try {
       // Issue sendMessage before any await to preserve the selection gesture.
       const result = await IndependentPiPPickerClient.select(tab.tabId, video.id, video.frame);
-      if (!result?.ok) throw new Error(result?.message || 'Не удалось открыть видео. Обнови список.');
+      if (!result?.ok) throw new Error(result?.message || chrome.i18n.getMessage('selectFailed'));
       window.close();
     } catch (error) {
       status.textContent = error.message;
       buttons.forEach(item => { item.disabled = false; });
+      const section = button.closest('.video-group');
+      if (section) showSourceAction(section, tab);
     }
   });
   return button;
 }
-const videoTitle = (video, tab, index) => video.title || (tab.videos.length === 1 && tab.tabTitle) || `Видео ${index + 1}`;
+const videoTitle = (video, tab, index) => video.title || (tab.videos.length === 1 && tab.tabTitle) || chrome.i18n.getMessage('numberedVideo', String(index + 1));
 function showTab(tab, titleCounts) {
   const section = document.createElement('section');
   section.className = 'video-group';
   if (tab.videos.length !== 1) {
     const heading = document.createElement('h2');
     const name = tab.tabTitle || tab.site;
-    heading.textContent = tab.current ? ['Текущая вкладка', name].filter(Boolean).join(' · ') : name || 'Вкладка';
+    heading.textContent = tab.current ? [chrome.i18n.getMessage('currentTab'), name].filter(Boolean).join(' · ') : name || chrome.i18n.getMessage('tab');
     section.append(heading);
   }
   const notes = tab.issues.map(issue => explanations[issue]);
-  if (!tab.videos.length && !tab.issues.length) notes.push('На этой вкладке доступные HTML5-видео не найдены.');
+  if (!tab.videos.length && !tab.issues.length) notes.push(chrome.i18n.getMessage('noVideosOnTab'));
   if (notes.length) {
     const summary = document.createElement('p');
     summary.className = 'video-notes';
@@ -156,20 +177,21 @@ function showTab(tab, titleCounts) {
     rows.append(showVideo(video, tab, title, titleCounts.get(title) > 1, pageUrl, directFavicon));
   }
   section.append(rows);
+  if (tab.issues.length || tab.videos.some(video => video.notReady)) showSourceAction(section, tab);
   return section;
 }
 async function refresh() {
   const request = ++generation;
   refreshButton.disabled = true;
   document.body.dataset.ready = 'false';
-  status.textContent = 'Ищем доступные видео…';
+  status.textContent = chrome.i18n.getMessage('findingVideos');
   try {
     const [result, prefs] = await Promise.all([
       IndependentPiPPickerClient.requestList(sourceTabId),
       settings.read().catch(() => settings.defaults),
     ]);
     if (request !== generation) return;
-    if (!result?.ok) throw new Error(result?.message || 'Не удалось получить список видео.');
+    if (!result?.ok) throw new Error(result?.message || chrome.i18n.getMessage('listFailed'));
     document.querySelector('#access').hidden = result.granted;
     const { currentTab, otherTabs } = result;
     const tabs = [{ ...currentTab, current: true }, ...otherTabs];
@@ -184,9 +206,9 @@ async function refresh() {
     }
     iconPreferences = { ...prefs, ...iconPreferences };
     videos.replaceChildren(...tabs.map(tab => showTab(tab, titleCounts)));
-    document.querySelector('#count').textContent = `Видео: ${count}`;
-    const note = count ? (menu ? '' : 'Выбор видео на паузе не запускает его.') : 'Доступных HTML5-видео не найдено.';
-    status.textContent = [note, result.incomplete && 'Список частичный: некоторые вкладки не ответили или недоступны. Можно повторить поиск.'].filter(Boolean).join(' ');
+    document.querySelector('#count').textContent = chrome.i18n.getMessage('videoCount', String(count));
+    const note = count ? (menu ? '' : chrome.i18n.getMessage('pausedVideoHint')) : chrome.i18n.getMessage('noVideos');
+    status.textContent = [note, result.incomplete && chrome.i18n.getMessage('partialList')].filter(Boolean).join(' ');
   } catch (error) { if (request === generation) status.textContent = error.message; }
   finally {
     if (request === generation) { refreshButton.disabled = false; document.body.dataset.ready = 'true'; }
@@ -201,7 +223,7 @@ document.querySelector('#grant-access').addEventListener('click', async () => {
     }
     const granted = await chrome.permissions.request({ origins });
     if (granted) await refresh();
-    else status.textContent = 'Доступ не предоставлен. Видео текущей вкладки остаются доступны; можно повторить запрос.';
+    else status.textContent = chrome.i18n.getMessage('accessDenied');
   } catch (error) { status.textContent = error.message; }
 });
 refreshButton.addEventListener('click', refresh);

@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Independent PiP",
-  "version": "1.8.1",
-  "description": "Picture-in-Picture с управлением исходным видео: без второго декодера и без переноса video из страницы.",
+  "version": "1.8.2",
+  "description": "__MSG_extensionDescription__",
+  "default_locale": "en",
   "minimum_chrome_version": "116",
   "permissions": ["activeTab", "scripting", "storage", "contextMenus"],
   "optional_permissions": ["favicon"],
@@ -11,7 +12,7 @@
   "background": {"service_worker": "background.js"},
   "icons": {"16": "icons/pip-16.png", "32": "icons/pip-32.png", "48": "icons/pip-48.png", "128": "icons/pip-128.png"},
   "action": {
-    "default_title": "Открыть PiP или выбрать видео",
+    "default_title": "__MSG_actionTitle__",
     "default_popup": "picker.html",
     "default_icon": {"16": "icons/pip-16.png", "32": "icons/pip-32.png", "48": "icons/pip-48.png"}
   },
@@ -19,7 +20,7 @@
     "_execute_action": {"suggested_key": {"default": "Alt+Shift+P"}},
     "toggle-pip": {
       "suggested_key": {"default": "Alt+Shift+P"},
-      "description": "Открыть или закрыть Picture-in-Picture"
+      "description": "__MSG_shortcutToggle__"
     }
   },
   "content_security_policy": {"extension_pages": "script-src 'self'; object-src 'self'"}

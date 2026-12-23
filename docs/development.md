@@ -38,6 +38,7 @@ node --check extension/picker.js
    ```text
    python tools/browser_lab.py chrome
    ```
+   Стандартный стенд запускает русский интерфейс для тестов с русскими сообщениями. Для проверки английского языка по умолчанию используй `python tools/browser_lab.py chrome --lang=de`.
 
 4. Открой тестовую страницу в этом же, проверенном браузере:
 

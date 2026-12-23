@@ -8,7 +8,7 @@
     const input = String(text).trim();
     const value = Number(input.replace(',', '.'));
     if (!/^(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(input) || !Number.isFinite(value) || value < 0.25 || value > 4) {
-      throw new Error('Скорость должна быть числом от 0.25 до 4, например 1.234');
+      throw new Error(chrome.i18n.getMessage('invalidRate'));
     }
     return value;
   };

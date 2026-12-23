@@ -1,0 +1,482 @@
+{
+  "language": {
+    "message": "en"
+  },
+  "extensionDescription": {
+    "message": "Picture-in-Picture that controls the original video without moving it or using a second decoder."
+  },
+  "actionTitle": {
+    "message": "Open PiP or choose a video"
+  },
+  "shortcutToggle": {
+    "message": "Toggle Picture-in-Picture"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "settingsTitle": {
+    "message": "Independent PiP — Settings"
+  },
+  "settingsProfile": {
+    "message": "Changes are saved only in this Chrome profile."
+  },
+  "launch": {
+    "message": "Launch"
+  },
+  "waitForVideo": {
+    "message": "Wait for video to load"
+  },
+  "waitForVideoHint": {
+    "message": "Wait up to 2 seconds on quick launch. If playback doesn't start, the video list opens."
+  },
+  "directToolbar": {
+    "message": "Open PiP directly from the toolbar icon"
+  },
+  "directToolbarHint": {
+    "message": "If one video is playing, open PiP. Turn off to always show the list."
+  },
+  "legacyShortcut": {
+    "message": "After updating, the old shortcut still controls the toolbar icon. If the icon opens the list, assign your shortcut to “Toggle Picture-in-Picture” at chrome://extensions/shortcuts."
+  },
+  "interface": {
+    "message": "Interface"
+  },
+  "cachedFavicons": {
+    "message": "Site icons from the Chrome cache"
+  },
+  "loadFavicons": {
+    "message": "Load icons from websites"
+  },
+  "loadFaviconsHint": {
+    "message": "Works without access to the Chrome cache. Chrome may contact the site or its CDN."
+  },
+  "autoHide": {
+    "message": "Auto-hide controls"
+  },
+  "autoHideHint": {
+    "message": "After 3 seconds of inactivity during playback."
+  },
+  "seekButtons": {
+    "message": "Skip buttons"
+  },
+  "sourceOverlay": {
+    "message": "Overlay on the source page"
+  },
+  "sourceOverlayHint": {
+    "message": "Covers the video without stopping playback or audio."
+  },
+  "speeds": {
+    "message": "Playback speeds"
+  },
+  "speedList": {
+    "message": "Speed list"
+  },
+  "speedPresets": {
+    "message": "Presets"
+  },
+  "speedAdvanced": {
+    "message": "Advanced"
+  },
+  "customSpeedSummary": {
+    "message": "Step size and custom speeds"
+  },
+  "speedStep": {
+    "message": "Advanced list step size"
+  },
+  "customSpeeds": {
+    "message": "Custom speeds"
+  },
+  "customSpeedsHint": {
+    "message": "From 0.25× to 4×. Separate values with spaces or semicolons. Decimal commas are accepted. Up to 64 values."
+  },
+  "resetSettings": {
+    "message": "Reset settings"
+  },
+  "repository": {
+    "message": "GitHub repository"
+  },
+  "chooseVideo": {
+    "message": "Choose a video"
+  },
+  "pickerTitle": {
+    "message": "Choose a video — Independent PiP"
+  },
+  "pickerIntro": {
+    "message": "Choose a video to play above other windows."
+  },
+  "refreshList": {
+    "message": "Refresh list"
+  },
+  "localVideo": {
+    "message": "Local video file"
+  },
+  "dropFile": {
+    "message": "Drop the file to open it."
+  },
+  "openInPiP": {
+    "message": "Open in PiP"
+  },
+  "keepPickerOpen": {
+    "message": "Keep this tab open while watching in PiP."
+  },
+  "availableVideos": {
+    "message": "Available videos"
+  },
+  "accessHint": {
+    "message": "HTTP/HTTPS access is only used to find videos in other tabs."
+  },
+  "grantAccess": {
+    "message": "Allow searching other tabs"
+  },
+  "fileHint": {
+    "message": "You can drag a video file into this tab."
+  },
+  "openFile": {
+    "message": "Open file"
+  },
+  "tabChangedDuringList": {
+    "message": "The tab changed during the search"
+  },
+  "tabScanTimeout": {
+    "message": "The tab didn't respond in time"
+  },
+  "tabUnavailable": {
+    "message": "The tab is unavailable"
+  },
+  "chooseForPiP": {
+    "message": "Choose a video for Picture-in-Picture"
+  },
+  "tabGoneRefresh": {
+    "message": "The tab is no longer available. Refresh the list."
+  },
+  "alreadyOpening": {
+    "message": "The window is already opening. Try again."
+  },
+  "pageChangedRefresh": {
+    "message": "The page has changed. Refresh the video list."
+  },
+  "frameGoneRefresh": {
+    "message": "The embedded video is no longer available. Refresh the video list."
+  },
+  "openFailedOnPage": {
+    "message": "Couldn't open PiP on this page."
+  },
+  "actionOpen": {
+    "message": "Choose a video · Alt+Shift+P to open PiP"
+  },
+  "actionCloseEmbedded": {
+    "message": "Native PiP for embedded video · Alt+Shift+P to close"
+  },
+  "actionCloseNative": {
+    "message": "Native PiP: capture unavailable · Alt+Shift+P to close"
+  },
+  "actionClose": {
+    "message": "Choose a video · Alt+Shift+P to close PiP"
+  },
+  "bindingInvalid": {
+    "message": "This PiP window is no longer linked"
+  },
+  "invalidCommandSource": {
+    "message": "Invalid command source"
+  },
+  "notOpenedByExtension": {
+    "message": "This window wasn't opened by the extension"
+  },
+  "ambiguousWindow": {
+    "message": "Couldn't identify the PiP window. Move it using the Chrome window frame."
+  },
+  "commandForClosedWindow": {
+    "message": "The command is for a PiP window that has closed"
+  },
+  "invalidGesture": {
+    "message": "Invalid drag gesture"
+  },
+  "gestureEnded": {
+    "message": "The drag gesture has ended"
+  },
+  "invalidPositionSequence": {
+    "message": "Invalid position or sequence"
+  },
+  "positionOutOfRange": {
+    "message": "Position out of range"
+  },
+  "unknownCommand": {
+    "message": "Unknown command"
+  },
+  "closePiP": {
+    "message": "Close PiP"
+  },
+  "oneFileAtATime": {
+    "message": "Choose one file at a time."
+  },
+  "waitForPiP": {
+    "message": "Wait for PiP to open, then try again."
+  },
+  "fileHasNoVideo": {
+    "message": "This file has no video track."
+  },
+  "saved": {
+    "message": "Saved"
+  },
+  "faviconPermissionDenied": {
+    "message": "Access to site icons wasn't granted"
+  },
+  "tooManyCustomSpeeds": {
+    "message": "Enter no more than 64 values"
+  },
+  "invalidSpeedStep": {
+    "message": "Choose a valid step size"
+  },
+  "settingsReset": {
+    "message": "Settings reset"
+  },
+  "listTimeout": {
+    "message": "The search timed out. Click Refresh list."
+  },
+  "listChannelClosed": {
+    "message": "Connection to the extension was lost. Click Refresh list. If the extension just updated, close and reopen the picker."
+  },
+  "selectionChannelClosed": {
+    "message": "The response was lost. Check the PiP window and refresh the list. The request wasn't retried."
+  },
+  "activeTabUnknown": {
+    "message": "Couldn't identify the current tab."
+  },
+  "pipBlocked": {
+    "message": "The site or browser doesn't allow this video to open in PiP."
+  },
+  "mediaError": {
+    "message": "Couldn't load or play the video."
+  },
+  "videoNotReady": {
+    "message": "This video isn't ready yet. Start it on the page, then refresh the list."
+  },
+  "noVideoTrack": {
+    "message": "This media has no video track."
+  },
+  "inaccessibleFrame": {
+    "message": "Some embedded players couldn't be checked. Try opening the player on its own page."
+  },
+  "unscannedTab": {
+    "message": "Couldn't check this tab."
+  },
+  "goToTab": {
+    "message": "Go to tab"
+  },
+  "goToTabFailed": {
+    "message": "Couldn't switch to the tab."
+  },
+  "nativePiP": {
+    "message": "Native PiP"
+  },
+  "playing": {
+    "message": "Playing"
+  },
+  "notReady": {
+    "message": "Not ready"
+  },
+  "paused": {
+    "message": "Paused"
+  },
+  "openingPiP": {
+    "message": "Opening PiP…"
+  },
+  "selectFailed": {
+    "message": "Couldn't open the video. Refresh the list."
+  },
+  "currentTab": {
+    "message": "Current tab"
+  },
+  "tab": {
+    "message": "Tab"
+  },
+  "noVideosOnTab": {
+    "message": "No available HTML5 videos on this tab."
+  },
+  "findingVideos": {
+    "message": "Looking for videos…"
+  },
+  "listFailed": {
+    "message": "Couldn't get the video list."
+  },
+  "pausedVideoHint": {
+    "message": "Selecting a paused video won't start playback."
+  },
+  "noVideos": {
+    "message": "No available HTML5 videos found."
+  },
+  "partialList": {
+    "message": "Some tabs didn't respond or couldn't be checked. You can try again."
+  },
+  "accessDenied": {
+    "message": "Access wasn't granted. You can still choose videos on the current tab or request access again."
+  },
+  "pipWindowUnavailable": {
+    "message": "The PiP window is unavailable"
+  },
+  "videoGone": {
+    "message": "The video is no longer available. Refresh the list and choose again."
+  },
+  "overlayPlaying": {
+    "message": "Video is playing in PiP"
+  },
+  "returnToPage": {
+    "message": "Return to page"
+  },
+  "returnToTab": {
+    "message": "Return to tab"
+  },
+  "closeWindow": {
+    "message": "Close window"
+  },
+  "videoPosition": {
+    "message": "Video position"
+  },
+  "skipBack": {
+    "message": "Back 10 seconds"
+  },
+  "skipForward": {
+    "message": "Forward 10 seconds"
+  },
+  "volume": {
+    "message": "Volume"
+  },
+  "playbackSpeed": {
+    "message": "Playback speed"
+  },
+  "exactSpeedLabel": {
+    "message": "Exact speed from 0.25 to 4"
+  },
+  "exactSpeedHint": {
+    "message": "Exact speed 0.25–4×; press Enter to apply"
+  },
+  "applyExactSpeed": {
+    "message": "Apply exact speed"
+  },
+  "speedMultiplier": {
+    "message": "Speed ×"
+  },
+  "pipMenu": {
+    "message": "Menu: exact speed, volume, and settings"
+  },
+  "moreVideoSettings": {
+    "message": "More video settings"
+  },
+  "pipSettings": {
+    "message": "⚙ Settings"
+  },
+  "openExtensionSettings": {
+    "message": "Open extension settings"
+  },
+  "previewLabel": {
+    "message": "Click to pause or resume"
+  },
+  "videoNoLongerAllowed": {
+    "message": "The video is no longer available: the site or browser blocked PiP."
+  },
+  "localPiPFailed": {
+    "message": "Chrome couldn't open this file in enhanced PiP."
+  },
+  "pipPolicyBlocked": {
+    "message": "The browser or page policy blocks Picture-in-Picture."
+  },
+  "play": {
+    "message": "Play"
+  },
+  "pause": {
+    "message": "Pause"
+  },
+  "unmute": {
+    "message": "Unmute"
+  },
+  "mute": {
+    "message": "Mute"
+  },
+  "openSettingsFailed": {
+    "message": "Couldn't open settings"
+  },
+  "windowNotDraggable": {
+    "message": "This PiP window can't be dragged"
+  },
+  "dragClickHint": {
+    "message": "Click to pause; hold and drag to move the window"
+  },
+  "moveNativeFrame": {
+    "message": "Move the window using the Chrome frame"
+  },
+  "invalidRate": {
+    "message": "Speed must be a number from 0.25 to 4, such as 1.234"
+  },
+  "openingFile": {
+    "message": "Opening $value$…",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "filePlaybackFailed": {
+    "message": "Chrome couldn't play “$value$”. Check the format, codec, or whether the file is damaged.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorDetail": {
+    "message": "Error: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsReadError": {
+    "message": "Couldn't read settings: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "goToNamedTab": {
+    "message": "Go to tab: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "numberedVideo": {
+    "message": "Video $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "videoCount": {
+    "message": "Videos: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "dragError": {
+    "message": "Moving the window: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsNotRead": {
+    "message": "Couldn't read settings: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  }
+}

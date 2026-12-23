@@ -1,0 +1,103 @@
+{
+  "version": "1.8.2",
+  "passed": true,
+  "scope": "Localization, light-theme labels and unavailable-video source navigation",
+  "browser": "Chrome/158.0.8127.108",
+  "headless": true,
+  "generated_at": "2026-12-23T12:26:01.784125+04:00",
+  "tests_run": 11,
+  "tests": [
+    {
+      "id": "test_extension.ExtensionTests.test_picker_settings_and_pip_follow_the_chrome_ui_language",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_21_options_save_validate_restore_and_reset_preferences",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_wait_expires_to_picker_if_video_never_loads",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_picker_explains_unready_video_and_unscanned_frame",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_05_cross_origin_capture_denial_uses_real_native_pip",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_source_overlay_returns_video_without_interrupting_playback",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_local_drop_replaces_file_in_pip_and_handles_unsupported_files",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_20_exact_manual_speed_validates_without_play_toggle",
+      "status": "passed"
+    },
+    {
+      "id": "test_context_menu.ContextMenuTests.test_action_menu_routes_to_settings_and_explicit_picker",
+      "status": "passed"
+    },
+    {
+      "id": "test_v13.V13GrantedTests.test_unavailable_video_can_focus_its_tab_in_another_window",
+      "status": "passed"
+    },
+    {
+      "id": "test_v13.V13GrantedTests.test_44_stale_video_does_not_open_a_different_player",
+      "status": "passed"
+    }
+  ],
+  "tested_code_sha256": {
+    "background.js": "63995eed49d09ccf11e76e6d9d1cac0eb2b1446c977ab976c175f7d0f1484de1",
+    "launch.js": "2b6c746b01008c39c93c3cac1b8b921a317eb16e41c469ee80b66b0e525ba612",
+    "local-video.js": "459285d8636085af435b77bde1f009a6bee03687862123faba2a7b60e2d95207",
+    "localize.js": "8aa58ba883a698d25054573575fe5fb8f945ebc0fe62805e0be77d070968582c",
+    "manifest.json": "74783d54568318b8270d113ef2b55154949bd4079d4ae5d94fb470329bdc6ca1",
+    "media.js": "7c329a7d01c6fee52716622fececa6e0c3ed4615fe5b65a70a6b533ec9a9e68e",
+    "options.css": "a69cd364cd61be3e6cbe57600e04fe92d44b7782b6381a773c0c7341a69fdd98",
+    "options.html": "6480205490603380e83bc5f30926bca83ac1ec99f48d6f14960680bfb8c2771c",
+    "options.js": "7e97cff0e1be8cd136a658265b05a153fd75309cee59be91ee6bb2b8e50a72cf",
+    "picker-client.js": "028a8571c498bec93568862b019d598e38df029574bd0b6218c380d0a0e8f49f",
+    "picker.css": "639c664196b6c00fed11b16c9bae763663f1fd2d9fe1004a15d74091fa101979",
+    "picker.html": "6b30ef05dcb1e07c3a2126de777d30d9e372dbcbb2d1a6ede8c11b55e04a803a",
+    "picker.js": "82c5865309401442877ceea02e17b9050a211eb8437203a0d8a95309b759113d",
+    "pip-drag.js": "1b6ab36c1150c2ba218f3154b6797a139dc68ed3350ad1dd353ff026e7ddbb6f",
+    "pip-frame.js": "5c096da1120635e8e342d970d18e24d5bfb3bf5c32bb8e0a9ec98e7104b34bee",
+    "pip-source-overlay.js": "cd3ae1516141b4977e78b028aadd3ab15b35fd2559b92e430ca6f51c4d29b406",
+    "pip-view.js": "15347b661f4f158db578f3db3d48ba45444f5a1dc025126362e449d638fa6397",
+    "pip.js": "e98fa6fcb8d7491d6eb17d5e87bbd86d63e5ca0ce2274246de488f4a1783b504",
+    "protocol.js": "2d941c7aaa60c9eb40c57dddddcca80dbbfc165f943439ec4e7055413cfcc1b9",
+    "settings.js": "3882a49563a61bcd4aae4627fb11909ae61fcb2c48aa751b9d18e83e41cf10d2",
+    "ui.css": "bc9d984b947f0573409e44ad8c37b6dd6a26777bb3c123a7232ab546333673b5",
+    "background/discovery.js": "6998e58e97ea542327108d25a9be1bab111dcdcca73c54f6e29eeecb1d05ec8c",
+    "background/menus.js": "aeb57447054b6fedb784becb311beb0588fd676db00e4bb9f27b3bf134f37a47",
+    "background/messages.js": "365c3dbc7f2df50983784e11f51b520a8a69351440b62d7754beb54c6980ab42",
+    "background/playback.js": "b7b024ef8db4f21064cde79c7ab58a85559d26145ae0677b6339dead1987bd52",
+    "background/windows.js": "34b40e213e5e9aab1960a0cf2cd5f16799190b58edc995aa36df7ec340ed221e",
+    "icons/pip-128.png": "29a8090cd500ef3fc082bc11af8440daf8fd93a081b53e69dd6dccbdda4290f7",
+    "icons/pip-16.png": "f232bc3cff5db18c64d35146da66a61c9eae462cb1a6cdfd52a9a48638d48a88",
+    "icons/pip-32.png": "f4233c2fee9975525956a5d31e75a31229a840f1b0a3876f77b2c493c89e2bc7",
+    "icons/pip-48.png": "8ce828effe878530dc48a6aa811d1385da284e885f6b969425ed150f1dd7fd02",
+    "_locales/en/messages.json": "ad44d3fce1338d96a0cf88793ff7a6826aa3f7b34743f7d2b5534cd5500f7415",
+    "_locales/ru/messages.json": "94000df38ad3fd831586da6990888126c9313c68526acbc37bb96bde9df22fe7"
+  },
+  "additional_checks": [
+    {
+      "id": "german-Chrome-uses-English-picker-settings-and-PiP",
+      "status": "passed"
+    },
+    {
+      "id": "light-theme-static-labels-remain-dark-without-localize-script",
+      "status": "passed"
+    },
+    {
+      "id": "in-place-update-from-published-1.8.1-preserves-id-and-shows-English-on-German-Chrome",
+      "status": "passed"
+    }
+  ]
+}

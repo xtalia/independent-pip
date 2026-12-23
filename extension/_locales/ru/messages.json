@@ -1,0 +1,482 @@
+{
+  "language": {
+    "message": "ru"
+  },
+  "extensionDescription": {
+    "message": "Picture-in-Picture с управлением исходным видео: без второго декодера и без переноса video из страницы."
+  },
+  "actionTitle": {
+    "message": "Открыть PiP или выбрать видео"
+  },
+  "shortcutToggle": {
+    "message": "Открыть или закрыть Picture-in-Picture"
+  },
+  "settings": {
+    "message": "Настройки"
+  },
+  "settingsTitle": {
+    "message": "Independent PiP — настройки"
+  },
+  "settingsProfile": {
+    "message": "Изменения сохраняются только в этом профиле Chrome."
+  },
+  "launch": {
+    "message": "Запуск"
+  },
+  "waitForVideo": {
+    "message": "Ждать загрузки видео"
+  },
+  "waitForVideoHint": {
+    "message": "До 2 секунд при быстром запуске. Если видео не заиграло, откроется список."
+  },
+  "directToolbar": {
+    "message": "Открывать PiP сразу по клику на значке"
+  },
+  "directToolbarHint": {
+    "message": "Если играет одно видео, открывается PiP. Выключи, чтобы значок всегда показывал список."
+  },
+  "legacyShortcut": {
+    "message": "После обновления прежняя клавиша управляет значком. Если значок открывает список, переназначь клавишу на «Открыть или закрыть Picture-in-Picture» в chrome://extensions/shortcuts."
+  },
+  "interface": {
+    "message": "Интерфейс"
+  },
+  "cachedFavicons": {
+    "message": "Значки сайтов из кэша Chrome"
+  },
+  "loadFavicons": {
+    "message": "Загружать значки с сайтов"
+  },
+  "loadFaviconsHint": {
+    "message": "Работает и без доступа к кэшу Chrome. Браузер может отправить запрос сайту или его CDN."
+  },
+  "autoHide": {
+    "message": "Автоскрытие панели"
+  },
+  "autoHideHint": {
+    "message": "Через 3 секунды бездействия во время воспроизведения."
+  },
+  "seekButtons": {
+    "message": "Кнопки перемотки"
+  },
+  "sourceOverlay": {
+    "message": "Заглушка на странице"
+  },
+  "sourceOverlayHint": {
+    "message": "Закрывает картинку, не останавливая видео и звук."
+  },
+  "speeds": {
+    "message": "Скорости"
+  },
+  "speedList": {
+    "message": "Список скоростей"
+  },
+  "speedPresets": {
+    "message": "Избранные"
+  },
+  "speedAdvanced": {
+    "message": "Расширенный"
+  },
+  "customSpeedSummary": {
+    "message": "Шаг и свои скорости"
+  },
+  "speedStep": {
+    "message": "Шаг расширенного списка"
+  },
+  "customSpeeds": {
+    "message": "Свои скорости"
+  },
+  "customSpeedsHint": {
+    "message": "От 0.25× до 4×. Разделяй числа пробелами или точкой с запятой; можно использовать десятичную запятую. Не более 64 значений."
+  },
+  "resetSettings": {
+    "message": "Сбросить настройки"
+  },
+  "repository": {
+    "message": "Репозиторий на GitHub"
+  },
+  "chooseVideo": {
+    "message": "Выбор видео"
+  },
+  "pickerTitle": {
+    "message": "Выбор видео — Independent PiP"
+  },
+  "pickerIntro": {
+    "message": "Выберите видео, чтобы открыть его поверх других окон."
+  },
+  "refreshList": {
+    "message": "Обновить список"
+  },
+  "localVideo": {
+    "message": "Локальный видеофайл"
+  },
+  "dropFile": {
+    "message": "Отпусти файл, чтобы открыть его."
+  },
+  "openInPiP": {
+    "message": "В PiP"
+  },
+  "keepPickerOpen": {
+    "message": "Оставь окно выбора открытым, пока смотришь PiP."
+  },
+  "availableVideos": {
+    "message": "Доступные видео"
+  },
+  "accessHint": {
+    "message": "Доступ к HTTP/HTTPS нужен только для поиска видео на других вкладках."
+  },
+  "grantAccess": {
+    "message": "Разрешить поиск на вкладках"
+  },
+  "fileHint": {
+    "message": "Можно перетащить видеофайл в это окно."
+  },
+  "openFile": {
+    "message": "Открыть файл"
+  },
+  "tabChangedDuringList": {
+    "message": "Вкладка изменилась во время поиска"
+  },
+  "tabScanTimeout": {
+    "message": "Вкладка не ответила вовремя"
+  },
+  "tabUnavailable": {
+    "message": "Вкладка недоступна"
+  },
+  "chooseForPiP": {
+    "message": "Выбрать видео для Picture-in-Picture"
+  },
+  "tabGoneRefresh": {
+    "message": "Вкладка больше недоступна. Обнови список."
+  },
+  "alreadyOpening": {
+    "message": "Окно уже открывается. Попробуй ещё раз."
+  },
+  "pageChangedRefresh": {
+    "message": "Страница изменилась. Обнови список видео."
+  },
+  "frameGoneRefresh": {
+    "message": "Встроенное видео больше недоступно. Обнови список видео."
+  },
+  "openFailedOnPage": {
+    "message": "Не удалось открыть PiP на этой странице."
+  },
+  "actionOpen": {
+    "message": "Выбор видео · Alt+Shift+P — открыть PiP"
+  },
+  "actionCloseEmbedded": {
+    "message": "Нативный PiP встроенного видео · Alt+Shift+P — закрыть"
+  },
+  "actionCloseNative": {
+    "message": "Нативный PiP: захват недоступен · Alt+Shift+P — закрыть"
+  },
+  "actionClose": {
+    "message": "Выбор видео · Alt+Shift+P — закрыть PiP"
+  },
+  "bindingInvalid": {
+    "message": "Привязка окна PiP больше не действительна"
+  },
+  "invalidCommandSource": {
+    "message": "Некорректный источник команды"
+  },
+  "notOpenedByExtension": {
+    "message": "Окно не было открыто действием расширения"
+  },
+  "ambiguousWindow": {
+    "message": "Не удалось однозначно определить своё окно PiP. Перемещай за рамку Chrome."
+  },
+  "commandForClosedWindow": {
+    "message": "Команда относится к закрытому окну PiP"
+  },
+  "invalidGesture": {
+    "message": "Некорректный жест"
+  },
+  "gestureEnded": {
+    "message": "Жест уже завершён"
+  },
+  "invalidPositionSequence": {
+    "message": "Некорректные координаты или порядок"
+  },
+  "positionOutOfRange": {
+    "message": "Координаты вне диапазона"
+  },
+  "unknownCommand": {
+    "message": "Неизвестная команда"
+  },
+  "closePiP": {
+    "message": "Закрыть PiP"
+  },
+  "oneFileAtATime": {
+    "message": "Выбери один файл за раз."
+  },
+  "waitForPiP": {
+    "message": "Подожди, пока откроется PiP, и попробуй снова."
+  },
+  "fileHasNoVideo": {
+    "message": "В этом файле нет видеодорожки."
+  },
+  "saved": {
+    "message": "Сохранено"
+  },
+  "faviconPermissionDenied": {
+    "message": "Доступ к значкам не предоставлен"
+  },
+  "tooManyCustomSpeeds": {
+    "message": "Можно задать не более 64 значений"
+  },
+  "invalidSpeedStep": {
+    "message": "Выбери допустимый шаг"
+  },
+  "settingsReset": {
+    "message": "Настройки сброшены"
+  },
+  "listTimeout": {
+    "message": "Поиск не завершился вовремя. Нажми «Обновить список»."
+  },
+  "listChannelClosed": {
+    "message": "Связь с расширением прервана. Нажми «Обновить список»; после обновления расширения закрой и открой окно выбора заново."
+  },
+  "selectionChannelClosed": {
+    "message": "Ответ на открытие видео потерян. Проверь окно PiP и обнови список; команда не отправлялась повторно."
+  },
+  "activeTabUnknown": {
+    "message": "Не удалось определить текущую вкладку."
+  },
+  "pipBlocked": {
+    "message": "Запрещено открывать в PiP: сайт или браузер ограничил доступ."
+  },
+  "mediaError": {
+    "message": "Не удалось загрузить или воспроизвести видео."
+  },
+  "videoNotReady": {
+    "message": "Видео ещё не готово. Запусти его на странице и обнови список."
+  },
+  "noVideoTrack": {
+    "message": "У медиа нет видеодорожки."
+  },
+  "inaccessibleFrame": {
+    "message": "Недоступные встроенные фреймы не проверены. Если видео внутри, попробуй открыть страницу плеера отдельно."
+  },
+  "unscannedTab": {
+    "message": "Не удалось проверить эту вкладку."
+  },
+  "goToTab": {
+    "message": "Перейти на вкладку"
+  },
+  "goToTabFailed": {
+    "message": "Не удалось перейти на вкладку."
+  },
+  "nativePiP": {
+    "message": "Нативный PiP"
+  },
+  "playing": {
+    "message": "Играет"
+  },
+  "notReady": {
+    "message": "Не готово"
+  },
+  "paused": {
+    "message": "На паузе"
+  },
+  "openingPiP": {
+    "message": "Открываем PiP…"
+  },
+  "selectFailed": {
+    "message": "Не удалось открыть видео. Обнови список."
+  },
+  "currentTab": {
+    "message": "Текущая вкладка"
+  },
+  "tab": {
+    "message": "Вкладка"
+  },
+  "noVideosOnTab": {
+    "message": "На этой вкладке доступные HTML5-видео не найдены."
+  },
+  "findingVideos": {
+    "message": "Ищем доступные видео…"
+  },
+  "listFailed": {
+    "message": "Не удалось получить список видео."
+  },
+  "pausedVideoHint": {
+    "message": "Выбор видео на паузе не запускает его."
+  },
+  "noVideos": {
+    "message": "Доступных HTML5-видео не найдено."
+  },
+  "partialList": {
+    "message": "Список частичный: некоторые вкладки не ответили или недоступны. Можно повторить поиск."
+  },
+  "accessDenied": {
+    "message": "Доступ не предоставлен. Видео текущей вкладки остаются доступны; можно повторить запрос."
+  },
+  "pipWindowUnavailable": {
+    "message": "Окно PiP недоступно"
+  },
+  "videoGone": {
+    "message": "Видео больше недоступно. Обнови список и выбери заново."
+  },
+  "overlayPlaying": {
+    "message": "Видео воспроизводится в PiP"
+  },
+  "returnToPage": {
+    "message": "Вернуть на страницу"
+  },
+  "returnToTab": {
+    "message": "Вернуться во вкладку"
+  },
+  "closeWindow": {
+    "message": "Закрыть окно"
+  },
+  "videoPosition": {
+    "message": "Позиция видео"
+  },
+  "skipBack": {
+    "message": "Назад на 10 секунд"
+  },
+  "skipForward": {
+    "message": "Вперёд на 10 секунд"
+  },
+  "volume": {
+    "message": "Громкость"
+  },
+  "playbackSpeed": {
+    "message": "Скорость воспроизведения"
+  },
+  "exactSpeedLabel": {
+    "message": "Точная скорость от 0.25 до 4"
+  },
+  "exactSpeedHint": {
+    "message": "Точная скорость 0.25–4×; Enter — применить"
+  },
+  "applyExactSpeed": {
+    "message": "Применить точную скорость"
+  },
+  "speedMultiplier": {
+    "message": "Скорость ×"
+  },
+  "pipMenu": {
+    "message": "Меню: точная скорость, громкость и настройки"
+  },
+  "moreVideoSettings": {
+    "message": "Дополнительные настройки видео"
+  },
+  "pipSettings": {
+    "message": "⚙ Настройки"
+  },
+  "openExtensionSettings": {
+    "message": "Открыть настройки расширения"
+  },
+  "previewLabel": {
+    "message": "Нажми для паузы или продолжения"
+  },
+  "videoNoLongerAllowed": {
+    "message": "Видео больше недоступно: сайт или браузер запретил PiP."
+  },
+  "localPiPFailed": {
+    "message": "Chrome не смог открыть этот файл в расширенном PiP."
+  },
+  "pipPolicyBlocked": {
+    "message": "Браузер или политика страницы запрещает Picture-in-Picture."
+  },
+  "play": {
+    "message": "Воспроизвести"
+  },
+  "pause": {
+    "message": "Пауза"
+  },
+  "unmute": {
+    "message": "Включить звук"
+  },
+  "mute": {
+    "message": "Выключить звук"
+  },
+  "openSettingsFailed": {
+    "message": "Настройки не открыты"
+  },
+  "windowNotDraggable": {
+    "message": "Окно PiP недоступно для перемещения"
+  },
+  "dragClickHint": {
+    "message": "Клик — пауза; удерживай и тяни — перемещение окна"
+  },
+  "moveNativeFrame": {
+    "message": "Перемещай окно за рамку Chrome"
+  },
+  "invalidRate": {
+    "message": "Скорость должна быть числом от 0.25 до 4, например 1.234"
+  },
+  "openingFile": {
+    "message": "Открываем $value$…",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "filePlaybackFailed": {
+    "message": "Chrome не смог воспроизвести «$value$». Проверь формат, кодек или целостность файла.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorDetail": {
+    "message": "Ошибка: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsReadError": {
+    "message": "Ошибка чтения настроек: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "goToNamedTab": {
+    "message": "Перейти на вкладку: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "numberedVideo": {
+    "message": "Видео $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "videoCount": {
+    "message": "Видео: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "dragError": {
+    "message": "Перемещение: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsNotRead": {
+    "message": "Настройки не прочитаны: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  }
+}
