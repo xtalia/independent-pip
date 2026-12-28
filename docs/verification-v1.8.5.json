@@ -1,0 +1,116 @@
+{
+  "version": "1.8.5",
+  "passed": true,
+  "scope": "Focused Chrome drag, playback, volume and isolated cross-window picker checks",
+  "browser": "Chrome/159.0.8154.113",
+  "headless": true,
+  "generated_at": "2026-12-28T10:49:27.079527+04:00",
+  "tests_run": 13,
+  "tests": [
+    {
+      "id": "test_v13.V13GrantedTests.test_unavailable_video_can_focus_its_tab_in_another_window",
+      "status": "passed"
+    },
+    {
+      "id": "test_extension.ExtensionTests.test_02_controls_change_master_not_an_independent_player",
+      "status": "passed"
+    },
+    {
+      "id": "test_v12.V12Tests.test_33_volume_hover_horizontal_vertical_and_keyboard",
+      "status": "passed"
+    },
+    {
+      "id": "test_v12.V12Tests.test_34_drag_moves_only_pip_without_play_toggle",
+      "status": "passed"
+    },
+    {
+      "id": "test_v12.V12Tests.test_36_drag_safety_closed_binding_and_reopen",
+      "status": "passed"
+    },
+    {
+      "id": "test_v12.V12Tests.test_37_drag_survives_actual_worker_restart",
+      "status": "passed"
+    },
+    {
+      "id": "test_v14.V14Tests.test_60_slow_start_keeps_only_latest_position_before_release",
+      "status": "passed"
+    },
+    {
+      "id": "test_v14.V14Tests.test_61_moves_on_animation_frames_without_a_fixed_32ms_timer",
+      "status": "passed"
+    },
+    {
+      "id": "test_v14.V14Tests.test_62_slow_move_coalesces_positions_and_applies_final_release",
+      "status": "passed"
+    },
+    {
+      "id": "test_v14.V14Tests.test_63_new_gesture_waits_for_previous_final_position_and_end",
+      "status": "passed"
+    },
+    {
+      "id": "test_v14.V14Tests.test_64_close_discards_unsent_positions_and_preserves_playback",
+      "status": "passed"
+    },
+    {
+      "id": "test_v14.V14Tests.test_drag_at_screen_boundary_does_not_leave_controls_visible",
+      "status": "passed"
+    },
+    {
+      "id": "test_v14.V14Tests.test_drag_at_screen_boundary_moves_as_far_as_allowed_and_recovers",
+      "status": "passed"
+    }
+  ],
+  "tested_code_sha256": {
+    "_locales/en/messages.json": "9e07db1a35eed94c790f4ad769ac008a75e36c6e8408547c82ea53bd66e168a5",
+    "_locales/ru/messages.json": "a9d0a63956cd248d7495731daadb31f8436432f8221cdac085c0c5b89c07587b",
+    "background/discovery.js": "6998e58e97ea542327108d25a9be1bab111dcdcca73c54f6e29eeecb1d05ec8c",
+    "background/menus.js": "aeb57447054b6fedb784becb311beb0588fd676db00e4bb9f27b3bf134f37a47",
+    "background/messages.js": "365c3dbc7f2df50983784e11f51b520a8a69351440b62d7754beb54c6980ab42",
+    "background/playback.js": "7cce40488eaba382f46d2cda395c6d512fe2151c6d1a4c3fd8da1248a9852389",
+    "background/windows.js": "d529da78af16e02eb93fb577621a5b93987fafb065f185423849473d06d80a00",
+    "background.js": "3844df843e8576d9bb04e4f7e77f450a39a8a3ac6c7e52ad7ee5515213be2cfb",
+    "icons/pip-128.png": "29a8090cd500ef3fc082bc11af8440daf8fd93a081b53e69dd6dccbdda4290f7",
+    "icons/pip-16.png": "f232bc3cff5db18c64d35146da66a61c9eae462cb1a6cdfd52a9a48638d48a88",
+    "icons/pip-32.png": "f4233c2fee9975525956a5d31e75a31229a840f1b0a3876f77b2c493c89e2bc7",
+    "icons/pip-48.png": "8ce828effe878530dc48a6aa811d1385da284e885f6b969425ed150f1dd7fd02",
+    "launch-cold.js": "4048adba0b6a0ba202470d1649e0985f5bb5bd83be1873cc88b3f18ca20868a3",
+    "launch.js": "2b6c746b01008c39c93c3cac1b8b921a317eb16e41c469ee80b66b0e525ba612",
+    "local-video.js": "459285d8636085af435b77bde1f009a6bee03687862123faba2a7b60e2d95207",
+    "localize.js": "8aa58ba883a698d25054573575fe5fb8f945ebc0fe62805e0be77d070968582c",
+    "manifest.json": "8eaf0b60c16d52711142cfe0c72f42f18a524db0c060d951430ae3f2ce2dc1db",
+    "media.js": "7c329a7d01c6fee52716622fececa6e0c3ed4615fe5b65a70a6b533ec9a9e68e",
+    "options.css": "b696d520fb63e6167eac0c1f0d4d8faeeab9847d296fc0911fbf0cf69b9c4a4f",
+    "options.html": "6480205490603380e83bc5f30926bca83ac1ec99f48d6f14960680bfb8c2771c",
+    "options.js": "912930e940f386a9a92abe6aacce782548590ab819ef0365fe38f13854e8dc0b",
+    "picker-client.js": "028a8571c498bec93568862b019d598e38df029574bd0b6218c380d0a0e8f49f",
+    "picker.css": "639c664196b6c00fed11b16c9bae763663f1fd2d9fe1004a15d74091fa101979",
+    "picker.html": "7da334b895cbaf635efba358929b54a613b4d88d39f5e84168ea45c58d438d5f",
+    "picker.js": "69afc9791aa5139b9499b1f432e47a7950bd6ac17422a87e0f7f11441f725cc9",
+    "pip-capture.js": "ee32bf45cfef1a76bec16a3dc21d8903468ed0eb48d4056458c570d9ed492b10",
+    "pip-drag.js": "4110ea16fc61a59b219d9baa91097ae6368f2d9fd79b0201c5af22fe8be61e01",
+    "pip-frame.js": "5c096da1120635e8e342d970d18e24d5bfb3bf5c32bb8e0a9ec98e7104b34bee",
+    "pip-source-overlay.js": "e1f8789fa33588b25e4e7b450ce1728f11989de32b7c8626a4afa601a61c5056",
+    "pip-view.js": "74f7f7efa08cd097e3524dbe941fd43056b9fb56b665030e1450a24717356c22",
+    "pip.js": "2a64be9368568495002b13ec7fc0f4556d25bc74034c818e89cb6098aa7092ac",
+    "protocol.js": "ac8ad994fc00124f47e789b20a7dbc174e05fba2d0665746ff3d8c8936a6f950",
+    "settings.js": "3882a49563a61bcd4aae4627fb11909ae61fcb2c48aa751b9d18e83e41cf10d2",
+    "ui.css": "bc9d984b947f0573409e44ad8c37b6dd6a26777bb3c123a7232ab546333673b5"
+  },
+  "full_suite": {
+    "passed": false,
+    "tests_run": 89,
+    "passed_count": 88,
+    "failures": [
+      "test_v13.V13GrantedTests.test_unavailable_video_can_focus_its_tab_in_another_window"
+    ],
+    "details": "The preceding test_59 revokes host access. The pair also fails on 1.8.4. The affected test passes in isolation on both versions."
+  },
+  "additional_checks": [
+    "Windows headed Chrome on a separate desktop via CDP: video drag, seek without drag, playback controls, edge recovery and recovery with less than half initially visible passed.",
+    "Headless Chrome with two virtual displays: crossed to a negative origin, stopped at the outer edge and returned to primary."
+  ],
+  "manual_unverified": [
+    "Physical mouse and native title bar dragging",
+    "Physical multiple monitors and mixed DPI"
+  ]
+}

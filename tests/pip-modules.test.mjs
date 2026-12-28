@@ -140,6 +140,7 @@ function dragFixture() {
   const frames = new Map();
   let frameId = 0;
   const pipWindow = new Target();
+  pipWindow.screen = { availLeft: 0, availTop: 0, availWidth: 1920, availHeight: 1080 };
   pipWindow.requestAnimationFrame = fn => { frames.set(++frameId, fn); return frameId; };
   pipWindow.cancelAnimationFrame = id => frames.delete(id);
   const document = { body: { dataset: { dragAvailable: 'true' } } };
