@@ -65,24 +65,34 @@ class V14Tests(base.ExtensionTests):
             time.sleep(.05)
         self.fail(f'Drag probe timed out: {expression}')
 
-    def test_drag_at_screen_boundary_keeps_last_position_and_recovers(self):
+    def test_drag_at_screen_boundary_moves_as_far_as_allowed_and_recovers(self):
         self.open_drag_probe(hold='none')
+        right, bottom = evaluate(self.pip, '[screen.availLeft + screen.availWidth, screen.availTop + screen.availHeight]')
         positioned = rpc(self.browser, [{'method': 'Browser.setWindowBounds', 'params': {
-            'windowId': self.window_id, 'bounds': {'left': 200, 'top': 200},
+            'windowId': self.window_id,
+            'bounds': {'left': right - self.origin['width'], 'top': bottom - self.origin['height']},
         }}])[0]
         self.assertTrue(positioned['ok'], positioned)
         self.origin = self.bounds()
+        dx, dy = round(self.origin['width'] * .65), round(self.origin['height'] * .45)
         self.pointer('mousePressed')
-        self.wait_probe('__dragProbe.messages.length && __dragProbe.active === 0')
-        self.isolated('''globalThis.moveProbe = (dx, sequence) => {
-          const [start] = __dragProbe.messages;
-          return chrome.runtime.sendMessage({ ...start, type: 'independent-pip:drag-move', dx, dy: 0, sequence });
-        }; void 0''')
-        self.assertEqual(self.isolated('moveProbe(10000, 1)'), {'ok': True, 'limited': True})
-        self.assertEqual(self.bounds()['left'], self.origin['left'])
-        self.assertEqual(self.isolated('moveProbe(32, 2)'), {'ok': True})
-        self.assertEqual(self.bounds()['left'], self.origin['left'] + 32)
-        self.pointer('mouseReleased')
+        self.pointer('mouseMoved', dx, dy)
+        wait_for(self.pip, 'Boolean(document.querySelector("#pip-status").textContent)')
+        limited = self.bounds()
+        self.assertLess(self.origin['left'], limited['left'])
+        self.assertLess(limited['left'], self.origin['left'] + dx)
+        self.assertLess(self.origin['top'], limited['top'])
+        self.assertLess(limited['top'], self.origin['top'] + dy)
+        visible_fraction = (right - limited['left']) * (bottom - limited['top']) / (limited['width'] * limited['height'])
+        self.assertGreaterEqual(visible_fraction, .5)
+        self.assertLess(visible_fraction, .51)
+
+        self.pointer('mouseMoved', -32, -20)
+        wait_for(self.pip, '!document.querySelector("#pip-status").textContent')
+        recovered = self.bounds()
+        self.assertEqual((recovered['left'], recovered['top']), (self.origin['left'] - 32, self.origin['top'] - 20))
+        self.pointer('mouseReleased', -32, -20)
+        self.assertFalse(evaluate(self.page, 'originalNode.paused'))
 
     def test_drag_at_screen_boundary_does_not_leave_controls_visible(self):
         self.open_drag_probe(hold='none')

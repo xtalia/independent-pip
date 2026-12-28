@@ -32,6 +32,49 @@ test('router ignores unknown or foreign messages and invokes selection before re
   assert.equal(response.ok, true);
 });
 
+async function dragAtCorner(left, top, dx, dy) {
+  const scope = load();
+  const nonce = '01234567-89ab-4def-8123-456789abcdef';
+  const gesture = 'fedcba98-7654-4321-8765-fedcba987654';
+  const win = { id: 2, alwaysOnTop: true, left, top, width: 400, height: 220, tabs: [{ id: 2, openerTabId: 1 }] };
+  const state = { 'pipWindow:1': { nonce, windowId: 2, sourceWindowId: 1, childTabId: 2, sourceTabId: 1 } };
+  const chrome = {
+    i18n,
+    windows: {
+      get: async () => ({ ...win }),
+      async update(id, { left, top }) {
+        assert.equal(id, win.id);
+        if ((1920 - left) * (1080 - top) < 44000) {
+          throw new Error('Invalid value for bounds. Bounds must be at least 50% within visible screen space.');
+        }
+        Object.assign(win, { left, top });
+      },
+    },
+    storage: { session: { get: async () => state, set: async values => Object.assign(state, values) } },
+  };
+  const windows = scope.IndependentPiPWindows.create({ chrome });
+  const sender = { frameId: 0, tab: { id: 1 } };
+  await windows.dispatch({ type: 'independent-pip:drag-start', nonce, gesture }, sender);
+  await windows.dispatch({
+    type: 'independent-pip:drag-move', nonce, gesture, sequence: 1, dx, dy,
+    workArea: [0, 0, 1920, 1080],
+  }, sender);
+  return [win.left, win.top];
+}
+
+test('an almost tangential drag advances along the corner without skipping legal bounds', async () => {
+  const [left, top] = await dragAtCorner(1612, 937, 30, -15);
+  assert.ok(left > 1612 && left < 1642 && top < 937 && top > 922, `${left},${top}`);
+});
+
+test('drag reaches the last legal pixel even when half the window is exactly on screen', async () => {
+  assert.deepEqual(await dragAtCorner(1719, 860, 100, 0), [1720, 860]);
+});
+
+test('drag back from a native position with less than half visible recovers immediately', async () => {
+  assert.deepEqual(await dragAtCorner(1800, 860, -20, 0), [1720, 860]);
+});
+
 test('action menus register settings and explicit chooser only in the toolbar context', async () => {
   const scope = load();
   const items = [];

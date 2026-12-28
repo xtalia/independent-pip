@@ -21,7 +21,12 @@
       dragQueue = dragQueue.catch(() => {}).then(async () => {
         if (pendingMove === command) pendingMove = undefined;
         if (abort.signal.aborted) return;
-        const response = await sendMessage({ type: `independent-pip:${command.type}`, nonce, ...command.data });
+        const message = { type: `independent-pip:${command.type}`, nonce, ...command.data };
+        if (command.type === 'drag-move') {
+          const { availLeft, availTop, availWidth, availHeight } = pipWindow.screen;
+          message.workArea = [availLeft, availTop, availWidth, availHeight];
+        }
+        const response = await sendMessage(message);
         if (!response?.ok) throw new Error(response?.message || chrome.i18n.getMessage('pipWindowUnavailable'));
         if (!abort.signal.aborted && drag?.gesture === command.data.gesture && command.type === 'drag-move') onBoundary?.(response.limited === true);
       }).catch(error => {
