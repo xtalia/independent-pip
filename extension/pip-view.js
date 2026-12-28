@@ -37,9 +37,50 @@
       @media(max-width:430px){.pip-row button{min-width:24px}#pip-time{font-size:12px;padding-inline:3px}#pip-rate{width:44px}}
       @media(max-height:165px){#pip-header{height:24px}#pip-controls{padding-block:2px 4px;gap:1px}#pip-seek{height:14px}}
     `;
-  const videoStyles = { standard: '', winamp: winampVideo };
+  const mpc = `
+      body{--face:#e6e5df;--shadow:#898982;--raised:inset 1px 1px #fff,inset -1px -1px var(--shadow);
+        --sunken:inset 1px 1px var(--shadow),inset -1px -1px #fff}
+      #pip-header{height:25px;padding:2px 4px 2px 7px;gap:3px;background:linear-gradient(90deg,#0a276a,#427dbb 68%,#9bc7ea);color:#fff}
+      #pip-title{font:bold 13px Tahoma,sans-serif;margin-inline:3px;text-shadow:1px 1px #143267}
+      #pip-favicon{height:16px;width:16px}
+      #pip-header button{min-width:20px;height:18px;border-radius:0;background:var(--face);box-shadow:var(--raised);font-size:13px;color:#111}
+      #pip-controls{padding:3px 5px 4px;gap:2px;background:var(--face);box-shadow:0 -1px #fff;color:#161616;grid-template-columns:minmax(0,1fr)}
+      #pip-timeline{display:flex}
+      #pip-seek{height:16px}
+      #pip-seek::-webkit-slider-runnable-track{height:7px;border-radius:0;box-shadow:var(--sunken);background:linear-gradient(to right,#316ac5 var(--progress,0%),#fff var(--progress,0%))}
+      #pip-seek::-webkit-slider-thumb{height:15px;width:9px;margin-top:-4px;border-radius:0;background:var(--face);border:1px solid #555;box-shadow:var(--raised)}
+      .pip-row,.pip-group{gap:1px}.pip-group{flex:0 1 auto}.pip-row{justify-content:space-between}
+      .pip-row button,#pip-rate{height:26px;min-width:clamp(23px,7vw,32px);border-radius:0;color:#101010;font:16px 'Segoe UI Symbol',sans-serif;font-variant-emoji:text}
+      #pip-back,#pip-forward{font:bold 12px Tahoma,sans-serif}
+      #pip-back::before{content:"−"}#pip-forward::before{content:"+"}
+      #pip-rate{width:53px;font:14px Tahoma,sans-serif}
+      .pip-row button:hover,#pip-rate:hover,#pip-header button:hover{background:#f4f3ef;box-shadow:var(--raised)}
+      .pip-row button:active,#pip-header button:active{box-shadow:var(--sunken)}
+      #pip-controls :focus-visible,#pip-header button:focus-visible{outline:1px dotted #111;outline-offset:-3px}
+      #pip-time{font:13px Tahoma,sans-serif;font-variant-numeric:tabular-nums;height:22px;padding-inline:6px;box-shadow:var(--sunken)}
+      .mpc-default{flex-wrap:wrap}
+      .mpc-default #pip-time{order:1;flex-basis:100%;justify-content:space-between}
+      .mpc-default #pip-time::before{content:attr(data-state)}
+      .mpc-default #pip-mute::after{content:"";margin:0 5px;width:clamp(36px,14vw,90px);height:14px;clip-path:polygon(0 100%,100% 0,100% 100%);
+        background:linear-gradient(to right,#255ead var(--volume,0%),#aaa var(--volume,0%))}
+      #pip-menu,#pip-rate-form,#pip-volume-popup{border-radius:0;border:1px solid var(--shadow);background:var(--face);color:#111;box-shadow:var(--raised),2px 2px 5px #0006}
+      #pip-fps-current,#pip-status{color:#222}#pip-menu button:hover,#pip-rate-form button:hover{background:#316ac5;color:white}
+      #pip-seek-tooltip{background:#ffffe1;color:#111;border-radius:0}
+      #pip-menu,#pip-rate-form{bottom:76px;max-height:calc(100% - 78px)}
+      @media(max-width:355px){.mpc-default #pip-mute::after{display:none}#pip-rate{width:44px}}
+      @media(max-height:165px){#pip-header{height:21px}#pip-controls{padding-block:1px;gap:0}#pip-seek{height:14px}
+        .pip-row button,#pip-rate{height:23px}#pip-time{height:18px;font-size:12px}#pip-menu,#pip-rate-form{bottom:54px;max-height:calc(100% - 55px)}}
+    `;
+  const mpcVideo = `
+      body:not([data-auto-hide=true]){display:flex;flex-direction:column}
+      body:not([data-auto-hide=true]) :is(#pip-header,#pip-viewport,#pip-controls){position:relative;inset:auto;flex:none}
+      body:not([data-auto-hide=true]) #pip-header{order:-1}
+      body:not([data-auto-hide=true]) #pip-viewport{flex:1;min-height:0}
+      body:not([data-auto-hide=true]) #pip-subtitles{bottom:4px}
+    `;
+  const videoStyles = { standard: '', winamp: winampVideo, mpc: mpcVideo };
   const create = ({ document: doc, title: titleText, music = false }) => {
-    doc.documentElement.lang = chrome.i18n.getMessage('language');
+    const i18n = globalThis.IndependentPiPI18n || chrome.i18n;
     doc.title = 'Independent PiP';
     const style = doc.createElement('style');
     style.textContent = `
@@ -111,11 +152,7 @@
     favicon.referrerPolicy = 'no-referrer';
     header.append(favicon, title);
     const returnButton = make('button', 'pip-return', '↩');
-    returnButton.title = chrome.i18n.getMessage('returnToTab');
-    returnButton.setAttribute('aria-label', returnButton.title);
     const closeButton = make('button', 'pip-close', '✕');
-    closeButton.title = chrome.i18n.getMessage('closeWindow');
-    closeButton.setAttribute('aria-label', chrome.i18n.getMessage('closeWindow'));
     header.append(returnButton, closeButton);
     const viewport = make('div', 'pip-viewport');
     const subtitles = music ? null : make('div', 'pip-subtitles');
@@ -125,34 +162,25 @@
     const timeline = make('div', 'pip-timeline');
     const seek = make('input', 'pip-seek');
     Object.assign(seek, { type: 'range', min: '0', step: '0.05' });
-    seek.setAttribute('aria-label', chrome.i18n.getMessage('videoPosition'));
     const seekTooltip = make('span', 'pip-seek-tooltip');
     seekTooltip.hidden = true;
     seekTooltip.setAttribute('aria-hidden', 'true');
     const timeLabel = make('span', 'pip-time');
     timeline.append(seek, seekTooltip);
     const row = make('div');
-    row.className = 'pip-row';
     const trackButton = (id, icon) => {
       const button = make('button', `pip-${id}`, icon);
-      button.title = chrome.i18n.getMessage(`${id}Track`);
-      button.setAttribute('aria-label', button.title);
       button.hidden = true;
       return button;
     };
     const previous = trackButton('previous', '⏮');
     const next = trackButton('next', '⏭');
     const back = make('button', 'pip-back', '⏪');
-    back.title = chrome.i18n.getMessage('skipBack');
-    back.setAttribute('aria-label', chrome.i18n.getMessage('skipBack'));
     const play = make('button', 'pip-play', '⏸');
     const forward = make('button', 'pip-forward', '⏩');
-    forward.title = chrome.i18n.getMessage('skipForward');
-    forward.setAttribute('aria-label', chrome.i18n.getMessage('skipForward'));
     const mute = make('button', 'pip-mute', '🔊');
     const volume = make('input', 'pip-volume');
     Object.assign(volume, { type: 'range', min: '0', max: '1', step: '0.01' });
-    volume.setAttribute('aria-label', chrome.i18n.getMessage('volume'));
     const volumeControl = make('div', 'pip-volume-control');
     const volumePopup = make('div', 'pip-volume-popup');
     volumePopup.hidden = true;
@@ -161,7 +189,8 @@
     mute.setAttribute('aria-controls', volumePopup.id);
     mute.setAttribute('aria-expanded', 'false');
     const rate = make('select', 'pip-rate');
-    rate.setAttribute('aria-label', chrome.i18n.getMessage('playbackSpeed'));
+    const custom = make('option');
+    custom.value = 'custom';
     let transientRate;
     const selectRate = (currentRate) => {
       if (rate.value === String(currentRate)) return;
@@ -182,11 +211,7 @@
         const option = make('option', '', `${value === 1.1 ? '1.10' : value}×`);
         option.value = String(value);
         options.push(option);
-        if (value === 1) {
-          const custom = make('option', '', chrome.i18n.getMessage('customSpeed'));
-          custom.value = 'custom';
-          options.push(custom);
-        }
+        if (value === 1) options.push(custom);
       }
       transientRate = undefined;
       rate.replaceChildren(...options);
@@ -198,29 +223,17 @@
     rateForm.hidden = true;
     const customRate = make('input', 'pip-rate-custom');
     Object.assign(customRate, { type: 'text', inputMode: 'decimal', placeholder: '1.234', size: 6 });
-    customRate.setAttribute('aria-label', chrome.i18n.getMessage('exactSpeedLabel'));
-    customRate.title = chrome.i18n.getMessage('exactSpeedHint');
     const applyRateButton = make('button', 'pip-rate-apply', '✓');
     applyRateButton.type = 'submit';
-    applyRateButton.title = chrome.i18n.getMessage('applyExactSpeed');
-    applyRateButton.setAttribute('aria-label', applyRateButton.title);
     const rateSlider = make('input', 'pip-rate-slider');
     Object.assign(rateSlider, { type: 'range', min: '0.25', max: '4', step: '0.05' });
-    rateSlider.setAttribute('aria-label', chrome.i18n.getMessage('playbackSpeed'));
-    rateSlider.title = chrome.i18n.getMessage('speedSliderHint');
     rateForm.append(rateSlider, customRate, applyRateButton);
     const menuToggle = make('button', 'pip-menu-toggle', '⋮');
-    menuToggle.title = chrome.i18n.getMessage('pipMenu');
-    menuToggle.setAttribute('aria-label', menuToggle.title);
     menuToggle.setAttribute('aria-expanded', 'false');
     menuToggle.setAttribute('aria-controls', 'pip-menu');
     const menu = make('section', 'pip-menu');
     menu.hidden = true;
-    menu.setAttribute('aria-label', chrome.i18n.getMessage('moreVideoSettings'));
-
-    const optionsButton = make('button', 'pip-options', chrome.i18n.getMessage('pipSettings'));
-    optionsButton.title = chrome.i18n.getMessage('openExtensionSettings');
-    optionsButton.setAttribute('aria-label', optionsButton.title);
+    const optionsButton = make('button', 'pip-options');
     const fpsCurrent = make('span', 'pip-fps-current');
     if (!music) menu.append(fpsCurrent);
     menu.append(optionsButton);
@@ -245,30 +258,32 @@
       const changed = theme !== nextTheme;
       if (changed) {
         theme = nextTheme;
-        const retro = theme === 'winamp';
+        const retro = theme !== 'standard';
         if (!themeStyle && (music || retro)) {
           themeStyle = doc.createElement('style');
           doc.head.append(themeStyle);
         }
         if (themeStyle) {
           const styles = music ? audioView.styles : videoStyles;
-          themeStyle.textContent = (retro ? winamp : '') + styles[theme];
+          themeStyle.textContent = (theme === 'winamp' ? winamp : '') + styles[theme] + (theme === 'mpc' ? mpc : '');
         }
         back.textContent = music || retro ? '10' : '⏪';
         forward.textContent = music || retro ? '10' : '⏩';
       }
-      if ((!music || !changed) && same(buttonOrder, order)) return;
+      if (!changed && same(buttonOrder, order)) return;
       order = buttonOrder;
-      const defaultMusic = music && same(order, globalThis.IndependentPiPSettings.defaults.buttonOrder);
+      const defaultOrder = same(order, globalThis.IndependentPiPSettings.defaults.buttonOrder);
+      const classic = defaultOrder && theme === 'mpc';
+      row.className = classic ? 'pip-row mpc-default' : 'pip-row';
       if (music) {
         timeline.replaceChildren(seek, seekTooltip);
         row.insertBefore(timeLabel, right);
       }
-      if (defaultMusic && theme === 'winamp') {
-        audioView.info.append(timeLabel);
+      if (classic || (music && defaultOrder && theme === 'winamp')) {
+        if (!classic) audioView.info.append(timeLabel);
         left.replaceChildren(previous, play, back, forward, next);
         right.replaceChildren(volumeControl, rate, menuToggle);
-      } else if (defaultMusic) {
+      } else if (music && defaultOrder) {
         viewport.append(play);
         timeline.replaceChildren(previous, back, seek, seekTooltip, forward, next);
         left.replaceChildren(volumeControl);
@@ -283,8 +298,56 @@
     controls.append(timeline, row, status);
     doc.body.append(viewport, header, controls, menu, rateForm);
     preview.tabIndex = 0;
-    preview.setAttribute('aria-label', chrome.i18n.getMessage('previewLabel'));
-    return { preview, favicon, returnButton, closeButton, subtitles, seek, seekTooltip, timeLabel,
+    const describe = (button, key) => {
+      button.title = i18n.getMessage(key);
+      button.setAttribute('aria-label', button.title);
+    };
+    let paused = false, muted = false;
+    const localizePlay = () => {
+      describe(play, paused ? 'play' : 'pause');
+      timeLabel.dataset.state = i18n.getMessage(paused ? 'paused' : 'playing');
+    };
+    const updatePlayback = (isPaused, isMuted) => {
+      if (paused !== isPaused) {
+        paused = isPaused;
+        play.textContent = paused ? '▶' : '⏸';
+        localizePlay();
+      }
+      if (muted !== isMuted) {
+        muted = isMuted;
+        mute.textContent = muted ? '🔇' : '🔊';
+        mute.setAttribute('aria-pressed', String(muted));
+        describe(mute, muted ? 'unmute' : 'mute');
+      }
+    };
+    mute.setAttribute('aria-pressed', 'false');
+    const localize = () => {
+      doc.documentElement.lang = i18n.getMessage('language');
+      describe(returnButton, 'returnToTab');
+      describe(closeButton, 'closeWindow');
+      describe(previous, 'previousTrack');
+      describe(next, 'nextTrack');
+      describe(back, 'skipBack');
+      describe(forward, 'skipForward');
+      localizePlay();
+      describe(mute, muted ? 'unmute' : 'mute');
+      describe(applyRateButton, 'applyExactSpeed');
+      describe(menuToggle, 'pipMenu');
+      describe(optionsButton, 'openExtensionSettings');
+      preview.setAttribute('aria-label', i18n.getMessage('previewLabel'));
+      seek.setAttribute('aria-label', i18n.getMessage('videoPosition'));
+      volume.setAttribute('aria-label', i18n.getMessage('volume'));
+      rate.setAttribute('aria-label', i18n.getMessage('playbackSpeed'));
+      rateSlider.setAttribute('aria-label', i18n.getMessage('playbackSpeed'));
+      rateSlider.title = i18n.getMessage('speedSliderHint');
+      customRate.setAttribute('aria-label', i18n.getMessage('exactSpeedLabel'));
+      customRate.title = i18n.getMessage('exactSpeedHint');
+      custom.textContent = i18n.getMessage('customSpeed');
+      menu.setAttribute('aria-label', i18n.getMessage('moreVideoSettings'));
+      optionsButton.textContent = i18n.getMessage('pipSettings');
+    };
+    localize();
+    return { preview, favicon, returnButton, closeButton, subtitles, seek, seekTooltip, timeLabel, localize, updatePlayback,
       previousTrack: previous, nextTrack: next, layout, updateMusic: audioView?.update, viewport,
       back, play, forward, mute, volume, volumeControl, volumePopup, rate, status,
       rateForm, rateSlider, customRate, applyRateButton, menuToggle, menu, fpsCurrent, optionsButton, populateRates, selectRate };

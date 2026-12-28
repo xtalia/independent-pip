@@ -3,7 +3,7 @@
   'use strict';
   const attach = ({ pipWindow, preview, fpsCurrent, setFrameLimit, signal, onError }) => {
     let mode = 'auto';
-    const text = chrome.i18n.getMessage;
+    const i18n = globalThis.IndependentPiPI18n || chrome.i18n;
     let visible = false;
     let refreshRate, sampleFrame, timer, screenX, screenY;
     let lastFrames, lastTime;
@@ -11,7 +11,12 @@
       const quality = preview.getVideoPlaybackQuality();
       return quality.totalVideoFrames - quality.droppedVideoFrames;
     };
-    const show = value => { fpsCurrent.textContent = text('fpsCurrent', String(value)); };
+    let current = '…';
+    const show = value => {
+      current = value;
+      fpsCurrent.textContent = i18n.getMessage('fpsCurrent', String(value));
+    };
+    const unsubscribe = i18n.subscribe?.(() => show(current));
     const resetCounter = () => {
       lastTime = pipWindow.performance.now();
       lastFrames = readFrames();
@@ -20,8 +25,8 @@
     const failed = () => {
       mode = 'auto';
       const key = globalThis.IndependentPiPSettings.fpsKey;
-      chrome.storage.local.set({ [key]: mode }).catch(error => onError(error.message));
-      onError(text('fpsFailed'));
+      chrome.storage.local.set({ [key]: mode }).catch(error => onError(undefined, error.message));
+      onError('fpsFailed');
       schedule();
     };
     const apply = () => {
@@ -78,6 +83,7 @@
       schedule();
     };
     signal.addEventListener('abort', () => {
+      unsubscribe?.();
       pipWindow.clearTimeout(timer);
       if (sampleFrame !== undefined) pipWindow.cancelAnimationFrame(sampleFrame);
     }, { once: true });

@@ -11,7 +11,7 @@
     catch (error) { if (!(error instanceof TypeError)) throw error; }
     if (!url || url.username || url.password || !/^[a-z0-9.-]+$/.test(url.hostname) ||
         !(url.protocol === 'https:' || url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname))) {
-      throw new Error(chrome.i18n.getMessage('sessionInvalidSite'));
+      throw new Error(IndependentPiPI18n.getMessage('sessionInvalidSite'));
     }
     return `${url.protocol}//${url.hostname}/*`;
   }

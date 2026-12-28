@@ -1,0 +1,650 @@
+{
+  "language": {
+    "message": "fr"
+  },
+  "extensionDescription": {
+    "message": "Regardez des vidéos et pilotez votre musique dans un lecteur flottant avec commandes, thèmes et vitesse personnalisables."
+  },
+  "general": {
+    "message": "Général"
+  },
+  "appearance": {
+    "message": "Apparence"
+  },
+  "advanced": {
+    "message": "Options avancées"
+  },
+  "interfaceLanguage": {
+    "message": "Langue de l’interface"
+  },
+  "browserLanguage": {
+    "message": "Automatique (Chrome)"
+  },
+  "guide": {
+    "message": "Prise en main"
+  },
+  "guideLaunch": {
+    "message": "Lancez une vidéo ou de la musique, puis cliquez sur l’icône de l’extension ou appuyez sur Alt+Shift+P. Répétez l’opération pour fermer la fenêtre PiP."
+  },
+  "guideChoose": {
+    "message": "Faites un clic droit sur l’icône, puis sélectionnez « Choisir une vidéo » pour choisir un lecteur ou ouvrir un fichier local."
+  },
+  "guideCustomize": {
+    "message": "Dans Apparence, choisissez vos thèmes et réorganisez les boutons. Gérez les autorisations facultatives d’accès aux sites dans Options avancées."
+  },
+  "dismissGuide": {
+    "message": "Compris"
+  },
+  "permissionsTitle": {
+    "message": "Autorisations facultatives"
+  },
+  "searchAccess": {
+    "message": "Rechercher dans tous les onglets HTTP et HTTPS"
+  },
+  "accessOn": {
+    "message": "Autorisé"
+  },
+  "accessOff": {
+    "message": "Non autorisé"
+  },
+  "revokeAccess": {
+    "message": "Révoquer l’accès"
+  },
+  "searchHint": {
+    "message": "La recherche examine les titres, les adresses et les lecteurs multimédias des onglets. Révoquer cet accès général peut aussi déconnecter les sites de musique qui en dépendent."
+  },
+  "artwork": {
+    "message": "Charger les pochettes d’album depuis le Web"
+  },
+  "artworkHint": {
+    "message": "Le lecteur peut demander la pochette au site ou à son fournisseur d’images. Sinon, une note de musique s’affiche."
+  },
+  "iconAccess": {
+    "message": "Cache des icônes de Chrome"
+  },
+  "actionTitle": {
+    "message": "Ouvrir en PiP ou choisir une vidéo"
+  },
+  "shortcutToggle": {
+    "message": "Activer ou désactiver le mode Image dans l’image"
+  },
+  "settings": {
+    "message": "Paramètres"
+  },
+  "videoTheme": {
+    "message": "Apparence du lecteur PiP vidéo"
+  },
+  "musicTheme": {
+    "message": "Apparence du lecteur PiP audio"
+  },
+  "themeStandard": {
+    "message": "Standard"
+  },
+  "musicPlayer": {
+    "message": "Lecteur de musique"
+  },
+  "sessionTitle": {
+    "message": "Musique · Media Session (expérimental)"
+  },
+  "sessionSite": {
+    "message": "Site du lecteur de musique"
+  },
+  "sessionHint": {
+    "message": "Avec votre autorisation, l’extension se connecte aux commandes multimédias du site au chargement de la page. Saisissez une adresse HTTPS. L’accès couvre tout l’hôte, mais pas ses sous-domaines."
+  },
+  "sessionAdd": {
+    "message": "Activer"
+  },
+  "sessionRemove": {
+    "message": "Désactiver"
+  },
+  "sessionInvalidSite": {
+    "message": "Saisissez un seul site HTTPS, sans caractères génériques ni identifiants."
+  },
+  "sessionReload": {
+    "message": "Activé. Rechargez l’onglet du site pour connecter le lecteur."
+  },
+  "sessionDenied": {
+    "message": "Accès au site non accordé. Media Session est désactivé."
+  },
+  "settingsTitle": {
+    "message": "Independent PiP — Paramètres"
+  },
+  "settingsProfile": {
+    "message": "Les modifications sont enregistrées uniquement dans ce profil Chrome."
+  },
+  "launch": {
+    "message": "Lancement"
+  },
+  "waitForVideo": {
+    "message": "Attendre le chargement de la vidéo"
+  },
+  "waitForVideoHint": {
+    "message": "Au lancement rapide, attendre jusqu’à 2 secondes. Si la lecture ne démarre pas, la liste des vidéos s’ouvre."
+  },
+  "directToolbar": {
+    "message": "Ouvrir directement en PiP depuis l’icône de la barre d’outils"
+  },
+  "directToolbarHint": {
+    "message": "Si une seule vidéo est en cours de lecture, l’ouvrir en PiP. Désactivez cette option pour toujours afficher la liste."
+  },
+  "legacyShortcut": {
+    "message": "Après la mise à jour, l’ancien raccourci reste associé à l’icône de la barre d’outils. Si l’icône ouvre la liste, attribuez votre raccourci à « Activer ou désactiver le mode Image dans l’image » dans chrome://extensions/shortcuts."
+  },
+  "interface": {
+    "message": "Interface"
+  },
+  "cachedFavicons": {
+    "message": "Icônes des sites issues du cache de Chrome"
+  },
+  "loadFavicons": {
+    "message": "Charger les icônes depuis les sites Web"
+  },
+  "loadFaviconsHint": {
+    "message": "Fonctionne sans accès au cache de Chrome. Chrome peut contacter le site ou son CDN."
+  },
+  "autoHide": {
+    "message": "Masquer automatiquement les commandes"
+  },
+  "autoHideHint": {
+    "message": "Après 3 secondes d’inactivité pendant la lecture."
+  },
+  "layoutTitle": {
+    "message": "Commandes PiP"
+  },
+  "layoutHint": {
+    "message": "Faites glisser les lignes ou utilisez les flèches pour réorganiser les commandes. Affichez-les ou masquez-les à l’aide des interrupteurs. Le temps reste visible. Les commandes de changement de piste dépendent du lecteur du site."
+  },
+  "headerLayout": {
+    "message": "Commandes de la fenêtre"
+  },
+  "moveUp": {
+    "message": "Monter"
+  },
+  "moveDown": {
+    "message": "Descendre"
+  },
+  "timeLabel": {
+    "message": "Temps"
+  },
+  "playPause": {
+    "message": "Lecture / pause"
+  },
+  "previousTrack": {
+    "message": "Piste précédente"
+  },
+  "nextTrack": {
+    "message": "Piste suivante"
+  },
+  "sourceOverlay": {
+    "message": "Masque sur la page d’origine"
+  },
+  "sourceOverlayHint": {
+    "message": "Masque la vidéo sans interrompre la lecture ni couper le son."
+  },
+  "speeds": {
+    "message": "Vitesses de lecture"
+  },
+  "speedList": {
+    "message": "Liste des vitesses"
+  },
+  "speedPresets": {
+    "message": "Préréglages"
+  },
+  "speedAdvanced": {
+    "message": "Avancée"
+  },
+  "customSpeedSummary": {
+    "message": "Pas et vitesses personnalisées"
+  },
+  "speedStep": {
+    "message": "Pas de la liste avancée"
+  },
+  "customSpeeds": {
+    "message": "Vitesses personnalisées"
+  },
+  "customSpeedsHint": {
+    "message": "De 0,25× à 4×. Séparez les valeurs par des espaces ou des points-virgules. Les virgules décimales sont acceptées. 64 valeurs maximum."
+  },
+  "resetSettings": {
+    "message": "Réinitialiser les paramètres"
+  },
+  "repository": {
+    "message": "Dépôt GitHub"
+  },
+  "chooseVideo": {
+    "message": "Choisir une vidéo"
+  },
+  "pickPlayer": {
+    "message": "Choisir un lecteur sur la page"
+  },
+  "pickPlayerHint": {
+    "message": "Cliquez sur une vidéo · Échap pour annuler"
+  },
+  "pickPlayerEmpty": {
+    "message": "Aucune vidéo disponible sur cette page · Échap pour quitter"
+  },
+  "startVideo": {
+    "message": "Accéder à l’onglet et lancer la lecture en PiP"
+  },
+  "pickerTitle": {
+    "message": "Choisir une vidéo — Independent PiP"
+  },
+  "pickerIntro": {
+    "message": "Choisissez une vidéo ou de la musique à lire au-dessus des autres fenêtres."
+  },
+  "refreshList": {
+    "message": "Actualiser la liste"
+  },
+  "localVideo": {
+    "message": "Fichier vidéo ou audio local"
+  },
+  "chooseFile": {
+    "message": "Choisir un fichier"
+  },
+  "changeFile": {
+    "message": "Choisir un autre fichier"
+  },
+  "chooseFileHint": {
+    "message": "Ou faites glisser un fichier vidéo ou audio ici."
+  },
+  "fileNextStep": {
+    "message": "Après avoir choisi un fichier, cliquez sur ▶ dans le lecteur ou sur « Ouvrir en PiP » pour afficher le lecteur au-dessus des autres fenêtres."
+  },
+  "resizeHint": {
+    "message": "Faites glisser le coin inférieur droit pour redimensionner le lecteur."
+  },
+  "resetPlayerSize": {
+    "message": "Réinitialiser la taille"
+  },
+  "dropFile": {
+    "message": "Déposez le fichier pour l’ouvrir."
+  },
+  "openInPiP": {
+    "message": "Ouvrir en PiP"
+  },
+  "keepPickerOpen": {
+    "message": "Gardez cet onglet ouvert pendant la lecture en PiP."
+  },
+  "availableVideos": {
+    "message": "Vidéos disponibles"
+  },
+  "accessHint": {
+    "message": "L’accès HTTP/HTTPS sert uniquement à rechercher des vidéos dans les autres onglets."
+  },
+  "grantAccess": {
+    "message": "Autoriser la recherche dans les autres onglets"
+  },
+  "fileHint": {
+    "message": "Vous pouvez faire glisser un fichier vidéo ou audio dans cet onglet."
+  },
+  "openFile": {
+    "message": "Ouvrir un fichier"
+  },
+  "tabChangedDuringList": {
+    "message": "L’onglet a changé pendant la recherche"
+  },
+  "tabScanTimeout": {
+    "message": "L’onglet n’a pas répondu à temps"
+  },
+  "tabUnavailable": {
+    "message": "L’onglet est indisponible"
+  },
+  "chooseForPiP": {
+    "message": "Choisir une vidéo pour le mode Image dans l’image"
+  },
+  "tabGoneRefresh": {
+    "message": "L’onglet n’est plus disponible. Actualisez la liste."
+  },
+  "alreadyOpening": {
+    "message": "La fenêtre est déjà en cours d’ouverture. Réessayez."
+  },
+  "pageChangedRefresh": {
+    "message": "La page a changé. Actualisez la liste des vidéos."
+  },
+  "frameGoneRefresh": {
+    "message": "La vidéo intégrée n’est plus disponible. Actualisez la liste des vidéos."
+  },
+  "openFailedOnPage": {
+    "message": "Impossible d’ouvrir une fenêtre PiP sur cette page."
+  },
+  "actionOpen": {
+    "message": "Choisir une vidéo · Alt+Shift+P pour ouvrir en PiP"
+  },
+  "actionCloseEmbedded": {
+    "message": "PiP natif pour la vidéo intégrée · Alt+Shift+P pour fermer"
+  },
+  "actionCloseNative": {
+    "message": "PiP natif : capture indisponible · Alt+Shift+P pour fermer"
+  },
+  "actionClose": {
+    "message": "Choisir une vidéo · Alt+Shift+P pour fermer la fenêtre PiP"
+  },
+  "bindingInvalid": {
+    "message": "Cette fenêtre PiP n’est plus connectée"
+  },
+  "invalidCommandSource": {
+    "message": "Source de commande non valide"
+  },
+  "notOpenedByExtension": {
+    "message": "Cette fenêtre n’a pas été ouverte par l’extension"
+  },
+  "ambiguousWindow": {
+    "message": "Impossible d’identifier la fenêtre PiP. Déplacez-la à l’aide du cadre de fenêtre de Chrome."
+  },
+  "commandForClosedWindow": {
+    "message": "La commande vise une fenêtre PiP déjà fermée"
+  },
+  "invalidGesture": {
+    "message": "Geste de déplacement non valide"
+  },
+  "gestureEnded": {
+    "message": "Le geste de déplacement est terminé"
+  },
+  "invalidPositionSequence": {
+    "message": "Position ou séquence non valide"
+  },
+  "positionOutOfRange": {
+    "message": "Position hors limites"
+  },
+  "unknownCommand": {
+    "message": "Commande inconnue"
+  },
+  "closePiP": {
+    "message": "Fermer la fenêtre PiP"
+  },
+  "oneFileAtATime": {
+    "message": "Choisissez un seul fichier à la fois."
+  },
+  "waitForPiP": {
+    "message": "Attendez l’ouverture de la fenêtre PiP, puis réessayez."
+  },
+  "saved": {
+    "message": "Enregistré"
+  },
+  "faviconPermissionDenied": {
+    "message": "Accès aux icônes des sites non accordé"
+  },
+  "tooManyCustomSpeeds": {
+    "message": "Saisissez 64 valeurs au maximum"
+  },
+  "invalidSpeedStep": {
+    "message": "Choisissez un pas valide"
+  },
+  "settingsReset": {
+    "message": "Paramètres réinitialisés"
+  },
+  "listTimeout": {
+    "message": "Le délai de recherche a expiré. Cliquez sur « Actualiser la liste »."
+  },
+  "listChannelClosed": {
+    "message": "Connexion à l’extension perdue. Cliquez sur « Actualiser la liste ». Si l’extension vient d’être mise à jour, fermez et rouvrez le sélecteur."
+  },
+  "selectionChannelClosed": {
+    "message": "Réponse perdue. Vérifiez la fenêtre PiP et actualisez la liste. La demande n’a pas été renvoyée."
+  },
+  "activeTabUnknown": {
+    "message": "Impossible d’identifier l’onglet actif."
+  },
+  "pipBlocked": {
+    "message": "Le site ou le navigateur n’autorise pas l’ouverture de cette vidéo en PiP."
+  },
+  "mediaError": {
+    "message": "Impossible de charger ou de lire la vidéo."
+  },
+  "audioNotReady": {
+    "message": "L’audio n’est pas encore chargé. L’extension va ouvrir l’onglet et tenter de lancer le lecteur."
+  },
+  "numberedAudio": {
+    "message": "Audio $1"
+  },
+  "videoNotReady": {
+    "message": "Cette vidéo n’est pas encore prête. L’extension va ouvrir l’onglet et tenter de lancer la vidéo en PiP. Si le site exige une action de votre part, lancez la vidéo sur la page."
+  },
+  "inaccessibleFrame": {
+    "message": "Impossible de vérifier certains lecteurs intégrés. Essayez d’ouvrir le lecteur sur sa propre page."
+  },
+  "unscannedTab": {
+    "message": "Impossible de vérifier cet onglet."
+  },
+  "goToTab": {
+    "message": "Accéder à l’onglet"
+  },
+  "goToTabFailed": {
+    "message": "Impossible d’accéder à l’onglet."
+  },
+  "nativePiP": {
+    "message": "PiP natif"
+  },
+  "playing": {
+    "message": "Lecture en cours"
+  },
+  "notReady": {
+    "message": "Pas encore prêt"
+  },
+  "paused": {
+    "message": "En pause"
+  },
+  "openingPiP": {
+    "message": "Ouverture en PiP…"
+  },
+  "selectFailed": {
+    "message": "Impossible d’ouvrir la vidéo. Actualisez la liste."
+  },
+  "currentTab": {
+    "message": "Onglet actif"
+  },
+  "tab": {
+    "message": "Onglet"
+  },
+  "noVideosOnTab": {
+    "message": "Aucune vidéo ni piste audio HTML5 disponible dans cet onglet."
+  },
+  "findingVideos": {
+    "message": "Recherche de vidéos…"
+  },
+  "listFailed": {
+    "message": "Impossible d’obtenir la liste des vidéos."
+  },
+  "pausedVideoHint": {
+    "message": "Sélectionner une vidéo en pause ne relance pas la lecture."
+  },
+  "noVideos": {
+    "message": "Aucune vidéo ni piste audio HTML5 disponible."
+  },
+  "partialList": {
+    "message": "Certains onglets n’ont pas répondu ou n’ont pas pu être vérifiés. Vous pouvez réessayer."
+  },
+  "accessDenied": {
+    "message": "Accès non accordé. Vous pouvez toujours choisir des vidéos dans l’onglet actif ou redemander l’accès."
+  },
+  "pipWindowUnavailable": {
+    "message": "La fenêtre PiP est indisponible"
+  },
+  "videoGone": {
+    "message": "La vidéo n’est plus disponible. Actualisez la liste et choisissez à nouveau."
+  },
+  "overlayPlaying": {
+    "message": "Lecture de la vidéo en PiP"
+  },
+  "returnToPage": {
+    "message": "Revenir à la page"
+  },
+  "returnToTab": {
+    "message": "Revenir à l’onglet"
+  },
+  "closeWindow": {
+    "message": "Fermer la fenêtre"
+  },
+  "videoPosition": {
+    "message": "Position dans la vidéo"
+  },
+  "skipBack": {
+    "message": "Reculer de 10 secondes"
+  },
+  "skipForward": {
+    "message": "Avancer de 10 secondes"
+  },
+  "volume": {
+    "message": "Volume"
+  },
+  "playbackSpeed": {
+    "message": "Vitesse de lecture"
+  },
+  "exactSpeedLabel": {
+    "message": "Vitesse exacte de 0,25 à 4"
+  },
+  "exactSpeedHint": {
+    "message": "Vitesse exacte de 0,25 à 4× ; appuyez sur Entrée pour appliquer"
+  },
+  "applyExactSpeed": {
+    "message": "Appliquer la vitesse exacte"
+  },
+  "customSpeed": {
+    "message": "Personnalisée"
+  },
+  "speedSliderHint": {
+    "message": "Faites glisser ou utilisez la molette · Pas de 0,05×"
+  },
+  "fpsLimit": {
+    "message": "Limite de FPS"
+  },
+  "fpsCurrent": {
+    "message": "Actuellement : $1 FPS"
+  },
+  "fpsAuto": {
+    "message": "Auto · sans limite"
+  },
+  "fpsScreen": {
+    "message": "Fréquence de rafraîchissement de l’écran"
+  },
+  "fpsFailed": {
+    "message": "Impossible de limiter les FPS. Retour au mode Auto."
+  },
+  "pipMenu": {
+    "message": "Menu : FPS et paramètres"
+  },
+  "moreVideoSettings": {
+    "message": "Autres paramètres vidéo"
+  },
+  "pipSettings": {
+    "message": "⚙ Paramètres"
+  },
+  "openExtensionSettings": {
+    "message": "Ouvrir les paramètres de l’extension"
+  },
+  "previewLabel": {
+    "message": "Cliquez pour suspendre ou reprendre la lecture"
+  },
+  "videoNoLongerAllowed": {
+    "message": "La vidéo n’est plus disponible : le site ou le navigateur a bloqué le mode PiP."
+  },
+  "localPiPFailed": {
+    "message": "Chrome n’a pas pu ouvrir ce fichier en mode PiP amélioré."
+  },
+  "pipPolicyBlocked": {
+    "message": "Les règles du navigateur ou de la page bloquent le mode Image dans l’image."
+  },
+  "play": {
+    "message": "Lire"
+  },
+  "pause": {
+    "message": "Pause"
+  },
+  "unmute": {
+    "message": "Réactiver le son"
+  },
+  "mute": {
+    "message": "Couper le son"
+  },
+  "openSettingsFailed": {
+    "message": "Impossible d’ouvrir les paramètres"
+  },
+  "windowNotDraggable": {
+    "message": "Impossible de faire glisser cette fenêtre PiP"
+  },
+  "dragClickHint": {
+    "message": "Cliquez pour mettre en pause ; maintenez le bouton enfoncé et faites glisser pour déplacer la fenêtre"
+  },
+  "dragScreenBoundary": {
+    "message": "Chrome exige qu’au moins la moitié de la fenêtre PiP reste visible à l’écran."
+  },
+  "moveNativeFrame": {
+    "message": "Déplacez la fenêtre à l’aide du cadre de Chrome"
+  },
+  "invalidRate": {
+    "message": "La vitesse doit être un nombre compris entre 0,25 et 4, par exemple 1,234"
+  },
+  "openingFile": {
+    "message": "Ouverture de $value$…",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "filePlaybackFailed": {
+    "message": "Chrome n’a pas pu lire « $value$ ». Vérifiez le format, le codec et l’intégrité du fichier.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorDetail": {
+    "message": "Erreur : $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsReadError": {
+    "message": "Impossible de lire les paramètres : $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "goToNamedTab": {
+    "message": "Accéder à l’onglet : $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "numberedVideo": {
+    "message": "Vidéo $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "videoCount": {
+    "message": "Vidéos : $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "dragError": {
+    "message": "Déplacement de la fenêtre : $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsNotRead": {
+    "message": "Impossible de lire les paramètres : $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  }
+}

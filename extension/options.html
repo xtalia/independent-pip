@@ -6,6 +6,7 @@
   <title data-i18n="settingsTitle">Independent PiP — Settings</title>
   <link rel="stylesheet" href="ui.css">
   <link rel="stylesheet" href="options.css">
+  <script src="i18n.js" defer></script>
   <script src="localize.js" defer></script>
   <script src="settings.js" defer></script>
   <script src="session-sites.js" defer></script>
@@ -16,13 +17,56 @@
 <body>
   <main>
     <header>
-      <span class="eyebrow">Independent PiP</span>
-      <h1 data-i18n="settings">Settings</h1>
+      <div class="brand"><img src="icons/pip-48.png" width="32" height="32" alt=""><span class="eyebrow">Independent PiP</span></div>
+      <h1 id="settings-title" data-i18n="settings">Settings</h1>
       <p class="hint" data-i18n="settingsProfile">Changes are saved only in this Chrome profile.</p>
+      <nav aria-labelledby="settings-title">
+        <a href="#general">
+          <svg class="ui-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h4m4 0h6M3 14h7m4 0h3"/><circle cx="9" cy="6" r="2"/><circle cx="12" cy="14" r="2"/></svg>
+          <span data-i18n="general">General</span>
+        </a>
+        <a href="#appearance">
+          <svg class="ui-icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4" width="16" height="12" rx="2"/><path d="M10 10h5v3h-5z"/></svg>
+          <span data-i18n="appearance">Appearance</span>
+        </a>
+        <a href="#advanced">
+          <svg class="ui-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 17 5v4q0 5-7 9-7-4-7-9V5zM7 10l2 2 4-5"/></svg>
+          <span data-i18n="advanced">Advanced</span>
+        </a>
+      </nav>
+      <p id="prefs-status" role="status" aria-live="polite"></p>
     </header>
-    <form id="prefs-form">
-      <section aria-labelledby="launch-title">
-        <h2 id="launch-title" data-i18n="launch">Launch</h2>
+    <form id="prefs-form" inert>
+      <details class="panel" id="guide">
+        <summary data-i18n="guide">Quick start</summary>
+        <ol>
+          <li data-i18n="guideLaunch">Play a video or music, then click the extension icon or press Alt+Shift+P. Repeat to close PiP.</li>
+          <li data-i18n="guideChoose">Right-click the icon and choose “Choose a video” to select a player or open a local file.</li>
+          <li data-i18n="guideCustomize">Choose themes and rearrange buttons in Appearance. Extra site access is optional and managed in Advanced.</li>
+        </ol>
+        <button type="button" class="primary" id="dismiss-guide" data-i18n="dismissGuide">Got it</button>
+      </details>
+      <section id="general" aria-labelledby="general-title">
+        <h2 id="general-title" data-i18n="general">General</h2>
+        <div class="panel">
+          <label class="row select-row">
+            <span data-i18n="interfaceLanguage">Interface language</span>
+            <select id="ui-language">
+              <option value="auto" data-i18n="browserLanguage">Automatic (Chrome)</option>
+              <option value="de" lang="de">Deutsch</option>
+              <option value="en" lang="en">English</option>
+              <option value="es" lang="es">Español</option>
+              <option value="fr" lang="fr">Français</option>
+              <option value="pl" lang="pl">Polski</option>
+              <option value="pt_BR" lang="pt-BR">Português (Brasil)</option>
+              <option value="ru" lang="ru">Русский</option>
+              <option value="uk" lang="uk">Українська</option>
+              <option value="zh_CN" lang="zh-CN">简体中文</option>
+              <option value="ja" lang="ja">日本語</option>
+            </select>
+          </label>
+        </div>
+        <h3 id="launch-title" data-i18n="launch">Launch</h3>
         <div class="panel">
           <label class="row">
             <span><span data-i18n="waitForVideo">Wait for video to load</span><span class="hint" id="wait-for-video-hint" data-i18n="waitForVideoHint">Wait up to 2 seconds on quick launch. If playback doesn't start, the video list opens.</span></span>
@@ -34,11 +78,9 @@
           </label>
           <p class="row hint" id="legacy-shortcut" data-i18n="legacyShortcut" hidden>After updating, the old shortcut still controls the toolbar icon. If the icon opens the list, assign your shortcut to “Toggle Picture-in-Picture” at chrome://extensions/shortcuts.</p>
         </div>
-      </section>
-      <section aria-labelledby="interface-title">
-        <h2 id="interface-title" data-i18n="interface">Interface</h2>
+        <h3 id="interface-title" data-i18n="interface">Interface</h3>
         <div class="panel">
-          <label class="row">
+          <label class="row select-row">
             <span data-i18n="fpsLimit">FPS limit</span>
             <select id="fps-limit">
               <option value="auto" data-i18n="fpsAuto">Auto · no limit</option>
@@ -46,11 +88,6 @@
               <option value="60">60 FPS</option>
               <option value="screen" data-i18n="fpsScreen">Display refresh rate</option>
             </select>
-          </label>
-          <label class="row"><span data-i18n="cachedFavicons">Site icons from the Chrome cache</span><input id="show-favicons" type="checkbox" role="switch"></label>
-          <label class="row">
-            <span><span data-i18n="loadFavicons">Load icons from websites</span><span class="hint" id="load-favicons-hint" data-i18n="loadFaviconsHint">Works without access to the Chrome cache. Chrome may contact the site or its CDN.</span></span>
-            <input id="load-favicons" type="checkbox" role="switch" aria-label="Load icons from websites" data-i18n-label="loadFavicons" aria-describedby="load-favicons-hint">
           </label>
           <label class="row">
             <span><span data-i18n="autoHide">Auto-hide controls</span><span class="hint" id="auto-hide-hint" data-i18n="autoHideHint">After 3 seconds of inactivity during playback.</span></span>
@@ -61,43 +98,9 @@
             <input id="show-source-overlay" type="checkbox" role="switch" aria-label="Overlay on the source page" data-i18n-label="sourceOverlay" aria-describedby="show-source-overlay-hint">
           </label>
         </div>
-      </section>
-      <section aria-labelledby="video-theme-title">
-        <h2 id="video-theme-title" data-i18n="videoTheme">Video PiP appearance</h2>
-        <div class="themes" role="radiogroup" aria-labelledby="video-theme-title" data-field="videoTheme"></div>
-      </section>
-      <section aria-labelledby="music-theme-title">
-        <h2 id="music-theme-title" data-i18n="musicTheme">Music PiP appearance</h2>
-        <div class="themes" role="radiogroup" aria-labelledby="music-theme-title" data-field="musicTheme"></div>
-      </section>
-      <template id="theme-choice">
-        <label class="panel">
-          <input type="radio">
-          <span></span>
-          <span class="theme-preview" aria-hidden="true"><iframe inert tabindex="-1"></iframe></span>
-        </label>
-      </template>
-      <section aria-labelledby="session-title">
-        <h2 id="session-title" data-i18n="sessionTitle">Music · Media Session (experimental)</h2>
+        <h3 id="speeds-title" data-i18n="speeds">Playback speeds</h3>
         <div class="panel">
-          <div class="row">
-            <label for="session-site">
-              <span data-i18n="sessionSite">Site</span>
-              <span class="hint" id="session-hint" data-i18n="sessionHint">Connect to the site's media controls at page load. Reload the tab after enabling.</span>
-            </label>
-          </div>
-          <div class="row">
-            <input id="session-site" value="music.yandex.ru" spellcheck="false" aria-describedby="session-hint">
-            <button type="button" id="session-add" data-i18n="sessionAdd">Enable</button>
-          </div>
-          <div id="session-sites"></div>
-          <p id="session-status" class="hint" role="status"></p>
-        </div>
-      </section>
-      <section aria-labelledby="speeds-title">
-        <h2 id="speeds-title" data-i18n="speeds">Playback speeds</h2>
-        <div class="panel">
-          <div class="row speed-mode">
+          <div class="row select-row">
             <label for="speed-mode" data-i18n="speedList">Speed list</label>
             <select id="speed-mode">
               <option value="presets" data-i18n="speedPresets">Presets</option>
@@ -116,11 +119,23 @@
           </details>
         </div>
       </section>
-      <section aria-labelledby="layout-title">
-        <h2 id="layout-title" data-i18n="layoutTitle">PiP controls</h2>
-        <p class="hint" id="layout-hint" data-i18n="layoutHint">Drag rows or use the arrows to reorder controls. Use the switches to show or hide them. Time is always shown. Track buttons depend on the site.</p>
+      <section id="appearance" aria-labelledby="appearance-title">
+        <h2 id="appearance-title" data-i18n="appearance">Appearance</h2>
+        <h3 id="video-theme-title" data-i18n="videoTheme">Video PiP appearance</h3>
+        <div class="themes" role="radiogroup" aria-labelledby="video-theme-title" data-field="videoTheme"></div>
+        <h3 id="music-theme-title" data-i18n="musicTheme">Music PiP appearance</h3>
+        <div class="themes" role="radiogroup" aria-labelledby="music-theme-title" data-field="musicTheme"></div>
+        <template id="theme-choice">
+          <label class="panel">
+            <input type="radio">
+            <span></span>
+            <span class="theme-preview" aria-hidden="true"><iframe inert tabindex="-1"></iframe></span>
+          </label>
+        </template>
+        <h3 id="layout-title" data-i18n="layoutTitle">PiP controls</h3>
+        <p class="hint" id="layout-hint" data-i18n="layoutHint">Drag rows or use the arrows to reorder controls. Use the switches to show or hide them. Time is always visible. Track controls depend on the site’s player.</p>
         <div class="panel button-order" id="button-order" role="group" aria-labelledby="layout-title" aria-describedby="layout-hint"></div>
-        <h2 id="header-layout-title" data-i18n="headerLayout">Window buttons</h2>
+        <h3 id="header-layout-title" data-i18n="headerLayout">Window controls</h3>
         <div class="panel button-order" id="header-order" role="group" aria-labelledby="header-layout-title" aria-describedby="layout-hint"></div>
         <template id="button-row">
           <div class="row" draggable="true">
@@ -131,12 +146,58 @@
           </div>
         </template>
       </section>
+      <section id="advanced" aria-labelledby="advanced-title">
+        <h2 id="advanced-title" data-i18n="advanced">Advanced</h2>
+        <h3 id="permissions-title" data-i18n="permissionsTitle">Optional access</h3>
+        <div class="panel">
+          <div class="row access-row">
+            <div>
+              <strong id="search-label" data-i18n="searchAccess">Search all HTTP and HTTPS tabs</strong>
+              <span class="access" id="search-access" role="status"></span>
+              <span class="hint" id="search-hint" data-i18n="searchHint">Searching checks tab titles, addresses and media players. Revoking broad access may also disconnect music sites that rely on it.</span>
+            </div>
+            <button id="revoke-search" type="button" disabled data-i18n="revokeAccess" aria-labelledby="revoke-search search-label" aria-describedby="search-access search-hint">Revoke access</button>
+          </div>
+          <div class="row access-row">
+            <div>
+              <strong id="favicon-label" data-i18n="iconAccess">Chrome icon cache</strong>
+              <span class="access" id="favicon-access" role="status"></span>
+            </div>
+            <button id="revoke-favicon" type="button" disabled data-i18n="revokeAccess" aria-labelledby="revoke-favicon favicon-label" aria-describedby="favicon-access">Revoke access</button>
+          </div>
+        </div>
+        <div class="panel">
+          <label class="row"><span data-i18n="cachedFavicons">Site icons from the Chrome cache</span><input id="show-favicons" type="checkbox" role="switch"></label>
+          <label class="row">
+            <span><span data-i18n="loadFavicons">Load icons from websites</span><span class="hint" id="load-favicons-hint" data-i18n="loadFaviconsHint">Works without access to the Chrome cache. Chrome may contact the site or its CDN.</span></span>
+            <input id="load-favicons" type="checkbox" role="switch" aria-label="Load icons from websites" data-i18n-label="loadFavicons" aria-describedby="load-favicons-hint">
+          </label>
+          <label class="row">
+            <span><span data-i18n="artwork">Load music covers from the web</span><span class="hint" id="load-artwork-hint" data-i18n="artworkHint">The player may request artwork from a website or its image provider. Otherwise a music symbol is shown.</span></span>
+            <input id="load-artwork" type="checkbox" role="switch" aria-label="Load music covers from the web" data-i18n-label="artwork" aria-describedby="load-artwork-hint">
+          </label>
+        </div>
+        <h3 id="session-title" data-i18n="sessionTitle">Music · Media Session (experimental)</h3>
+        <div class="panel">
+          <div class="row">
+            <label for="session-site">
+              <span data-i18n="sessionSite">Music player site</span>
+              <span class="hint" id="session-hint" data-i18n="sessionHint">With your permission, connect to the site's media commands at page load. Enter an HTTPS address. Access applies to the whole host, not its subdomains.</span>
+            </label>
+          </div>
+          <div class="row">
+            <input id="session-site" value="music.yandex.ru" spellcheck="false" aria-describedby="session-hint">
+            <button type="button" id="session-add" data-i18n="sessionAdd">Enable</button>
+          </div>
+          <div id="session-sites"></div>
+          <p id="session-status" class="hint" role="status"></p>
+        </div>
+      </section>
       <div class="form-end">
         <button type="button" id="prefs-reset" data-i18n="resetSettings">Reset settings</button>
-        <p id="prefs-status" role="status" aria-live="polite"></p>
+        <a href="https://github.com/xtalia/independent-pip" target="_blank" rel="noopener noreferrer" data-i18n="repository">GitHub repository</a>
       </div>
     </form>
-    <footer><a href="https://github.com/xtalia/independent-pip" target="_blank" rel="noopener noreferrer" data-i18n="repository">GitHub repository</a></footer>
   </main>
 </body>
 </html>

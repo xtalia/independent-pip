@@ -27,7 +27,10 @@
           message.workArea = [availLeft, availTop, availWidth, availHeight];
         }
         const response = await sendMessage(message);
-        if (!response?.ok) throw new Error(response?.message || chrome.i18n.getMessage('pipWindowUnavailable'));
+        if (!response?.ok) {
+          const i18n = globalThis.IndependentPiPI18n || chrome.i18n;
+          throw new Error(response?.message || i18n.getMessage('pipWindowUnavailable'));
+        }
         if (!abort.signal.aborted && drag?.gesture === command.data.gesture && command.type === 'drag-move') onBoundary?.(response.limited === true);
       }).catch(error => {
         if (!abort.signal.aborted) onError(error);

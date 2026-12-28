@@ -25,10 +25,15 @@
     shadow.adoptedStyleSheets = [style];
     const panel = doc.createElement('section');
     const message = doc.createElement('span');
-    message.textContent = chrome.i18n.getMessage('overlayPlaying');
     const button = doc.createElement('button');
     button.type = 'button';
-    button.textContent = chrome.i18n.getMessage('returnToPage');
+    const i18n = globalThis.IndependentPiPI18n || chrome.i18n;
+    const localize = () => {
+      panel.lang = i18n.getMessage('language');
+      message.textContent = i18n.getMessage('overlayPlaying');
+      button.textContent = i18n.getMessage('returnToPage');
+    };
+    localize();
     button.addEventListener('click', event => {
       if (!event.isTrusted) return;
       event.stopPropagation();
@@ -121,7 +126,9 @@
     }, { threshold: 1 });
     intersection.observe(source);
     doc.addEventListener('fullscreenchange', syncFrame);
+    const unsubscribe = i18n.subscribe?.(localize);
     return () => {
+      unsubscribe?.();
       intersection.disconnect();
       intersection.takeRecords();
       doc.removeEventListener('fullscreenchange', syncFrame);

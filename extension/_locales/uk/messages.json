@@ -1,0 +1,650 @@
+{
+  "language": {
+    "message": "uk"
+  },
+  "extensionDescription": {
+    "message": "Дивіться відео й керуйте музикою в плавучому програвачі. Налаштовуйте кнопки, теми та швидкість відтворення."
+  },
+  "general": {
+    "message": "Загальні"
+  },
+  "appearance": {
+    "message": "Вигляд"
+  },
+  "advanced": {
+    "message": "Додатково"
+  },
+  "interfaceLanguage": {
+    "message": "Мова інтерфейсу"
+  },
+  "browserLanguage": {
+    "message": "Автоматично (Chrome)"
+  },
+  "guide": {
+    "message": "Швидкий старт"
+  },
+  "guideLaunch": {
+    "message": "Увімкніть відео або музику й натисніть значок розширення або Alt+Shift+P. Щоб закрити PiP, повторіть дію."
+  },
+  "guideChoose": {
+    "message": "Натисніть значок правою кнопкою миші й виберіть «Вибрати відео», щоб вибрати програвач або відкрити локальний файл."
+  },
+  "guideCustomize": {
+    "message": "У розділі «Вигляд» можна вибрати теми й змінити порядок кнопок. Додатковий доступ до сайтів можна надати в розділі «Додатково»."
+  },
+  "dismissGuide": {
+    "message": "Зрозуміло"
+  },
+  "permissionsTitle": {
+    "message": "Необов’язкові дозволи"
+  },
+  "searchAccess": {
+    "message": "Шукати в усіх вкладках HTTP і HTTPS"
+  },
+  "accessOn": {
+    "message": "Дозволено"
+  },
+  "accessOff": {
+    "message": "Не дозволено"
+  },
+  "revokeAccess": {
+    "message": "Відкликати доступ"
+  },
+  "searchHint": {
+    "message": "Під час пошуку перевіряються назви й адреси вкладок, а також медіапрогравачі. Якщо відкликати загальний доступ, музичні сайти, які його потребують, також можуть від’єднатися."
+  },
+  "artwork": {
+    "message": "Завантажувати музичні обкладинки з інтернету"
+  },
+  "artworkHint": {
+    "message": "Програвач може запитувати обкладинки із сайту або від його постачальника зображень. Інакше відображається значок ноти."
+  },
+  "iconAccess": {
+    "message": "Кеш значків Chrome"
+  },
+  "actionTitle": {
+    "message": "Відкрити PiP або вибрати відео"
+  },
+  "shortcutToggle": {
+    "message": "Увімкнути або вимкнути режим «Картинка в картинці»"
+  },
+  "settings": {
+    "message": "Налаштування"
+  },
+  "videoTheme": {
+    "message": "Вигляд PiP для відео"
+  },
+  "musicTheme": {
+    "message": "Вигляд PiP для музики"
+  },
+  "themeStandard": {
+    "message": "Стандартний"
+  },
+  "musicPlayer": {
+    "message": "Музичний програвач"
+  },
+  "sessionTitle": {
+    "message": "Музика · Media Session (експериментальна функція)"
+  },
+  "sessionSite": {
+    "message": "Сайт музичного програвача"
+  },
+  "sessionHint": {
+    "message": "З вашого дозволу розширення підключатиметься до засобів керування медіа на сайті під час завантаження сторінки. Введіть HTTPS-адресу. Дозвіл діє для всього хоста, але не для його субдоменів."
+  },
+  "sessionAdd": {
+    "message": "Увімкнути"
+  },
+  "sessionRemove": {
+    "message": "Вимкнути"
+  },
+  "sessionInvalidSite": {
+    "message": "Введіть адресу одного HTTPS-сайту без символів підстановки й облікових даних."
+  },
+  "sessionReload": {
+    "message": "Увімкнено. Перезавантажте вкладку сайту, щоб підключити програвач."
+  },
+  "sessionDenied": {
+    "message": "Доступ до сайту не надано. Media Session вимкнено."
+  },
+  "settingsTitle": {
+    "message": "Independent PiP — Налаштування"
+  },
+  "settingsProfile": {
+    "message": "Зміни зберігаються лише в цьому профілі Chrome."
+  },
+  "launch": {
+    "message": "Запуск"
+  },
+  "waitForVideo": {
+    "message": "Чекати на завантаження відео"
+  },
+  "waitForVideoHint": {
+    "message": "Під час швидкого запуску зачекати до 2 секунд. Якщо відтворення не почнеться, відкриється список відео."
+  },
+  "directToolbar": {
+    "message": "Відкривати PiP одразу після натискання значка на панелі інструментів"
+  },
+  "directToolbarHint": {
+    "message": "Якщо відтворюється одне відео, відкривати PiP. Вимкніть, щоб завжди бачити список."
+  },
+  "legacyShortcut": {
+    "message": "Після оновлення стара комбінація клавіш і далі виконує дію значка на панелі інструментів. Якщо значок відкриває список, призначте комбінацію для дії «Увімкнути або вимкнути режим „Картинка в картинці“» на сторінці chrome://extensions/shortcuts."
+  },
+  "interface": {
+    "message": "Інтерфейс"
+  },
+  "cachedFavicons": {
+    "message": "Значки сайтів із кешу Chrome"
+  },
+  "loadFavicons": {
+    "message": "Завантажувати значки із сайтів"
+  },
+  "loadFaviconsHint": {
+    "message": "Працює без доступу до кешу Chrome. Chrome може звертатися до сайту або його CDN."
+  },
+  "autoHide": {
+    "message": "Автоматично приховувати елементи керування"
+  },
+  "autoHideHint": {
+    "message": "Через 3 секунди бездіяльності під час відтворення."
+  },
+  "layoutTitle": {
+    "message": "Елементи керування PiP"
+  },
+  "layoutHint": {
+    "message": "Щоб змінити порядок елементів, перетягуйте рядки або використовуйте стрілки. Перемикачі дають змогу показувати чи приховувати елементи. Час видно завжди. Керування треками залежить від програвача на сайті."
+  },
+  "headerLayout": {
+    "message": "Керування вікном"
+  },
+  "moveUp": {
+    "message": "Перемістити вгору"
+  },
+  "moveDown": {
+    "message": "Перемістити вниз"
+  },
+  "timeLabel": {
+    "message": "Час"
+  },
+  "playPause": {
+    "message": "Відтворення / пауза"
+  },
+  "previousTrack": {
+    "message": "Попередній трек"
+  },
+  "nextTrack": {
+    "message": "Наступний трек"
+  },
+  "sourceOverlay": {
+    "message": "Накладка на вихідній сторінці"
+  },
+  "sourceOverlayHint": {
+    "message": "Закриває відео, не зупиняючи відтворення й не вимикаючи звук."
+  },
+  "speeds": {
+    "message": "Швидкості відтворення"
+  },
+  "speedList": {
+    "message": "Список швидкостей"
+  },
+  "speedPresets": {
+    "message": "Готові набори"
+  },
+  "speedAdvanced": {
+    "message": "Розширений"
+  },
+  "customSpeedSummary": {
+    "message": "Крок і власні швидкості"
+  },
+  "speedStep": {
+    "message": "Крок розширеного списку"
+  },
+  "customSpeeds": {
+    "message": "Власні швидкості"
+  },
+  "customSpeedsHint": {
+    "message": "Від 0,25× до 4×. Розділяйте значення пробілами або крапками з комою. Можна використовувати десяткову кому. Щонайбільше 64 значення."
+  },
+  "resetSettings": {
+    "message": "Скинути налаштування"
+  },
+  "repository": {
+    "message": "Репозиторій на GitHub"
+  },
+  "chooseVideo": {
+    "message": "Вибрати відео"
+  },
+  "pickPlayer": {
+    "message": "Вибрати програвач на сторінці"
+  },
+  "pickPlayerHint": {
+    "message": "Натисніть відео · Esc — скасувати"
+  },
+  "pickPlayerEmpty": {
+    "message": "На цій сторінці немає доступних відео · Esc — вийти"
+  },
+  "startVideo": {
+    "message": "Перейти до вкладки й запустити в PiP"
+  },
+  "pickerTitle": {
+    "message": "Вибрати відео — Independent PiP"
+  },
+  "pickerIntro": {
+    "message": "Виберіть відео або музику для відтворення поверх інших вікон."
+  },
+  "refreshList": {
+    "message": "Оновити список"
+  },
+  "localVideo": {
+    "message": "Локальний відео- або аудіофайл"
+  },
+  "chooseFile": {
+    "message": "Вибрати файл"
+  },
+  "changeFile": {
+    "message": "Вибрати інший файл"
+  },
+  "chooseFileHint": {
+    "message": "Або перетягніть сюди відео- чи аудіофайл."
+  },
+  "fileNextStep": {
+    "message": "Виберіть файл і натисніть ▶ у програвачі або «Відкрити в PiP», щоб дивитися поверх інших вікон."
+  },
+  "resizeHint": {
+    "message": "Потягніть за правий нижній кут, щоб змінити розмір програвача."
+  },
+  "resetPlayerSize": {
+    "message": "Скинути розмір"
+  },
+  "dropFile": {
+    "message": "Відпустіть файл, щоб відкрити його."
+  },
+  "openInPiP": {
+    "message": "Відкрити в PiP"
+  },
+  "keepPickerOpen": {
+    "message": "Не закривайте цю вкладку під час перегляду в PiP."
+  },
+  "availableVideos": {
+    "message": "Доступні відео"
+  },
+  "accessHint": {
+    "message": "Доступ до HTTP/HTTPS потрібен лише для пошуку відео в інших вкладках."
+  },
+  "grantAccess": {
+    "message": "Дозволити пошук в інших вкладках"
+  },
+  "fileHint": {
+    "message": "У цю вкладку можна перетягнути відео- чи аудіофайл."
+  },
+  "openFile": {
+    "message": "Відкрити файл"
+  },
+  "tabChangedDuringList": {
+    "message": "Під час пошуку вміст вкладки змінився"
+  },
+  "tabScanTimeout": {
+    "message": "Вкладка не відповіла вчасно"
+  },
+  "tabUnavailable": {
+    "message": "Вкладка недоступна"
+  },
+  "chooseForPiP": {
+    "message": "Виберіть відео для режиму «Картинка в картинці»"
+  },
+  "tabGoneRefresh": {
+    "message": "Вкладка більше не доступна. Оновіть список."
+  },
+  "alreadyOpening": {
+    "message": "Вікно вже відкривається. Спробуйте ще раз."
+  },
+  "pageChangedRefresh": {
+    "message": "Сторінка змінилася. Оновіть список відео."
+  },
+  "frameGoneRefresh": {
+    "message": "Вбудоване відео більше не доступне. Оновіть список відео."
+  },
+  "openFailedOnPage": {
+    "message": "Не вдалося відкрити PiP на цій сторінці."
+  },
+  "actionOpen": {
+    "message": "Виберіть відео · Alt+Shift+P — відкрити PiP"
+  },
+  "actionCloseEmbedded": {
+    "message": "Стандартний PiP для вбудованого відео · Alt+Shift+P — закрити"
+  },
+  "actionCloseNative": {
+    "message": "Стандартний PiP: захоплення недоступне · Alt+Shift+P — закрити"
+  },
+  "actionClose": {
+    "message": "Виберіть відео · Alt+Shift+P — закрити PiP"
+  },
+  "bindingInvalid": {
+    "message": "Зв’язок із цим вікном PiP втрачено"
+  },
+  "invalidCommandSource": {
+    "message": "Неприпустиме джерело команди"
+  },
+  "notOpenedByExtension": {
+    "message": "Це вікно відкрито не через розширення"
+  },
+  "ambiguousWindow": {
+    "message": "Не вдалося визначити вікно PiP. Перемістіть його за рамку вікна Chrome."
+  },
+  "commandForClosedWindow": {
+    "message": "Команда стосується вже закритого вікна PiP"
+  },
+  "invalidGesture": {
+    "message": "Недійсний жест перетягування"
+  },
+  "gestureEnded": {
+    "message": "Перетягування завершено"
+  },
+  "invalidPositionSequence": {
+    "message": "Неприпустиме положення або послідовність"
+  },
+  "positionOutOfRange": {
+    "message": "Положення поза допустимими межами"
+  },
+  "unknownCommand": {
+    "message": "Невідома команда"
+  },
+  "closePiP": {
+    "message": "Закрити PiP"
+  },
+  "oneFileAtATime": {
+    "message": "Вибирайте по одному файлу."
+  },
+  "waitForPiP": {
+    "message": "Дочекайтеся відкриття PiP і спробуйте ще раз."
+  },
+  "saved": {
+    "message": "Збережено"
+  },
+  "faviconPermissionDenied": {
+    "message": "Доступ до значків сайтів не надано"
+  },
+  "tooManyCustomSpeeds": {
+    "message": "Введіть не більше ніж 64 значення"
+  },
+  "invalidSpeedStep": {
+    "message": "Виберіть допустимий крок"
+  },
+  "settingsReset": {
+    "message": "Налаштування скинуто"
+  },
+  "listTimeout": {
+    "message": "Час пошуку вичерпано. Натисніть «Оновити список»."
+  },
+  "listChannelClosed": {
+    "message": "Зв’язок із розширенням втрачено. Натисніть «Оновити список». Якщо розширення щойно оновилося, закрийте й знову відкрийте вікно вибору."
+  },
+  "selectionChannelClosed": {
+    "message": "Відповідь втрачено. Перевірте вікно PiP й оновіть список. Запит не надсилався повторно."
+  },
+  "activeTabUnknown": {
+    "message": "Не вдалося визначити поточну вкладку."
+  },
+  "pipBlocked": {
+    "message": "Сайт або браузер не дозволяє відкрити це відео в PiP."
+  },
+  "mediaError": {
+    "message": "Не вдалося завантажити або відтворити відео."
+  },
+  "audioNotReady": {
+    "message": "Аудіо ще не завантажилося. Відкриємо вкладку й спробуємо запустити програвач."
+  },
+  "numberedAudio": {
+    "message": "Аудіо $1"
+  },
+  "videoNotReady": {
+    "message": "Відео ще не готове. Перейдемо до вкладки й спробуємо запустити його в PiP. Якщо сайт потребує вашої дії, запустіть відео на сторінці."
+  },
+  "inaccessibleFrame": {
+    "message": "Не вдалося перевірити деякі вбудовані програвачі. Спробуйте відкрити програвач на його власній сторінці."
+  },
+  "unscannedTab": {
+    "message": "Не вдалося перевірити цю вкладку."
+  },
+  "goToTab": {
+    "message": "Перейти до вкладки"
+  },
+  "goToTabFailed": {
+    "message": "Не вдалося перейти до вкладки."
+  },
+  "nativePiP": {
+    "message": "Стандартний PiP"
+  },
+  "playing": {
+    "message": "Відтворюється"
+  },
+  "notReady": {
+    "message": "Не готово"
+  },
+  "paused": {
+    "message": "На паузі"
+  },
+  "openingPiP": {
+    "message": "Відкриваємо PiP…"
+  },
+  "selectFailed": {
+    "message": "Не вдалося відкрити відео. Оновіть список."
+  },
+  "currentTab": {
+    "message": "Поточна вкладка"
+  },
+  "tab": {
+    "message": "Вкладка"
+  },
+  "noVideosOnTab": {
+    "message": "У цій вкладці немає доступного відео чи аудіо HTML5."
+  },
+  "findingVideos": {
+    "message": "Шукаємо відео…"
+  },
+  "listFailed": {
+    "message": "Не вдалося отримати список відео."
+  },
+  "pausedVideoHint": {
+    "message": "Якщо вибрати відео на паузі, відтворення не почнеться."
+  },
+  "noVideos": {
+    "message": "Доступного відео чи аудіо HTML5 не знайдено."
+  },
+  "partialList": {
+    "message": "Деякі вкладки не відповіли або їх не вдалося перевірити. Спробуйте ще раз."
+  },
+  "accessDenied": {
+    "message": "Доступ не надано. Ви можете вибрати відео в поточній вкладці або знову запитати доступ."
+  },
+  "pipWindowUnavailable": {
+    "message": "Вікно PiP недоступне"
+  },
+  "videoGone": {
+    "message": "Відео більше не доступне. Оновіть список і виберіть ще раз."
+  },
+  "overlayPlaying": {
+    "message": "Відео відтворюється в PiP"
+  },
+  "returnToPage": {
+    "message": "Повернутися на сторінку"
+  },
+  "returnToTab": {
+    "message": "Повернутися до вкладки"
+  },
+  "closeWindow": {
+    "message": "Закрити вікно"
+  },
+  "videoPosition": {
+    "message": "Позиція у відео"
+  },
+  "skipBack": {
+    "message": "На 10 секунд назад"
+  },
+  "skipForward": {
+    "message": "На 10 секунд уперед"
+  },
+  "volume": {
+    "message": "Гучність"
+  },
+  "playbackSpeed": {
+    "message": "Швидкість відтворення"
+  },
+  "exactSpeedLabel": {
+    "message": "Точна швидкість від 0,25 до 4"
+  },
+  "exactSpeedHint": {
+    "message": "Точна швидкість 0,25–4×; натисніть Enter, щоб застосувати"
+  },
+  "applyExactSpeed": {
+    "message": "Застосувати точну швидкість"
+  },
+  "customSpeed": {
+    "message": "Власна"
+  },
+  "speedSliderHint": {
+    "message": "Перетягуйте або прокручуйте коліщатко миші · Крок 0,05×"
+  },
+  "fpsLimit": {
+    "message": "Обмеження FPS"
+  },
+  "fpsCurrent": {
+    "message": "Зараз: $1 FPS"
+  },
+  "fpsAuto": {
+    "message": "Автоматично · без обмежень"
+  },
+  "fpsScreen": {
+    "message": "Частота оновлення екрана"
+  },
+  "fpsFailed": {
+    "message": "Не вдалося обмежити FPS. Увімкнено автоматичний режим."
+  },
+  "pipMenu": {
+    "message": "Меню: FPS і налаштування"
+  },
+  "moreVideoSettings": {
+    "message": "Інші налаштування відео"
+  },
+  "pipSettings": {
+    "message": "⚙ Налаштування"
+  },
+  "openExtensionSettings": {
+    "message": "Відкрити налаштування розширення"
+  },
+  "previewLabel": {
+    "message": "Натисніть, щоб призупинити або продовжити відтворення"
+  },
+  "videoNoLongerAllowed": {
+    "message": "Відео більше не доступне: сайт або браузер заблокував PiP."
+  },
+  "localPiPFailed": {
+    "message": "Chrome не вдалося відкрити цей файл у розширеному режимі PiP."
+  },
+  "pipPolicyBlocked": {
+    "message": "Політика браузера або сторінки блокує режим «Картинка в картинці»."
+  },
+  "play": {
+    "message": "Відтворити"
+  },
+  "pause": {
+    "message": "Пауза"
+  },
+  "unmute": {
+    "message": "Увімкнути звук"
+  },
+  "mute": {
+    "message": "Вимкнути звук"
+  },
+  "openSettingsFailed": {
+    "message": "Не вдалося відкрити налаштування"
+  },
+  "windowNotDraggable": {
+    "message": "Це вікно PiP не можна перетягувати"
+  },
+  "dragClickHint": {
+    "message": "Натисніть для паузи або утримуйте й перетягуйте, щоб перемістити вікно"
+  },
+  "dragScreenBoundary": {
+    "message": "За вимогами Chrome на екрані має залишатися принаймні половина вікна PiP."
+  },
+  "moveNativeFrame": {
+    "message": "Перемістіть вікно за рамку Chrome"
+  },
+  "invalidRate": {
+    "message": "Швидкість має бути числом від 0,25 до 4, наприклад 1,234"
+  },
+  "openingFile": {
+    "message": "Відкриваємо $value$…",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "filePlaybackFailed": {
+    "message": "Chrome не вдалося відтворити «$value$». Перевірте формат, кодек і цілісність файлу.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorDetail": {
+    "message": "Помилка: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsReadError": {
+    "message": "Не вдалося прочитати налаштування: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "goToNamedTab": {
+    "message": "Перейти до вкладки: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "numberedVideo": {
+    "message": "Відео $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "videoCount": {
+    "message": "Кількість відео: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "dragError": {
+    "message": "Переміщення вікна: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsNotRead": {
+    "message": "Не вдалося прочитати налаштування: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  }
+}

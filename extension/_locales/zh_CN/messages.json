@@ -1,0 +1,650 @@
+{
+  "language": {
+    "message": "zh-CN"
+  },
+  "extensionDescription": {
+    "message": "在悬浮播放器中观看视频、控制音乐播放，自定义控件、主题和播放速度。"
+  },
+  "general": {
+    "message": "常规"
+  },
+  "appearance": {
+    "message": "外观"
+  },
+  "advanced": {
+    "message": "高级"
+  },
+  "interfaceLanguage": {
+    "message": "界面语言"
+  },
+  "browserLanguage": {
+    "message": "自动（跟随 Chrome）"
+  },
+  "guide": {
+    "message": "快速入门"
+  },
+  "guideLaunch": {
+    "message": "播放视频或音乐，然后点击扩展程序图标或按 Alt+Shift+P。重复此操作即可关闭画中画。"
+  },
+  "guideChoose": {
+    "message": "右键点击图标，选择“选择视频”，即可选择播放器或打开本地文件。"
+  },
+  "guideCustomize": {
+    "message": "在“外观”中选择主题、调整按钮顺序。如需访问更多网站，可在“高级”中管理权限。"
+  },
+  "dismissGuide": {
+    "message": "知道了"
+  },
+  "permissionsTitle": {
+    "message": "可选权限"
+  },
+  "searchAccess": {
+    "message": "搜索所有 HTTP 和 HTTPS 标签页"
+  },
+  "accessOn": {
+    "message": "已允许"
+  },
+  "accessOff": {
+    "message": "未允许"
+  },
+  "revokeAccess": {
+    "message": "撤销权限"
+  },
+  "searchHint": {
+    "message": "搜索时会检查标签页标题、网址和媒体播放器。撤销所有网站的访问权限也可能导致依赖此权限的音乐网站断开连接。"
+  },
+  "artwork": {
+    "message": "从网上加载音乐封面"
+  },
+  "artworkHint": {
+    "message": "播放器可能会向网站或其图片提供商请求封面。未加载封面时显示音符图标。"
+  },
+  "iconAccess": {
+    "message": "Chrome 图标缓存"
+  },
+  "actionTitle": {
+    "message": "打开画中画或选择视频"
+  },
+  "shortcutToggle": {
+    "message": "切换画中画模式"
+  },
+  "settings": {
+    "message": "设置"
+  },
+  "videoTheme": {
+    "message": "视频画中画外观"
+  },
+  "musicTheme": {
+    "message": "音乐画中画外观"
+  },
+  "themeStandard": {
+    "message": "标准"
+  },
+  "musicPlayer": {
+    "message": "音乐播放器"
+  },
+  "sessionTitle": {
+    "message": "音乐 · Media Session（实验性功能）"
+  },
+  "sessionSite": {
+    "message": "音乐播放器网站"
+  },
+  "sessionHint": {
+    "message": "经您授权后，扩展程序会在页面加载时接入网站的媒体控制功能。请输入 HTTPS 地址。授权范围为整个主机，不包括其子域名。"
+  },
+  "sessionAdd": {
+    "message": "启用"
+  },
+  "sessionRemove": {
+    "message": "停用"
+  },
+  "sessionInvalidSite": {
+    "message": "请输入单个 HTTPS 网站地址，不得包含通配符或登录凭据。"
+  },
+  "sessionReload": {
+    "message": "已启用。请重新加载网站标签页以连接播放器。"
+  },
+  "sessionDenied": {
+    "message": "未获得网站访问权限。Media Session 已关闭。"
+  },
+  "settingsTitle": {
+    "message": "Independent PiP — 设置"
+  },
+  "settingsProfile": {
+    "message": "更改仅保存在当前 Chrome 个人资料中。"
+  },
+  "launch": {
+    "message": "启动"
+  },
+  "waitForVideo": {
+    "message": "等待视频加载"
+  },
+  "waitForVideoHint": {
+    "message": "快速启动时最多等待 2 秒。如果视频未开始播放，将打开视频列表。"
+  },
+  "directToolbar": {
+    "message": "点击工具栏图标直接打开画中画"
+  },
+  "directToolbarHint": {
+    "message": "仅有一个视频正在播放时，直接打开画中画。关闭此选项后，始终显示列表。"
+  },
+  "legacyShortcut": {
+    "message": "更新后，原快捷键仍对应工具栏图标。如果点击图标会打开列表，请前往 chrome://extensions/shortcuts，将快捷键分配给“切换画中画模式”。"
+  },
+  "interface": {
+    "message": "界面"
+  },
+  "cachedFavicons": {
+    "message": "使用 Chrome 缓存中的网站图标"
+  },
+  "loadFavicons": {
+    "message": "从网站加载图标"
+  },
+  "loadFaviconsHint": {
+    "message": "无需访问 Chrome 缓存。Chrome 可能会连接到网站或其 CDN。"
+  },
+  "autoHide": {
+    "message": "自动隐藏控件"
+  },
+  "autoHideHint": {
+    "message": "播放期间，3 秒无操作后隐藏。"
+  },
+  "layoutTitle": {
+    "message": "画中画控件"
+  },
+  "layoutHint": {
+    "message": "拖动各行或使用箭头调整控件顺序。使用开关显示或隐藏控件。时间始终显示。切换曲目功能取决于网站播放器。"
+  },
+  "headerLayout": {
+    "message": "窗口控件"
+  },
+  "moveUp": {
+    "message": "上移"
+  },
+  "moveDown": {
+    "message": "下移"
+  },
+  "timeLabel": {
+    "message": "时间"
+  },
+  "playPause": {
+    "message": "播放 / 暂停"
+  },
+  "previousTrack": {
+    "message": "上一曲"
+  },
+  "nextTrack": {
+    "message": "下一曲"
+  },
+  "sourceOverlay": {
+    "message": "原网页视频遮罩"
+  },
+  "sourceOverlayHint": {
+    "message": "遮住原网页中的视频，不中断播放或声音。"
+  },
+  "speeds": {
+    "message": "播放速度"
+  },
+  "speedList": {
+    "message": "倍速列表"
+  },
+  "speedPresets": {
+    "message": "预设"
+  },
+  "speedAdvanced": {
+    "message": "高级"
+  },
+  "customSpeedSummary": {
+    "message": "步长和自定义倍速"
+  },
+  "speedStep": {
+    "message": "高级列表步长"
+  },
+  "customSpeeds": {
+    "message": "自定义倍速"
+  },
+  "customSpeedsHint": {
+    "message": "范围为 0.25× 至 4×。用空格或分号分隔，支持用逗号作小数点。最多可输入 64 个值。"
+  },
+  "resetSettings": {
+    "message": "重置设置"
+  },
+  "repository": {
+    "message": "GitHub 仓库"
+  },
+  "chooseVideo": {
+    "message": "选择视频"
+  },
+  "pickPlayer": {
+    "message": "在页面上选择播放器"
+  },
+  "pickPlayerHint": {
+    "message": "点击视频 · 按 Esc 取消"
+  },
+  "pickPlayerEmpty": {
+    "message": "此页面没有可用视频 · 按 Esc 退出"
+  },
+  "startVideo": {
+    "message": "转到标签页并启动画中画"
+  },
+  "pickerTitle": {
+    "message": "选择视频 — Independent PiP"
+  },
+  "pickerIntro": {
+    "message": "选择视频或音乐，在其他窗口上方播放。"
+  },
+  "refreshList": {
+    "message": "刷新列表"
+  },
+  "localVideo": {
+    "message": "本地视频或音频文件"
+  },
+  "chooseFile": {
+    "message": "选择文件"
+  },
+  "changeFile": {
+    "message": "选择其他文件"
+  },
+  "chooseFileHint": {
+    "message": "也可以将视频或音频文件拖到此处。"
+  },
+  "fileNextStep": {
+    "message": "选择文件后，点击播放器中的 ▶ 即可播放，或点击“在画中画中打开”置顶观看。"
+  },
+  "resizeHint": {
+    "message": "拖动右下角可调整播放器大小。"
+  },
+  "resetPlayerSize": {
+    "message": "重置大小"
+  },
+  "dropFile": {
+    "message": "松开鼠标即可打开文件。"
+  },
+  "openInPiP": {
+    "message": "在画中画中打开"
+  },
+  "keepPickerOpen": {
+    "message": "使用画中画观看时，请保持此标签页打开。"
+  },
+  "availableVideos": {
+    "message": "可用视频"
+  },
+  "accessHint": {
+    "message": "HTTP/HTTPS 访问权限仅用于查找其他标签页中的视频。"
+  },
+  "grantAccess": {
+    "message": "允许搜索其他标签页"
+  },
+  "fileHint": {
+    "message": "可以将视频或音频文件拖到此标签页。"
+  },
+  "openFile": {
+    "message": "打开文件"
+  },
+  "tabChangedDuringList": {
+    "message": "搜索期间标签页发生了变化"
+  },
+  "tabScanTimeout": {
+    "message": "标签页未及时响应"
+  },
+  "tabUnavailable": {
+    "message": "标签页不可用"
+  },
+  "chooseForPiP": {
+    "message": "选择要在画中画中播放的视频"
+  },
+  "tabGoneRefresh": {
+    "message": "此标签页已不可用。请刷新列表。"
+  },
+  "alreadyOpening": {
+    "message": "窗口正在打开，请重试。"
+  },
+  "pageChangedRefresh": {
+    "message": "页面已更改。请刷新视频列表。"
+  },
+  "frameGoneRefresh": {
+    "message": "嵌入式视频已不可用。请刷新视频列表。"
+  },
+  "openFailedOnPage": {
+    "message": "无法在此页面打开画中画。"
+  },
+  "actionOpen": {
+    "message": "选择视频 · 按 Alt+Shift+P 打开画中画"
+  },
+  "actionCloseEmbedded": {
+    "message": "嵌入式视频使用原生画中画 · 按 Alt+Shift+P 关闭"
+  },
+  "actionCloseNative": {
+    "message": "原生画中画：无法捕获画面 · 按 Alt+Shift+P 关闭"
+  },
+  "actionClose": {
+    "message": "选择视频 · 按 Alt+Shift+P 关闭画中画"
+  },
+  "bindingInvalid": {
+    "message": "此画中画窗口已断开连接"
+  },
+  "invalidCommandSource": {
+    "message": "命令来源无效"
+  },
+  "notOpenedByExtension": {
+    "message": "此窗口并非由扩展程序打开"
+  },
+  "ambiguousWindow": {
+    "message": "无法识别画中画窗口。请拖动 Chrome 窗口边框来移动窗口。"
+  },
+  "commandForClosedWindow": {
+    "message": "此命令对应的画中画窗口已关闭"
+  },
+  "invalidGesture": {
+    "message": "拖动手势无效"
+  },
+  "gestureEnded": {
+    "message": "拖动手势已结束"
+  },
+  "invalidPositionSequence": {
+    "message": "位置或顺序无效"
+  },
+  "positionOutOfRange": {
+    "message": "位置超出范围"
+  },
+  "unknownCommand": {
+    "message": "未知命令"
+  },
+  "closePiP": {
+    "message": "关闭画中画"
+  },
+  "oneFileAtATime": {
+    "message": "一次只能选择一个文件。"
+  },
+  "waitForPiP": {
+    "message": "请等画中画打开后再试。"
+  },
+  "saved": {
+    "message": "已保存"
+  },
+  "faviconPermissionDenied": {
+    "message": "未获得网站图标访问权限"
+  },
+  "tooManyCustomSpeeds": {
+    "message": "最多可输入 64 个值"
+  },
+  "invalidSpeedStep": {
+    "message": "请选择有效的步长"
+  },
+  "settingsReset": {
+    "message": "已重置设置"
+  },
+  "listTimeout": {
+    "message": "搜索超时。请点击“刷新列表”。"
+  },
+  "listChannelClosed": {
+    "message": "与扩展程序的连接已断开。请点击“刷新列表”。如果扩展程序刚刚更新，请关闭并重新打开选择窗口。"
+  },
+  "selectionChannelClosed": {
+    "message": "未收到响应。请检查画中画窗口并刷新列表。系统未重试此请求。"
+  },
+  "activeTabUnknown": {
+    "message": "无法识别当前标签页。"
+  },
+  "pipBlocked": {
+    "message": "网站或浏览器不允许在画中画中打开此视频。"
+  },
+  "mediaError": {
+    "message": "无法加载或播放视频。"
+  },
+  "audioNotReady": {
+    "message": "音频尚未加载。将打开相应标签页并尝试启动播放器。"
+  },
+  "numberedAudio": {
+    "message": "音频 $1"
+  },
+  "videoNotReady": {
+    "message": "视频尚未就绪。将切换到相应标签页并尝试启动画中画。如果网站需要您手动操作，请在页面上播放视频。"
+  },
+  "inaccessibleFrame": {
+    "message": "无法检查部分嵌入式播放器。请尝试在播放器自己的页面中打开它。"
+  },
+  "unscannedTab": {
+    "message": "无法检查此标签页。"
+  },
+  "goToTab": {
+    "message": "转到标签页"
+  },
+  "goToTabFailed": {
+    "message": "无法切换到该标签页。"
+  },
+  "nativePiP": {
+    "message": "原生画中画"
+  },
+  "playing": {
+    "message": "正在播放"
+  },
+  "notReady": {
+    "message": "尚未就绪"
+  },
+  "paused": {
+    "message": "已暂停"
+  },
+  "openingPiP": {
+    "message": "正在打开画中画…"
+  },
+  "selectFailed": {
+    "message": "无法打开视频。请刷新列表。"
+  },
+  "currentTab": {
+    "message": "当前标签页"
+  },
+  "tab": {
+    "message": "标签页"
+  },
+  "noVideosOnTab": {
+    "message": "此标签页没有可用的 HTML5 视频或音频。"
+  },
+  "findingVideos": {
+    "message": "正在查找视频…"
+  },
+  "listFailed": {
+    "message": "无法获取视频列表。"
+  },
+  "pausedVideoHint": {
+    "message": "选择已暂停的视频不会自动开始播放。"
+  },
+  "noVideos": {
+    "message": "未找到可用的 HTML5 视频或音频。"
+  },
+  "partialList": {
+    "message": "部分标签页未响应或无法检查。您可以重试。"
+  },
+  "accessDenied": {
+    "message": "未获得访问权限。您仍可选择当前标签页中的视频，或重新请求权限。"
+  },
+  "pipWindowUnavailable": {
+    "message": "画中画窗口不可用"
+  },
+  "videoGone": {
+    "message": "视频已不可用。请刷新列表后重新选择。"
+  },
+  "overlayPlaying": {
+    "message": "视频正在画中画中播放"
+  },
+  "returnToPage": {
+    "message": "返回页面"
+  },
+  "returnToTab": {
+    "message": "返回标签页"
+  },
+  "closeWindow": {
+    "message": "关闭窗口"
+  },
+  "videoPosition": {
+    "message": "视频进度"
+  },
+  "skipBack": {
+    "message": "快退 10 秒"
+  },
+  "skipForward": {
+    "message": "快进 10 秒"
+  },
+  "volume": {
+    "message": "音量"
+  },
+  "playbackSpeed": {
+    "message": "播放速度"
+  },
+  "exactSpeedLabel": {
+    "message": "精确倍速（0.25 至 4）"
+  },
+  "exactSpeedHint": {
+    "message": "精确倍速 0.25–4×，按 Enter 应用"
+  },
+  "applyExactSpeed": {
+    "message": "应用精确倍速"
+  },
+  "customSpeed": {
+    "message": "自定义"
+  },
+  "speedSliderHint": {
+    "message": "拖动或滚动鼠标滚轮 · 每次调整 0.05×"
+  },
+  "fpsLimit": {
+    "message": "帧率限制"
+  },
+  "fpsCurrent": {
+    "message": "当前：$1 FPS"
+  },
+  "fpsAuto": {
+    "message": "自动 · 不限帧率"
+  },
+  "fpsScreen": {
+    "message": "显示器刷新率"
+  },
+  "fpsFailed": {
+    "message": "无法限制帧率。已切换为自动。"
+  },
+  "pipMenu": {
+    "message": "菜单：帧率和设置"
+  },
+  "moreVideoSettings": {
+    "message": "更多视频设置"
+  },
+  "pipSettings": {
+    "message": "⚙ 设置"
+  },
+  "openExtensionSettings": {
+    "message": "打开扩展程序设置"
+  },
+  "previewLabel": {
+    "message": "点击暂停或继续播放"
+  },
+  "videoNoLongerAllowed": {
+    "message": "视频已不可用：网站或浏览器阻止了画中画。"
+  },
+  "localPiPFailed": {
+    "message": "Chrome 无法在增强型画中画中打开此文件。"
+  },
+  "pipPolicyBlocked": {
+    "message": "浏览器或页面策略禁止使用画中画。"
+  },
+  "play": {
+    "message": "播放"
+  },
+  "pause": {
+    "message": "暂停"
+  },
+  "unmute": {
+    "message": "取消静音"
+  },
+  "mute": {
+    "message": "静音"
+  },
+  "openSettingsFailed": {
+    "message": "无法打开设置"
+  },
+  "windowNotDraggable": {
+    "message": "无法拖动此画中画窗口"
+  },
+  "dragClickHint": {
+    "message": "点击暂停，按住并拖动可移动窗口"
+  },
+  "dragScreenBoundary": {
+    "message": "Chrome 要求画中画窗口至少有一半留在屏幕内。"
+  },
+  "moveNativeFrame": {
+    "message": "拖动 Chrome 窗口边框来移动窗口"
+  },
+  "invalidRate": {
+    "message": "倍速必须是 0.25 至 4 之间的数字，例如 1.234"
+  },
+  "openingFile": {
+    "message": "正在打开“$value$”…",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "filePlaybackFailed": {
+    "message": "Chrome 无法播放“$value$”。请检查文件格式、编解码器或文件是否损坏。",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorDetail": {
+    "message": "错误：$value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsReadError": {
+    "message": "无法读取设置：$value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "goToNamedTab": {
+    "message": "转到标签页：$value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "numberedVideo": {
+    "message": "视频 $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "videoCount": {
+    "message": "视频数：$value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "dragError": {
+    "message": "正在移动窗口：$value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsNotRead": {
+    "message": "无法读取设置：$value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  }
+}

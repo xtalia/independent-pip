@@ -49,7 +49,8 @@
     const reason = unavailableReason(video);
     if (reason && reason !== 'notReady') return;
     video.scrollIntoView({ block: 'center' });
-    const notReady = () => new Error(chrome.i18n.getMessage(isAudio(video) ? 'audioNotReady' : 'videoNotReady'));
+    const i18n = globalThis.IndependentPiPI18n || chrome.i18n;
+    const notReady = () => new Error(i18n.getMessage(isAudio(video) ? 'audioNotReady' : 'videoNotReady'));
     let timer, onLoad;
     const timeout = new Promise((_, reject) => { timer = setTimeout(() => reject(notReady()), 2500); });
     try {

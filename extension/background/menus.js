@@ -5,7 +5,8 @@
     // Callbacks retain compatibility with the advertised Chrome 116 minimum.
     chrome.contextMenus.removeAll(() => {
       if (chrome.runtime.lastError) return;
-      for (const [id, title] of [['pip-settings', chrome.i18n.getMessage('settings')], ['pip-picker', chrome.i18n.getMessage('chooseVideo')], ['pip-player', chrome.i18n.getMessage('pickPlayer')]]) {
+      const { getMessage } = globalThis.IndependentPiPI18n || chrome.i18n;
+      for (const [id, title] of [['pip-settings', getMessage('settings')], ['pip-picker', getMessage('chooseVideo')], ['pip-player', getMessage('pickPlayer')]]) {
         chrome.contextMenus.create({ id, title, contexts: ['action'], type: 'normal', enabled: true }, () => { void chrome.runtime.lastError; });
       }
     });

@@ -37,13 +37,17 @@
         return bar.querySelector('[data-test-id="TRACK_TITLE"],[class*="Meta_title__"],a[href*="/track/"]')?.textContent.trim()
           || navigator.mediaSession?.metadata?.title || document.title;
       },
-      metadata() {
+      metadata(loadArtwork = false) {
         const session = navigator.mediaSession?.metadata;
         const artist = bar.querySelector('[class*="Meta_artists__"],[class*="PlayerBarDesktopWithBackgroundProgressBar_artists__"]')?.textContent.trim()
           || [...bar.querySelectorAll('[data-test-id="SEPARATED_ARTIST_TITLE"],a[href*="/artist/"]')].map(node => node.textContent.trim()).join(', ');
-        const image = bar.querySelector('[data-test-id="PLAYERBAR_DESKTOP_COVER_CONTAINER"] img,[class*="PlayerBarDesktopWithBackgroundProgressBar_coverContainer__"] img');
-        const src = image?.currentSrc || image?.src;
-        return { title: this.title, artist: artist || session?.artist, artwork: src ? [{ src }] : session?.artwork || [] };
+        const metadata = { title: this.title, artist: artist || session?.artist };
+        if (loadArtwork === true) {
+          const image = bar.querySelector('[data-test-id="PLAYERBAR_DESKTOP_COVER_CONTAINER"] img,[class*="PlayerBarDesktopWithBackgroundProgressBar_coverContainer__"] img');
+          const src = image?.currentSrc || image?.src;
+          metadata.artwork = src ? [{ src }] : session?.artwork;
+        }
+        return metadata;
       },
       get currentTime() { return time()?.valueAsNumber ?? 0; },
       set currentTime(value) { setSlider(time(), value); },

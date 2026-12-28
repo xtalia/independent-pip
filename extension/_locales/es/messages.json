@@ -1,0 +1,650 @@
+{
+  "language": {
+    "message": "es"
+  },
+  "extensionDescription": {
+    "message": "Mira videos y controla la música en un reproductor flotante con controles, temas y velocidad de reproducción personalizables."
+  },
+  "general": {
+    "message": "General"
+  },
+  "appearance": {
+    "message": "Apariencia"
+  },
+  "advanced": {
+    "message": "Opciones avanzadas"
+  },
+  "interfaceLanguage": {
+    "message": "Idioma de la interfaz"
+  },
+  "browserLanguage": {
+    "message": "Automático (Chrome)"
+  },
+  "guide": {
+    "message": "Inicio rápido"
+  },
+  "guideLaunch": {
+    "message": "Reproduce un video o música y haz clic en el icono de la extensión o pulsa Alt+Shift+P. Repite la acción para cerrar PiP."
+  },
+  "guideChoose": {
+    "message": "Haz clic derecho en el icono y selecciona «Elegir un video» para elegir un reproductor o abrir un archivo local."
+  },
+  "guideCustomize": {
+    "message": "En Apariencia puedes elegir temas y reordenar los botones. El acceso adicional a sitios es opcional y se gestiona en Opciones avanzadas."
+  },
+  "dismissGuide": {
+    "message": "Entendido"
+  },
+  "permissionsTitle": {
+    "message": "Acceso opcional"
+  },
+  "searchAccess": {
+    "message": "Buscar en todas las pestañas HTTP y HTTPS"
+  },
+  "accessOn": {
+    "message": "Permitido"
+  },
+  "accessOff": {
+    "message": "No permitido"
+  },
+  "revokeAccess": {
+    "message": "Revocar acceso"
+  },
+  "searchHint": {
+    "message": "La búsqueda revisa los títulos, las direcciones y los reproductores de las pestañas. Si revocas el acceso general, también podrían desconectarse los sitios de música que dependen de él."
+  },
+  "artwork": {
+    "message": "Cargar portadas de música desde la web"
+  },
+  "artworkHint": {
+    "message": "El reproductor puede solicitar la portada a un sitio web o a su proveedor de imágenes. De lo contrario, se muestra un símbolo musical."
+  },
+  "iconAccess": {
+    "message": "Caché de iconos de Chrome"
+  },
+  "actionTitle": {
+    "message": "Abrir PiP o elegir un video"
+  },
+  "shortcutToggle": {
+    "message": "Activar o desactivar Imagen en imagen"
+  },
+  "settings": {
+    "message": "Configuración"
+  },
+  "videoTheme": {
+    "message": "Apariencia de PiP para video"
+  },
+  "musicTheme": {
+    "message": "Apariencia de PiP para música"
+  },
+  "themeStandard": {
+    "message": "Estándar"
+  },
+  "musicPlayer": {
+    "message": "Reproductor de música"
+  },
+  "sessionTitle": {
+    "message": "Música · Media Session (experimental)"
+  },
+  "sessionSite": {
+    "message": "Sitio del reproductor de música"
+  },
+  "sessionHint": {
+    "message": "Con tu permiso, la extensión se conecta a los controles multimedia del sitio al cargar la página. Introduce una dirección HTTPS. El acceso abarca todo el host, pero no sus subdominios."
+  },
+  "sessionAdd": {
+    "message": "Activar"
+  },
+  "sessionRemove": {
+    "message": "Desactivar"
+  },
+  "sessionInvalidSite": {
+    "message": "Introduce un solo sitio HTTPS sin comodines ni credenciales."
+  },
+  "sessionReload": {
+    "message": "Activado. Recarga la pestaña del sitio para conectar el reproductor."
+  },
+  "sessionDenied": {
+    "message": "No se concedió acceso al sitio. Media Session está desactivado."
+  },
+  "settingsTitle": {
+    "message": "Independent PiP — Configuración"
+  },
+  "settingsProfile": {
+    "message": "Los cambios solo se guardan en este perfil de Chrome."
+  },
+  "launch": {
+    "message": "Inicio"
+  },
+  "waitForVideo": {
+    "message": "Esperar a que se cargue el video"
+  },
+  "waitForVideoHint": {
+    "message": "En el inicio rápido, se esperan hasta 2 segundos. Si no comienza la reproducción, se abre la lista de videos."
+  },
+  "directToolbar": {
+    "message": "Abrir PiP directamente desde el icono de la barra de herramientas"
+  },
+  "directToolbarHint": {
+    "message": "Si solo se está reproduciendo un video, se abre PiP. Desactiva esta opción para ver siempre la lista."
+  },
+  "legacyShortcut": {
+    "message": "Tras la actualización, el atajo anterior sigue activando el icono de la barra de herramientas. Si el icono abre la lista, asigna el atajo a «Activar o desactivar Imagen en imagen» en chrome://extensions/shortcuts."
+  },
+  "interface": {
+    "message": "Interfaz"
+  },
+  "cachedFavicons": {
+    "message": "Iconos de sitios de la caché de Chrome"
+  },
+  "loadFavicons": {
+    "message": "Cargar iconos desde los sitios web"
+  },
+  "loadFaviconsHint": {
+    "message": "Funciona sin acceso a la caché de Chrome. Chrome puede conectarse al sitio o a su CDN."
+  },
+  "autoHide": {
+    "message": "Ocultar controles automáticamente"
+  },
+  "autoHideHint": {
+    "message": "Tras 3 segundos de inactividad durante la reproducción."
+  },
+  "layoutTitle": {
+    "message": "Controles de PiP"
+  },
+  "layoutHint": {
+    "message": "Arrastra las filas o usa las flechas para reordenar los controles. Usa los interruptores para mostrarlos u ocultarlos. El tiempo siempre está visible. Los controles de pista dependen del reproductor del sitio."
+  },
+  "headerLayout": {
+    "message": "Controles de la ventana"
+  },
+  "moveUp": {
+    "message": "Subir"
+  },
+  "moveDown": {
+    "message": "Bajar"
+  },
+  "timeLabel": {
+    "message": "Tiempo"
+  },
+  "playPause": {
+    "message": "Reproducir / pausar"
+  },
+  "previousTrack": {
+    "message": "Pista anterior"
+  },
+  "nextTrack": {
+    "message": "Pista siguiente"
+  },
+  "sourceOverlay": {
+    "message": "Superposición en la página de origen"
+  },
+  "sourceOverlayHint": {
+    "message": "Cubre el video sin interrumpir la reproducción ni el audio."
+  },
+  "speeds": {
+    "message": "Velocidades de reproducción"
+  },
+  "speedList": {
+    "message": "Lista de velocidades"
+  },
+  "speedPresets": {
+    "message": "Predefinidas"
+  },
+  "speedAdvanced": {
+    "message": "Avanzada"
+  },
+  "customSpeedSummary": {
+    "message": "Incremento y velocidades personalizadas"
+  },
+  "speedStep": {
+    "message": "Incremento de la lista avanzada"
+  },
+  "customSpeeds": {
+    "message": "Velocidades personalizadas"
+  },
+  "customSpeedsHint": {
+    "message": "De 0,25× a 4×. Separa los valores con espacios o puntos y coma. Se admiten comas decimales. Máximo 64 valores."
+  },
+  "resetSettings": {
+    "message": "Restablecer configuración"
+  },
+  "repository": {
+    "message": "Repositorio de GitHub"
+  },
+  "chooseVideo": {
+    "message": "Elegir un video"
+  },
+  "pickPlayer": {
+    "message": "Elegir un reproductor en la página"
+  },
+  "pickPlayerHint": {
+    "message": "Haz clic en un video · Esc para cancelar"
+  },
+  "pickPlayerEmpty": {
+    "message": "No hay videos disponibles en esta página · Esc para salir"
+  },
+  "startVideo": {
+    "message": "Ir a la pestaña e iniciar en PiP"
+  },
+  "pickerTitle": {
+    "message": "Elegir un video — Independent PiP"
+  },
+  "pickerIntro": {
+    "message": "Elige un video o música para reproducir en primer plano."
+  },
+  "refreshList": {
+    "message": "Actualizar lista"
+  },
+  "localVideo": {
+    "message": "Archivo local de video o audio"
+  },
+  "chooseFile": {
+    "message": "Elegir archivo"
+  },
+  "changeFile": {
+    "message": "Elegir otro archivo"
+  },
+  "chooseFileHint": {
+    "message": "O arrastra aquí un archivo de video o audio."
+  },
+  "fileNextStep": {
+    "message": "Tras elegir un archivo, pulsa ▶ en el reproductor o «Abrir en PiP» para verlo sobre las demás ventanas."
+  },
+  "resizeHint": {
+    "message": "Arrastra la esquina inferior derecha para cambiar el tamaño del reproductor."
+  },
+  "resetPlayerSize": {
+    "message": "Restablecer tamaño"
+  },
+  "dropFile": {
+    "message": "Suelta el archivo para abrirlo."
+  },
+  "openInPiP": {
+    "message": "Abrir en PiP"
+  },
+  "keepPickerOpen": {
+    "message": "Mantén abierta esta pestaña durante la reproducción en PiP."
+  },
+  "availableVideos": {
+    "message": "Videos disponibles"
+  },
+  "accessHint": {
+    "message": "El acceso HTTP/HTTPS solo se usa para buscar videos en otras pestañas."
+  },
+  "grantAccess": {
+    "message": "Permitir búsquedas en otras pestañas"
+  },
+  "fileHint": {
+    "message": "Puedes arrastrar un archivo de video o audio a esta pestaña."
+  },
+  "openFile": {
+    "message": "Abrir archivo"
+  },
+  "tabChangedDuringList": {
+    "message": "La pestaña cambió durante la búsqueda"
+  },
+  "tabScanTimeout": {
+    "message": "La pestaña no respondió a tiempo"
+  },
+  "tabUnavailable": {
+    "message": "La pestaña no está disponible"
+  },
+  "chooseForPiP": {
+    "message": "Elegir un video para Imagen en imagen"
+  },
+  "tabGoneRefresh": {
+    "message": "La pestaña ya no está disponible. Actualiza la lista."
+  },
+  "alreadyOpening": {
+    "message": "La ventana ya se está abriendo. Vuelve a intentarlo."
+  },
+  "pageChangedRefresh": {
+    "message": "La página cambió. Actualiza la lista de videos."
+  },
+  "frameGoneRefresh": {
+    "message": "El video insertado ya no está disponible. Actualiza la lista de videos."
+  },
+  "openFailedOnPage": {
+    "message": "No se pudo abrir PiP en esta página."
+  },
+  "actionOpen": {
+    "message": "Elegir un video · Alt+Shift+P para abrir PiP"
+  },
+  "actionCloseEmbedded": {
+    "message": "PiP nativo para video insertado · Alt+Shift+P para cerrar"
+  },
+  "actionCloseNative": {
+    "message": "PiP nativo: captura no disponible · Alt+Shift+P para cerrar"
+  },
+  "actionClose": {
+    "message": "Elegir un video · Alt+Shift+P para cerrar PiP"
+  },
+  "bindingInvalid": {
+    "message": "Esta ventana PiP ya no está vinculada"
+  },
+  "invalidCommandSource": {
+    "message": "Origen del comando no válido"
+  },
+  "notOpenedByExtension": {
+    "message": "La extensión no abrió esta ventana"
+  },
+  "ambiguousWindow": {
+    "message": "No se pudo identificar la ventana PiP. Muévela desde el marco de la ventana de Chrome."
+  },
+  "commandForClosedWindow": {
+    "message": "El comando corresponde a una ventana PiP que ya se cerró"
+  },
+  "invalidGesture": {
+    "message": "Gesto de arrastre no válido"
+  },
+  "gestureEnded": {
+    "message": "El gesto de arrastre ya terminó"
+  },
+  "invalidPositionSequence": {
+    "message": "Posición o secuencia no válida"
+  },
+  "positionOutOfRange": {
+    "message": "Posición fuera de rango"
+  },
+  "unknownCommand": {
+    "message": "Comando desconocido"
+  },
+  "closePiP": {
+    "message": "Cerrar PiP"
+  },
+  "oneFileAtATime": {
+    "message": "Elige un solo archivo a la vez."
+  },
+  "waitForPiP": {
+    "message": "Espera a que se abra PiP y vuelve a intentarlo."
+  },
+  "saved": {
+    "message": "Guardado"
+  },
+  "faviconPermissionDenied": {
+    "message": "No se concedió acceso a los iconos de los sitios"
+  },
+  "tooManyCustomSpeeds": {
+    "message": "Introduce un máximo de 64 valores"
+  },
+  "invalidSpeedStep": {
+    "message": "Elige un incremento válido"
+  },
+  "settingsReset": {
+    "message": "Configuración restablecida"
+  },
+  "listTimeout": {
+    "message": "Se agotó el tiempo de búsqueda. Haz clic en «Actualizar lista»."
+  },
+  "listChannelClosed": {
+    "message": "Se perdió la conexión con la extensión. Haz clic en «Actualizar lista». Si la extensión acaba de actualizarse, cierra el selector y vuelve a abrirlo."
+  },
+  "selectionChannelClosed": {
+    "message": "Se perdió la respuesta. Revisa la ventana PiP y actualiza la lista. No se repitió la solicitud."
+  },
+  "activeTabUnknown": {
+    "message": "No se pudo identificar la pestaña actual."
+  },
+  "pipBlocked": {
+    "message": "El sitio o el navegador no permite abrir este video en PiP."
+  },
+  "mediaError": {
+    "message": "No se pudo cargar o reproducir el video."
+  },
+  "audioNotReady": {
+    "message": "El audio aún no se ha cargado. Abriremos la pestaña e intentaremos iniciar el reproductor."
+  },
+  "numberedAudio": {
+    "message": "Audio $1"
+  },
+  "videoNotReady": {
+    "message": "Este video aún no está listo. Cambiaremos de pestaña e intentaremos iniciarlo en PiP. Si el sitio requiere que interactúes, inicia el video en la página."
+  },
+  "inaccessibleFrame": {
+    "message": "No se pudieron comprobar algunos reproductores insertados. Intenta abrir el reproductor en su propia página."
+  },
+  "unscannedTab": {
+    "message": "No se pudo comprobar esta pestaña."
+  },
+  "goToTab": {
+    "message": "Ir a la pestaña"
+  },
+  "goToTabFailed": {
+    "message": "No se pudo cambiar a la pestaña."
+  },
+  "nativePiP": {
+    "message": "PiP nativo"
+  },
+  "playing": {
+    "message": "En reproducción"
+  },
+  "notReady": {
+    "message": "Aún no disponible"
+  },
+  "paused": {
+    "message": "En pausa"
+  },
+  "openingPiP": {
+    "message": "Abriendo PiP…"
+  },
+  "selectFailed": {
+    "message": "No se pudo abrir el video. Actualiza la lista."
+  },
+  "currentTab": {
+    "message": "Pestaña actual"
+  },
+  "tab": {
+    "message": "Pestaña"
+  },
+  "noVideosOnTab": {
+    "message": "No hay video ni audio HTML5 disponible en esta pestaña."
+  },
+  "findingVideos": {
+    "message": "Buscando videos…"
+  },
+  "listFailed": {
+    "message": "No se pudo obtener la lista de videos."
+  },
+  "pausedVideoHint": {
+    "message": "Seleccionar un video en pausa no iniciará la reproducción."
+  },
+  "noVideos": {
+    "message": "No se encontró video ni audio HTML5 disponible."
+  },
+  "partialList": {
+    "message": "Algunas pestañas no respondieron o no se pudieron comprobar. Puedes volver a intentarlo."
+  },
+  "accessDenied": {
+    "message": "No se concedió el acceso. Aún puedes elegir videos en la pestaña actual o volver a solicitar acceso."
+  },
+  "pipWindowUnavailable": {
+    "message": "La ventana PiP no está disponible"
+  },
+  "videoGone": {
+    "message": "El video ya no está disponible. Actualiza la lista y vuelve a elegir."
+  },
+  "overlayPlaying": {
+    "message": "El video se está reproduciendo en PiP"
+  },
+  "returnToPage": {
+    "message": "Volver a la página"
+  },
+  "returnToTab": {
+    "message": "Volver a la pestaña"
+  },
+  "closeWindow": {
+    "message": "Cerrar ventana"
+  },
+  "videoPosition": {
+    "message": "Posición del video"
+  },
+  "skipBack": {
+    "message": "Retroceder 10 segundos"
+  },
+  "skipForward": {
+    "message": "Avanzar 10 segundos"
+  },
+  "volume": {
+    "message": "Volumen"
+  },
+  "playbackSpeed": {
+    "message": "Velocidad de reproducción"
+  },
+  "exactSpeedLabel": {
+    "message": "Velocidad exacta de 0,25 a 4"
+  },
+  "exactSpeedHint": {
+    "message": "Velocidad exacta de 0,25 a 4×; pulsa Enter para aplicar"
+  },
+  "applyExactSpeed": {
+    "message": "Aplicar velocidad exacta"
+  },
+  "customSpeed": {
+    "message": "Personalizada"
+  },
+  "speedSliderHint": {
+    "message": "Arrastra o gira la rueda del ratón · Incrementos de 0,05×"
+  },
+  "fpsLimit": {
+    "message": "Límite de FPS"
+  },
+  "fpsCurrent": {
+    "message": "Ahora: $1 FPS"
+  },
+  "fpsAuto": {
+    "message": "Automático · sin límite"
+  },
+  "fpsScreen": {
+    "message": "Frecuencia de actualización de la pantalla"
+  },
+  "fpsFailed": {
+    "message": "No se pudieron limitar los FPS. Se activó el modo automático."
+  },
+  "pipMenu": {
+    "message": "Menú: FPS y configuración"
+  },
+  "moreVideoSettings": {
+    "message": "Más opciones de video"
+  },
+  "pipSettings": {
+    "message": "⚙ Configuración"
+  },
+  "openExtensionSettings": {
+    "message": "Abrir la configuración de la extensión"
+  },
+  "previewLabel": {
+    "message": "Haz clic para pausar o reanudar"
+  },
+  "videoNoLongerAllowed": {
+    "message": "El video ya no está disponible: el sitio o el navegador bloqueó PiP."
+  },
+  "localPiPFailed": {
+    "message": "Chrome no pudo abrir este archivo en PiP mejorado."
+  },
+  "pipPolicyBlocked": {
+    "message": "La política del navegador o de la página bloquea Imagen en imagen."
+  },
+  "play": {
+    "message": "Reproducir"
+  },
+  "pause": {
+    "message": "Pausar"
+  },
+  "unmute": {
+    "message": "Activar sonido"
+  },
+  "mute": {
+    "message": "Silenciar"
+  },
+  "openSettingsFailed": {
+    "message": "No se pudo abrir la configuración"
+  },
+  "windowNotDraggable": {
+    "message": "No se puede arrastrar esta ventana PiP"
+  },
+  "dragClickHint": {
+    "message": "Haz clic para pausar; mantén pulsado y arrastra para mover la ventana"
+  },
+  "dragScreenBoundary": {
+    "message": "Chrome exige que al menos la mitad de la ventana PiP permanezca en pantalla."
+  },
+  "moveNativeFrame": {
+    "message": "Mueve la ventana desde el marco de Chrome"
+  },
+  "invalidRate": {
+    "message": "La velocidad debe ser un número entre 0,25 y 4, por ejemplo, 1,234"
+  },
+  "openingFile": {
+    "message": "Abriendo $value$…",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "filePlaybackFailed": {
+    "message": "Chrome no pudo reproducir «$value$». Revisa el formato y el códec o comprueba si el archivo está dañado.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorDetail": {
+    "message": "Error: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsReadError": {
+    "message": "No se pudo leer la configuración: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "goToNamedTab": {
+    "message": "Ir a la pestaña: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "numberedVideo": {
+    "message": "Video $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "videoCount": {
+    "message": "Videos: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "dragError": {
+    "message": "Al mover la ventana: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsNotRead": {
+    "message": "No se pudo leer la configuración: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  }
+}

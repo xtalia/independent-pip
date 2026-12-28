@@ -95,6 +95,26 @@ for name in dir(base.ExtensionTests):
         setattr(ConsentCase, name, None)
 
 
+class AccessSettingsTests(ConsentCase):
+    granted_sites = ['http://*/*', 'https://*/*']
+
+    def test_settings_revoke_search_and_icon_access_independently(self):
+        target = rpc(self.browser, [{'method': 'Target.createTarget', 'params': {
+            'url': f'chrome-extension://{self.extension_id}/options.html'}}])[0]['result']['targetId']
+        self.extra_targets.append(target)
+        options = next(t for t in fetch(f'http://127.0.0.1:{PORT}/json/list') if t['id'] == target)
+        wait_for(options, 'document.querySelector("#prefs-form")?.dataset.ready==="true"')
+        self.click_at(options, '#show-favicons')
+        wait_for(options, 'document.querySelector("#show-favicons").checked')
+        self.click_at(options, '#revoke-favicon')
+        wait_for(options, 'chrome.permissions.contains({permissions:["favicon"]}).then(granted=>!granted)')
+        wait_for(options, '!document.querySelector("#show-favicons").checked')
+        self.assertTrue(evaluate(options, 'chrome.permissions.contains({origins:["http://*/*","https://*/*"]})'))
+        self.click_at(options, '#revoke-search')
+        wait_for(options, 'chrome.permissions.getAll().then(p=>!p.origins.length)')
+        self.assertTrue(evaluate(self.page, '!originalNode.paused'))
+
+
 class SessionTests(ConsentCase):
     granted_sites = ['http://127.0.0.1/*', 'http://localhost/*']
 
@@ -388,6 +408,7 @@ class V13GrantedTests(V13Tests):
             time.sleep(.1)
         self.assertFalse(any(t['id']==picker['id'] for t in fetch(f'http://127.0.0.1:{PORT}/json/list')))
         self.assertTrue(evaluate(self.page, 'document.pictureInPictureElement===originalNode'))
+
 
     def test_59_revoking_access_removes_remote_and_embedded_videos(self):
         remote = self.other_video('permission-source')

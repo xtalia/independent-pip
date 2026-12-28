@@ -1,7 +1,7 @@
 // The source page keeps the only decoder and audio output. This card is just a remote.
 (() => {
   'use strict';
-  const standard = `
+  const cardLayout = `
       body{display:flex;flex-direction:column;background:#292b2e;color:#f5f6f7;--inset:clamp(10px,4vw,20px)}
       #pip-header,#pip-viewport,#pip-controls{position:relative;inset:auto;background:none;padding-inline:var(--inset)}
       #pip-header{order:-1;height:34px;flex:none;color:#ccd1d9}#pip-title{font:13px system-ui}
@@ -11,9 +11,12 @@
       #pip-artwork{width:100%;height:100%;object-fit:cover;pointer-events:none;min-width:0;min-height:0}
       #pip-info{min-width:0;display:grid;gap:5px}#pip-info>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       #pip-track-title{font-size:clamp(15px,4vw,19px)}#pip-artist{font-size:15px;color:#cbd1d9}
+      #pip-controls{flex:none;padding-block:6px;gap:2px;grid-template-columns:minmax(0,1fr)}#pip-timeline{display:flex;align-items:center;gap:6px}
+      @media(max-height:115px){#pip-header{display:none}}
+    `;
+  const standard = cardLayout + `
       #pip-viewport>#pip-play{background:#005885;border-radius:50%;width:clamp(38px,12vw,60px);height:auto;aspect-ratio:1;font-size:23px}
       #pip-viewport>#pip-play:hover{background:#0873a5}
-      #pip-controls{flex:none;padding-block:6px;gap:2px;grid-template-columns:minmax(0,1fr)}#pip-timeline{display:flex;align-items:center;gap:6px}
       .pip-group{flex:1 1 auto}.pip-row{justify-content:space-between}
       #pip-seek:disabled{opacity:.42;cursor:default}
       #pip-time,#pip-rate{font-size:13px;color:#d4d8df}#pip-seek::-webkit-slider-runnable-track{background:linear-gradient(to right,#add6ff var(--progress,0%),#55595e var(--progress,0%))}
@@ -25,7 +28,14 @@
       #pip-forward::after{transform:translateX(4px) scaleX(-1)}
       @media(max-height:165px){#pip-header{height:27px}#pip-controls{padding-block:2px;gap:0}#pip-viewport{padding-block:0}#pip-info{gap:0}#pip-artist{font-size:12px}#pip-track-title{font-size:14px}}
       @media(max-height:135px){#pip-header{height:23px}#pip-header button{height:21px}#pip-controls button,#pip-time,#pip-rate{height:25px}#pip-viewport{gap:8px}#pip-music{gap:8px}}
-      @media(max-height:115px){#pip-header{display:none}}
+    `;
+  const mpc = cardLayout + `
+      #pip-viewport{background:#101010;box-shadow:inset 0 0 0 1px #000;padding:6px 10px}
+      #pip-cover{border-radius:0;background:#26344a;color:#cbe1ff;font-size:clamp(14px,14vh,32px)}
+      #pip-info{gap:2px;font-family:Tahoma,sans-serif}
+      #pip-track-title{font-size:clamp(14px,4vw,18px)}
+      #pip-artist{font-size:13px;color:#b1cef0}
+      @media(max-height:135px){#pip-artist{display:none}#pip-viewport{padding-block:2px}}
     `;
   const winamp = `
       body{display:flex;flex-direction:column;padding:4px;background:var(--case);box-shadow:var(--bevel)}
@@ -55,7 +65,7 @@
       @media(max-height:117px){#pip-artist{display:none}}
       @media(max-height:100px){#pip-header{display:none}}
     `;
-  const styles = Object.freeze({ standard, winamp });
+  const styles = Object.freeze({ standard, winamp, mpc });
   const create = (doc, make) => {
     const card = make('div', 'pip-music');
     const cover = make('div', 'pip-cover');
@@ -65,7 +75,11 @@
     image.alt = '';
     image.hidden = true;
     image.referrerPolicy = 'no-referrer';
-    image.onload = () => { image.hidden = false; note.hidden = true; };
+    image.onload = () => {
+      if (!artwork) return;
+      image.hidden = false;
+      note.hidden = true;
+    };
     image.onerror = () => { image.hidden = true; note.hidden = false; };
     cover.append(note, image);
     const info = make('div', 'pip-info');
@@ -74,13 +88,15 @@
     info.append(title, artist);
     card.append(cover, info);
     let artwork;
-    const update = (source, metadata = source.ownerDocument.defaultView.navigator.mediaSession?.metadata) => {
+    const update = (source, metadata = source.ownerDocument.defaultView.navigator.mediaSession?.metadata, loadArtwork = false) => {
       const page = source.ownerDocument;
       const name = metadata?.title || source.getAttribute('aria-label') || source.title || page.title;
       const byline = metadata?.artist || metadata?.album || (name !== page.title ? page.title : '');
       if (title.textContent !== name) title.title = title.textContent = name;
       if (artist.textContent !== byline) artist.title = artist.textContent = byline;
-      const url = metadata?.artwork.find(item => /^(?:https?:|blob:|data:image\/)/i.test(item.src))?.src;
+      const url = loadArtwork === true
+        ? metadata?.artwork?.find(item => globalThis.IndependentPiPSettings.allowedImage(item.src))?.src
+        : undefined;
       if (url !== artwork) {
         artwork = url;
         image.hidden = true;

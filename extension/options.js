@@ -1,6 +1,39 @@
 'use strict';
 (async () => {
+  const i18n = globalThis.IndependentPiPI18n;
+  const { getMessage } = i18n;
   const settings = globalThis.IndependentPiPSettings;
+  const form = document.querySelector('#prefs-form');
+  const language = document.querySelector('#ui-language');
+  const guide = document.querySelector('#guide');
+  guide.open = new URLSearchParams(location.search).get('welcome') === '1';
+  guide.addEventListener('toggle', () => {
+    if (guide.open) return;
+    const url = new URL(location.href);
+    if (url.searchParams.has('welcome')) {
+      url.searchParams.delete('welcome');
+      history.replaceState(null, '', url);
+    }
+  });
+  document.querySelector('#dismiss-guide').addEventListener('click', () => {
+    guide.open = false;
+    guide.querySelector('summary').focus();
+  });
+
+  const links = [...document.querySelectorAll('nav a')];
+  const sections = links.map(link => document.querySelector(link.hash));
+  let activeLink;
+  const highlightSection = () => {
+    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+    const index = atEnd ? sections.length - 1 : sections.findLastIndex(section => section.getBoundingClientRect().top <= 48);
+    const link = links[Math.max(0, index)];
+    if (link === activeLink) return;
+    activeLink?.removeAttribute('aria-current');
+    link.setAttribute('aria-current', 'location');
+    activeLink = link;
+  };
+  document.addEventListener('scroll', highlightSection);
+  window.addEventListener('resize', highlightSection);
   const controls = {
     speedMode: document.querySelector('#speed-mode'),
     speedStep: document.querySelector('#speed-step'),
@@ -12,30 +45,56 @@
     directToolbar: document.querySelector('#direct-toolbar'),
     showFavicons: document.querySelector('#show-favicons'),
     loadFavicons: document.querySelector('#load-favicons'),
+    loadArtwork: document.querySelector('#load-artwork'),
   };
   const { customRates: custom, showFavicons } = controls;
   const fields = new Map(Object.entries(controls).map(([field, control]) => [control, field]));
-  const form = document.querySelector('#prefs-form');
   const status = document.querySelector('#prefs-status');
+  const messages = new Map();
+  let hideStatus;
+  const report = (element, key, detail) => {
+    // Validation errors have message keys; Chrome API errors supply their own text.
+    const translate = () => {
+      const value = typeof detail === 'string' ? getMessage(detail) : detail?.message;
+      element.textContent = key ? getMessage(key, value) : '';
+    };
+    messages.set(element, translate);
+    translate();
+    if (element === status) {
+      clearTimeout(hideStatus);
+      status.classList.add('recent');
+      hideStatus = setTimeout(() => status.classList.remove('recent'), 5000);
+    }
+  };
+  try { await i18n.ready; }
+  catch (error) { report(status, 'settingsReadError', error); return; }
+  language.value = i18n.language;
   const choice = document.querySelector('#theme-choice').content.firstElementChild;
+  const themes = { standard: getMessage('themeStandard'), winamp: 'Winamp', mpc: 'Media Player Classic' };
+  const previews = [];
   for (const group of form.querySelectorAll('.themes')) {
     const field = group.dataset.field;
     const music = field === 'musicTheme';
-    for (const value of ['standard', 'winamp']) {
+    for (const [value, name] of Object.entries(themes)) {
       const label = choice.cloneNode(true);
       const radio = label.querySelector('input');
       radio.name = field;
       radio.value = value;
       fields.set(radio, field);
       const frame = label.querySelector('iframe');
-      frame.title = label.querySelector('span').textContent = value === 'winamp' ? 'Winamp' : chrome.i18n.getMessage('themeStandard');
+      frame.title = label.querySelector('span').textContent = name;
       group.append(label);
       // Render actual controls over a local still, without attaching playback.
       const doc = frame.contentDocument;
       const view = IndependentPiPView.create({ document: doc, music, title: 'Independent PiP' });
+      previews.push({ view, frame, music });
+      if (value === 'standard') {
+        label.querySelector('span').dataset.i18n = 'themeStandard';
+        frame.dataset.i18nTitle = 'themeStandard';
+      }
       view.layout({ ...settings.defaults, [field]: value }, { previous: music, next: music });
       if (music) {
-        view.updateMusic(doc.body, { title: 'Independent PiP', artist: chrome.i18n.getMessage('musicPlayer'), artwork: [] });
+        view.updateMusic(doc.body, { title: 'Independent PiP', artist: getMessage('musicPlayer'), artwork: [] });
         view.timeLabel.dataset.volume = '65%';
         view.timeLabel.style.setProperty('--volume', '65%');
       } else {
@@ -48,6 +107,8 @@
       }
       view.populateRates([1], 1);
       view.timeLabel.textContent = '1:24 / 3:30';
+      view.timeLabel.dataset.state = getMessage('playing');
+      view.mute.style.setProperty('--volume', '65%');
       view.seek.max = '210';
       view.seek.value = '84';
       view.seek.style.setProperty('--progress', '40%');
@@ -66,6 +127,8 @@
   const withSettingsLock = (work) => navigator.locks.request(settings.key, work);
   let revision = 0;
   let faviconRequest;
+  let faviconAllowed = false;
+  let faviconEnabled;
   let customDraft = false;
   let customBaseline;
   let customError = '';
@@ -88,10 +151,11 @@
   };
   const render = (prefs) => {
     renderLayout(prefs);
+    faviconEnabled = prefs.showFavicons;
     for (const [field, control] of Object.entries(controls)) {
       if (field === 'customRates' && customDraft || field === 'showFavicons' && faviconRequest) continue;
       if (control.type === 'checkbox') {
-        control.checked = prefs[field];
+        control.checked = prefs[field] && (control !== showFavicons || faviconAllowed);
       } else {
         const value = field === 'customRates' ? prefs[field].join('; ') : String(prefs[field]);
         if (field === 'customRates') customBaseline = value;
@@ -99,8 +163,7 @@
       }
     }
   };
-  const errorDetail = (error) => chrome.i18n.getMessage('errorDetail', String(error.message || error));
-  const save = async (change, message = chrome.i18n.getMessage('saved'), reset = false) => {
+  const save = async (change, message = 'saved', reset = false) => {
     const current = ++revision;
     try {
       await withSettingsLock(async () => {
@@ -109,7 +172,7 @@
         const baseline = reset ? settings.defaults : await settings.read();
         const patch = typeof change === 'function' ? change(baseline) : change;
         const prefs = reset ? settings.defaults : settings.normalize({ ...baseline, ...patch });
-        // The network opt-in stays separate and is written only on explicit change or reset.
+        // Direct favicon loading has a separate storage key.
         const onlyNetworkIcons = !reset && Object.hasOwn(patch, 'loadFavicons');
         const onlyFps = !reset && Object.hasOwn(patch, 'fpsLimit');
         if (reset || onlyFps) updates[settings.fpsKey] = prefs.fpsLimit;
@@ -121,13 +184,67 @@
         await chrome.storage.local.set(updates);
         if (revision === current) {
           render(prefs);
-          status.textContent = customError || message;
+          if (customError) report(status, 'errorDetail', customError);
+          else report(status, message);
         }
       });
     } catch (error) {
-      if (revision === current) status.textContent = errorDetail(error);
+      if (revision === current) report(status, 'errorDetail', error);
     }
   };
+
+  const searchAccess = document.querySelector('#search-access');
+  const faviconAccess = document.querySelector('#favicon-access');
+  const revokeSearch = document.querySelector('#revoke-search');
+  const revokeFavicon = document.querySelector('#revoke-favicon');
+  const allHosts = ['http://*/*', 'https://*/*'];
+  let searchOrigins = [];
+  const renderAccess = () => {
+    const permissionLabel = allowed => getMessage(allowed ? 'accessOn' : 'accessOff');
+    const both = searchOrigins.length === allHosts.length;
+    searchAccess.dataset.allowed = both;
+    searchAccess.textContent = searchOrigins.length && !both
+      ? allHosts.map(origin => `${origin.split(':')[0].toUpperCase()}: ${permissionLabel(searchOrigins.includes(origin))}`).join(' · ')
+      : permissionLabel(both);
+    faviconAccess.dataset.allowed = faviconAllowed;
+    faviconAccess.textContent = permissionLabel(faviconAllowed);
+    revokeSearch.disabled = !searchOrigins.length;
+    revokeFavicon.disabled = !faviconAllowed;
+  };
+  const refreshAccess = async () => {
+    const { origins, permissions } = await chrome.permissions.getAll();
+    searchOrigins = allHosts.filter(origin => origins.includes(origin));
+    faviconAllowed = permissions.includes('favicon');
+    if (!faviconRequest) showFavicons.checked = faviconEnabled && faviconAllowed;
+    renderAccess();
+  };
+  const accessChanged = () => refreshAccess().catch(error => report(status, 'errorDetail', error));
+  chrome.permissions.onAdded.addListener(accessChanged);
+  chrome.permissions.onRemoved.addListener(accessChanged);
+  revokeSearch.addEventListener('click', async () => {
+    revokeSearch.disabled = true;
+    try {
+      // Only remove the wildcard grants, not separately granted Media Session sites.
+      if (!await chrome.permissions.remove({ origins: searchOrigins })) await accessChanged();
+    } catch (error) {
+      renderAccess();
+      report(status, 'errorDetail', error);
+    }
+  });
+  revokeFavicon.addEventListener('click', async () => {
+    revokeFavicon.disabled = true;
+    try {
+      if (await chrome.permissions.remove({ permissions: ['favicon'] })) {
+        faviconRequest = undefined;
+        faviconAllowed = false;
+        await save({ showFavicons: false });
+      } else await accessChanged();
+    } catch (error) {
+      renderAccess();
+      report(status, 'errorDetail', error);
+    }
+  });
+
   const sites = globalThis.IndependentPiPSites;
   const siteList = document.querySelector('#session-sites');
   const siteInput = document.querySelector('#session-site');
@@ -146,29 +263,31 @@
       row.className = 'row';
       const remove = document.createElement('button');
       remove.type = 'button';
-      remove.textContent = chrome.i18n.getMessage('sessionRemove');
+      remove.dataset.i18n = 'sessionRemove';
+      remove.textContent = getMessage('sessionRemove');
       row.append(match.slice(0, -2), remove);
       remove.addEventListener('click', async () => {
         try {
           await disableSites([match]);
-          notice.textContent = chrome.i18n.getMessage('saved');
-        } catch (error) { notice.textContent = errorDetail(error); }
+          report(notice, 'saved');
+        } catch (error) { report(notice, 'errorDetail', error); }
       });
       return row;
     }));
   }
   enable.addEventListener('click', async () => {
     enable.disabled = true;
+    let match;
     try {
-      const match = sites.pattern(siteInput.value);
+      match = sites.pattern(siteInput.value);
       const access = { origins: [match] };
       if (!await chrome.permissions.contains(access) && !await chrome.permissions.request(access)) {
-        notice.textContent = chrome.i18n.getMessage('sessionDenied');
+        report(notice, 'sessionDenied');
         return;
       }
       const active = await sites.change(current => [...new Set([...current, match])]);
-      notice.textContent = chrome.i18n.getMessage(active.includes(match) ? 'sessionReload' : 'sessionDenied');
-    } catch (error) { notice.textContent = errorDetail(error); }
+      report(notice, active.includes(match) ? 'sessionReload' : 'sessionDenied');
+    } catch (error) { report(notice, 'errorDetail', match ? error : 'sessionInvalidSite'); }
     finally { enable.disabled = false; }
   });
   siteInput.addEventListener('keydown', event => {
@@ -227,8 +346,6 @@
     for (const id of settings.defaults[field]) {
       const row = template.cloneNode(true);
       row.dataset.buttonId = id;
-      const label = chrome.i18n.getMessage(labelKeys[id]);
-      row.querySelector('span').textContent = label;
       const toggle = row.querySelector('input');
       toggle.disabled = id === 'time';
       toggle.addEventListener('change', () => {
@@ -239,8 +356,6 @@
       });
       const [up, down] = row.querySelectorAll('button');
       for (const button of [up, down]) {
-        button.title = `${chrome.i18n.getMessage(button === up ? 'moveUp' : 'moveDown')}: ${label}`;
-        button.setAttribute('aria-label', button.title);
         button.addEventListener('click', () => save(prefs => {
           const order = [...prefs[field]];
           const from = order.indexOf(id);
@@ -252,6 +367,41 @@
       rows.set(id, { row, toggle, up, down });
     }
   }
+  const translateRows = () => {
+    for (const [id, { row, up, down }] of rows) {
+      const label = getMessage(labelKeys[id]);
+      row.querySelector('span').textContent = label;
+      for (const button of [up, down]) {
+        button.title = `${getMessage(button === up ? 'moveUp' : 'moveDown')}: ${label}`;
+        button.setAttribute('aria-label', button.title);
+      }
+    }
+  };
+  translateRows();
+  i18n.subscribe(() => {
+    language.value = i18n.language;
+    translateRows();
+    renderAccess();
+    for (const translate of messages.values()) translate();
+    for (const { view, frame, music } of previews) {
+      view.localize();
+      view.timeLabel.dataset.state = getMessage('playing');
+      if (music) {
+        view.updateMusic(frame.contentDocument.body, { title: 'Independent PiP', artist: getMessage('musicPlayer'), artwork: [] });
+      }
+    }
+    highlightSection();
+  });
+  language.addEventListener('change', async () => {
+    language.disabled = true;
+    try {
+      await i18n.setLanguage(language.value);
+      if (!customError) report(status, 'saved');
+    } catch (error) {
+      language.value = i18n.language;
+      report(status, 'errorDetail', error);
+    } finally { language.disabled = false; }
+  });
   const refresh = () => {
     const current = revision;
     withSettingsLock(async () => {
@@ -259,7 +409,7 @@
       const prefs = await settings.read();
       if (revision === current) render(prefs);
     }).catch(error => {
-      if (revision === current) status.textContent = customError || errorDetail(error);
+      if (revision === current) report(status, 'errorDetail', customError || error);
     });
   };
   form.addEventListener('submit', event => event.preventDefault());
@@ -267,7 +417,7 @@
     const wasDraft = customDraft;
     customDraft = custom.value !== customBaseline;
     if (!customDraft && customError) {
-      if (status.textContent === customError) status.textContent = '';
+      report(status, '');
       customError = '';
     }
     if (wasDraft && !customDraft) refresh();
@@ -285,13 +435,15 @@
           request.then(granted => {
             if (faviconRequest !== request) return;
             faviconRequest = undefined;
+            faviconAllowed = granted;
+            renderAccess();
             control.checked = granted;
-            save({ showFavicons: granted }, chrome.i18n.getMessage(granted ? 'saved' : 'faviconPermissionDenied'));
+            save({ showFavicons: granted }, granted ? 'saved' : 'faviconPermissionDenied');
           }, error => {
             if (faviconRequest !== request) return;
             faviconRequest = undefined;
             control.checked = false;
-            status.textContent = customError || errorDetail(error);
+            report(status, 'errorDetail', customError || error);
           });
           return;
         }
@@ -300,42 +452,53 @@
       if (field === 'customRates') {
         const input = custom.value.trim();
         const tokens = input ? input.split(/[;\s]+/) : [];
-        if (tokens.length > 64) throw new Error(chrome.i18n.getMessage('tooManyCustomSpeeds'));
+        if (tokens.length > 64) {
+          customDraft = true;
+          customError = 'tooManyCustomSpeeds';
+          report(status, 'errorDetail', customError);
+          return;
+        }
         value = tokens.map(settings.parseRate);
         customDraft = false;
         customError = '';
       } else if (field === 'speedStep') {
         value = Number(control.value);
-        if (![0.05, 0.1, 0.25, 0.5].includes(value)) throw new Error(chrome.i18n.getMessage('invalidSpeedStep'));
+        if (![0.05, 0.1, 0.25, 0.5].includes(value)) {
+          report(status, 'errorDetail', 'invalidSpeedStep');
+          return;
+        }
       } else {
         value = control.type === 'checkbox' ? control.checked : control.value;
       }
       save({ [field]: value });
     } catch (error) {
-      const message = errorDetail(error);
       if (field === 'customRates') {
         customDraft = true;
-        customError = message;
+        customError = 'invalidRate';
       }
-      status.textContent = message;
+      report(status, 'errorDetail', customError || error);
     }
   });
   document.querySelector('#prefs-reset').addEventListener('click', async () => {
-    try { await disableSites(await sites.read()); }
-    catch (error) { status.textContent = errorDetail(error); return; }
+    try {
+      await disableSites(await sites.read());
+      if (i18n.language !== 'auto') await i18n.setLanguage('auto');
+    } catch (error) { report(status, 'errorDetail', error); return; }
     faviconRequest = undefined;
     customDraft = false;
     customError = '';
-    save(null, chrome.i18n.getMessage('settingsReset'), true);
+    report(notice, '');
+    save(null, 'settingsReset', true);
   });
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes[sites.key]) renderSites(changes[sites.key].newValue || []);
     if (area === 'local' && (changes[settings.key] || changes[settings.loadFaviconsKey] || changes[settings.fpsKey])) refresh();
   });
-  form.inert = true;
   try {
+    await refreshAccess();
     await withSettingsLock(async () => render(await settings.read()));
     renderSites(await sites.read());
+    highlightSection();
     form.dataset.ready = 'true';
     form.inert = false;
     chrome.commands.getAll().then(commands => {
@@ -343,5 +506,5 @@
       const dedicated = commands.some(command => command.name === 'toggle-pip' && command.shortcut);
       document.querySelector('#legacy-shortcut').hidden = !legacy || dedicated;
     }).catch(() => {});
-  } catch (error) { status.textContent = chrome.i18n.getMessage('settingsReadError', String(error.message || error)); }
+  } catch (error) { report(status, 'settingsReadError', error); }
 })();

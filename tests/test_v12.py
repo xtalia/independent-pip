@@ -127,12 +127,21 @@ def test_drag_moves_only_pip_without_play_toggle(self):
     wait_for(self.page,'documentPictureInPicture.window?.document.querySelector("#pip-video")?.readyState>=2')
     pip=self.pip_target()
     self.assertEqual(evaluate(pip,'document.body.dataset.dragAvailable'),'true','Owned-window drag binding is missing')
-    native=rpc(self.browser,[{'method':'Browser.getWindowForTarget','params':{'targetId':pip['id']}}])[0]['result']
+    # Chrome remembers PiP bounds, including the previous compact layout test's
+    # position. Test a free drag here; V14Tests covers screen-edge clamping.
+    target={'method':'Browser.getWindowForTarget','params':{'targetId':pip['id']}}
+    window_id=rpc(self.browser,[target])[0]['result']['windowId']
+    left,top=evaluate(pip,'[screen.availLeft,screen.availTop]')
+    positioned=rpc(self.browser,[{'method':'Browser.setWindowBounds','params':{
+        'windowId':window_id,'bounds':{'left':left+40,'top':top+40,'width':480,'height':320},
+    }}])[0]
+    self.assertTrue(positioned['ok'],positioned)
+    native=rpc(self.browser,[target])[0]['result']
     parent=rpc(self.browser,[{'method':'Browser.getWindowForTarget','params':{'targetId':self.page['id']}}])[0]['result']
     rpc(pip['webSocketDebuggerUrl'],[{'method':'Input.dispatchMouseEvent','params':{'type':'mousePressed','x':160,'y':100,'button':'left','buttons':1,'clickCount':1}}])
     rpc(pip['webSocketDebuggerUrl'],[{'method':'Input.dispatchMouseEvent','params':{'type':'mouseMoved','x':220,'y':140,'button':'left','buttons':1}}])
     def bounds():
-        return rpc(self.browser,[{'method':'Browser.getWindowForTarget','params':{'targetId':pip['id']}}])[0]['result']['bounds']
+        return rpc(self.browser,[target])[0]['result']['bounds']
     import time
     deadline=time.monotonic()+5
     after=bounds()

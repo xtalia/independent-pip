@@ -13,6 +13,40 @@ class UITests(base.ExtensionTests):
         wait_for(self.page, 'documentPictureInPicture.window?.document.querySelector("#pip-video")?.readyState >= 2')
         return self.pip_target()
 
+    def test_live_language_switch_preserves_video_capture_and_local_file(self):
+        pip = self.open_pip()
+        evaluate(pip, 'window.capture=document.querySelector("#pip-video").srcObject;void 0')
+        local = self.local_picker()
+        self.select_local_file(local, ROOT / 'tests/fixtures/flower.mp4')
+        wait_for(local, '!document.querySelector("#local-open").disabled')
+        self.click_control('pip-menu-toggle', pip)
+        self.click_control('pip-options', pip)
+        url = f'chrome-extension://{self.extension_id}/options.html'
+        options = next(t for t in base.fetch(f'http://127.0.0.1:{base.PORT}/json/list') if t['url'] == url)
+        self.addCleanup(self.close_picker, options)
+        wait_for(options, 'document.querySelector("#prefs-form")?.dataset.ready==="true"')
+        initial = evaluate(pip, 'document.documentElement.lang')
+        def select(code):
+            evaluate(options, f'''(() => {{
+              const select = document.querySelector('#ui-language');
+              select.value = {json.dumps(code)};
+              select.dispatchEvent(new Event('change', {{bubbles:true}}));
+            }})()''')
+        try:
+            for code in ('en', 'fr', 'es', 'de', 'zh_CN', 'ja', 'pl', 'uk', 'pt_BR', 'ru'):
+                with self.subTest(locale=code):
+                    messages = json.loads((ROOT / 'extension/_locales' / code / 'messages.json').read_text(encoding='utf-8'))
+                    select(code)
+                    wait_for(pip, f'document.querySelector("#pip-close").title==={json.dumps(messages["closeWindow"]["message"])}')
+                    wait_for(local, f'document.querySelector("#local-choose span").textContent==={json.dumps(messages["changeFile"]["message"])}')
+                    self.assertTrue(evaluate(local, 'document.querySelector("#local-video").readyState>=2 && !document.querySelector("#local-open").disabled'))
+                    self.assertTrue(evaluate(pip, 'capture.active && document.querySelector("#pip-video").srcObject===capture'))
+                    self.assertFalse(evaluate(self.page, 'originalNode.paused'))
+        finally:
+            select('auto')
+            wait_for(pip, f'document.documentElement.lang==={json.dumps(initial)}')
+            wait_for(options, 'chrome.storage.local.get("uiLanguage").then(value=>!value.uiLanguage)')
+
     def test_music_tracks_follow_page_and_keep_source_audio(self):
         evaluate(self.page, '''originalNode.pause();
           const player = document.createElement('section');
@@ -43,7 +77,14 @@ class UITests(base.ExtensionTests):
         self.activate()
         wait_for(self.page, 'Boolean(documentPictureInPicture.window?.document.querySelector("#pip-music"))')
         pip = self.pip_target()
-        wait_for(pip, 'document.querySelector("#pip-track-title").textContent==="Первый <трек>" && document.querySelector("#pip-artwork").naturalWidth>0')
+        wait_for(pip, 'document.querySelector("#pip-track-title").textContent==="Первый <трек>"')
+        self.assertFalse(evaluate(pip, 'document.querySelector("#pip-artwork").hasAttribute("src")'))
+        worker = self.worker()
+        self.addCleanup(evaluate, worker, 'chrome.storage.local.remove("pipSettings")')
+        evaluate(worker, 'chrome.storage.local.set({pipSettings:{loadArtwork:true}})')
+        wait_for(pip, 'document.querySelector("#pip-artwork").naturalWidth>0')
+        evaluate(worker, 'chrome.storage.local.set({pipSettings:{loadArtwork:false}})')
+        wait_for(pip, '!document.querySelector("#pip-artwork").hasAttribute("src")')
         self.assertEqual(evaluate(pip, 'document.querySelector("#pip-artist").textContent'), 'Исполнитель')
         self.assertFalse(evaluate(pip, '!!document.querySelector("audio,video,#pip-fps-current")'))
         self.click_control('pip-next', pip)
@@ -95,6 +136,8 @@ class UITests(base.ExtensionTests):
             wait_for(pip, f'''{meter} === '"62%"' ''')
             rpc(options['webSocketDebuggerUrl'], [{'method':'Page.reload'}])
             wait_for(options, 'document.querySelector("#prefs-form")?.dataset.ready==="true" && document.querySelector("[name=musicTheme][value=winamp]").checked')
+            self.click_at(options, '[name=musicTheme][value=mpc]')
+            wait_for(pip, '!!document.querySelector(".pip-row #pip-time") && !!document.querySelector(".pip-row #pip-play")')
             self.click_at(options, '[data-button-id=back] [data-move=up]')
             wait_for(pip, '!!document.querySelector("#pip-back + #pip-play")')
             self.click_at(options, '[name=musicTheme][value=standard]')
@@ -298,6 +341,10 @@ class UITests(base.ExtensionTests):
             wait_for(options, '''document.querySelector("#prefs-form")?.dataset.ready==="true" &&
               document.querySelector("[name=videoTheme][value=winamp]").checked &&
               document.querySelector("[name=musicTheme][value=standard]").checked''')
+            self.click_at(options, '[name=videoTheme][value=mpc]')
+            wait_for(pip, '''document.querySelector("#pip-video").getBoundingClientRect().bottom <=
+              document.querySelector("#pip-controls").getBoundingClientRect().top''')
+            self.assertTrue(evaluate(pip, 'document.querySelector("#pip-video").srcObject===originalStream && originalStream.active'))
             self.click_control('pip-play', pip)
             wait_for(self.page, 'originalNode.paused')
             self.click_control('pip-back', pip)

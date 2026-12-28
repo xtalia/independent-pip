@@ -1,0 +1,650 @@
+{
+  "language": {
+    "message": "pl"
+  },
+  "extensionDescription": {
+    "message": "Oglądaj filmy i steruj muzyką w pływającym oknie. Dostosuj przyciski, motywy i prędkość odtwarzania."
+  },
+  "general": {
+    "message": "Ogólne"
+  },
+  "appearance": {
+    "message": "Wygląd"
+  },
+  "advanced": {
+    "message": "Zaawansowane"
+  },
+  "interfaceLanguage": {
+    "message": "Język interfejsu"
+  },
+  "browserLanguage": {
+    "message": "Automatycznie (Chrome)"
+  },
+  "guide": {
+    "message": "Pierwsze kroki"
+  },
+  "guideLaunch": {
+    "message": "Włącz film lub muzykę, a następnie kliknij ikonę rozszerzenia lub naciśnij Alt+Shift+P. Powtórz, aby zamknąć PiP."
+  },
+  "guideChoose": {
+    "message": "Kliknij ikonę prawym przyciskiem myszy i wybierz „Wybierz film”, aby wskazać odtwarzacz lub otworzyć plik lokalny."
+  },
+  "guideCustomize": {
+    "message": "W sekcji „Wygląd” wybierzesz motywy i zmienisz kolejność przycisków. Opcjonalnym dostępem do witryn zarządzasz w sekcji „Zaawansowane”."
+  },
+  "dismissGuide": {
+    "message": "Rozumiem"
+  },
+  "permissionsTitle": {
+    "message": "Opcjonalne uprawnienia"
+  },
+  "searchAccess": {
+    "message": "Przeszukuj wszystkie karty HTTP i HTTPS"
+  },
+  "accessOn": {
+    "message": "Dostęp przyznany"
+  },
+  "accessOff": {
+    "message": "Brak dostępu"
+  },
+  "revokeAccess": {
+    "message": "Cofnij dostęp"
+  },
+  "searchHint": {
+    "message": "Wyszukiwanie obejmuje tytuły i adresy kart oraz odtwarzacze multimedialne. Cofnięcie ogólnego dostępu może też rozłączyć serwisy muzyczne, które go wymagają."
+  },
+  "artwork": {
+    "message": "Pobieraj okładki z internetu"
+  },
+  "artworkHint": {
+    "message": "Odtwarzacz może pobierać okładki z witryny lub od jej dostawcy obrazów. W przeciwnym razie wyświetla symbol nuty."
+  },
+  "iconAccess": {
+    "message": "Pamięć podręczna ikon Chrome"
+  },
+  "actionTitle": {
+    "message": "Otwórz PiP lub wybierz film"
+  },
+  "shortcutToggle": {
+    "message": "Włącz lub wyłącz tryb obrazu w obrazie"
+  },
+  "settings": {
+    "message": "Ustawienia"
+  },
+  "videoTheme": {
+    "message": "Wygląd PiP dla filmów"
+  },
+  "musicTheme": {
+    "message": "Wygląd PiP dla muzyki"
+  },
+  "themeStandard": {
+    "message": "Standardowy"
+  },
+  "musicPlayer": {
+    "message": "Odtwarzacz muzyki"
+  },
+  "sessionTitle": {
+    "message": "Muzyka · Media Session (funkcja eksperymentalna)"
+  },
+  "sessionSite": {
+    "message": "Witryna odtwarzacza muzyki"
+  },
+  "sessionHint": {
+    "message": "Za Twoją zgodą rozszerzenie połączy się z funkcjami sterowania multimediami podczas ładowania strony. Podaj adres HTTPS. Dostęp obejmuje cały host, ale nie jego subdomeny."
+  },
+  "sessionAdd": {
+    "message": "Włącz"
+  },
+  "sessionRemove": {
+    "message": "Wyłącz"
+  },
+  "sessionInvalidSite": {
+    "message": "Podaj adres jednej witryny HTTPS bez symboli wieloznacznych i danych logowania."
+  },
+  "sessionReload": {
+    "message": "Włączono. Odśwież kartę witryny, aby połączyć się z odtwarzaczem."
+  },
+  "sessionDenied": {
+    "message": "Nie przyznano dostępu do witryny. Funkcja Media Session jest wyłączona."
+  },
+  "settingsTitle": {
+    "message": "Independent PiP — Ustawienia"
+  },
+  "settingsProfile": {
+    "message": "Zmiany są zapisywane tylko w tym profilu Chrome."
+  },
+  "launch": {
+    "message": "Uruchamianie"
+  },
+  "waitForVideo": {
+    "message": "Poczekaj na załadowanie filmu"
+  },
+  "waitForVideoHint": {
+    "message": "Przy szybkim uruchamianiu rozszerzenie czeka do 2 sekund. Jeśli odtwarzanie się nie rozpocznie, otworzy się lista filmów."
+  },
+  "directToolbar": {
+    "message": "Otwieraj PiP bezpośrednio z ikony na pasku narzędzi"
+  },
+  "directToolbarHint": {
+    "message": "Jeśli odtwarzany jest jeden film, otworzy się PiP. Wyłącz tę opcję, aby zawsze wyświetlać listę."
+  },
+  "legacyShortcut": {
+    "message": "Po aktualizacji stary skrót nadal działa jak kliknięcie ikony na pasku narzędzi. Jeśli ikona otwiera listę, przypisz skrót do polecenia „Włącz lub wyłącz tryb obrazu w obrazie” na stronie chrome://extensions/shortcuts."
+  },
+  "interface": {
+    "message": "Interfejs"
+  },
+  "cachedFavicons": {
+    "message": "Ikony witryn z pamięci podręcznej Chrome"
+  },
+  "loadFavicons": {
+    "message": "Pobieraj ikony z witryn"
+  },
+  "loadFaviconsHint": {
+    "message": "Działa bez dostępu do pamięci podręcznej Chrome. Chrome może połączyć się z witryną lub jej siecią CDN."
+  },
+  "autoHide": {
+    "message": "Automatycznie ukrywaj przyciski sterowania"
+  },
+  "autoHideHint": {
+    "message": "Po 3 sekundach bezczynności podczas odtwarzania."
+  },
+  "layoutTitle": {
+    "message": "Sterowanie w PiP"
+  },
+  "layoutHint": {
+    "message": "Przeciągaj wiersze lub użyj strzałek, aby zmienić kolejność elementów. Przełącznikami możesz je pokazywać lub ukrywać. Czas jest zawsze widoczny. Sterowanie utworami zależy od odtwarzacza w witrynie."
+  },
+  "headerLayout": {
+    "message": "Sterowanie oknem"
+  },
+  "moveUp": {
+    "message": "Przenieś w górę"
+  },
+  "moveDown": {
+    "message": "Przenieś w dół"
+  },
+  "timeLabel": {
+    "message": "Czas"
+  },
+  "playPause": {
+    "message": "Odtwórz / wstrzymaj"
+  },
+  "previousTrack": {
+    "message": "Poprzedni utwór"
+  },
+  "nextTrack": {
+    "message": "Następny utwór"
+  },
+  "sourceOverlay": {
+    "message": "Nakładka na stronie źródłowej"
+  },
+  "sourceOverlayHint": {
+    "message": "Zasłania film bez zatrzymywania odtwarzania obrazu i dźwięku."
+  },
+  "speeds": {
+    "message": "Prędkości odtwarzania"
+  },
+  "speedList": {
+    "message": "Lista prędkości"
+  },
+  "speedPresets": {
+    "message": "Gotowe ustawienia"
+  },
+  "speedAdvanced": {
+    "message": "Zaawansowane"
+  },
+  "customSpeedSummary": {
+    "message": "Wielkość kroku i własne prędkości"
+  },
+  "speedStep": {
+    "message": "Krok na liście zaawansowanej"
+  },
+  "customSpeeds": {
+    "message": "Własne prędkości"
+  },
+  "customSpeedsHint": {
+    "message": "Od 0,25× do 4×. Oddziel wartości spacjami lub średnikami. Możesz używać przecinków dziesiętnych. Maksymalnie 64 wartości."
+  },
+  "resetSettings": {
+    "message": "Przywróć ustawienia domyślne"
+  },
+  "repository": {
+    "message": "Repozytorium na GitHubie"
+  },
+  "chooseVideo": {
+    "message": "Wybierz film"
+  },
+  "pickPlayer": {
+    "message": "Wskaż odtwarzacz na stronie"
+  },
+  "pickPlayerHint": {
+    "message": "Kliknij film · Esc, aby anulować"
+  },
+  "pickPlayerEmpty": {
+    "message": "Brak dostępnych filmów na tej stronie · Esc, aby wyjść"
+  },
+  "startVideo": {
+    "message": "Przejdź do karty i uruchom w PiP"
+  },
+  "pickerTitle": {
+    "message": "Wybierz film — Independent PiP"
+  },
+  "pickerIntro": {
+    "message": "Wybierz film lub muzykę do odtwarzania nad innymi oknami."
+  },
+  "refreshList": {
+    "message": "Odśwież listę"
+  },
+  "localVideo": {
+    "message": "Lokalny plik wideo lub audio"
+  },
+  "chooseFile": {
+    "message": "Wybierz plik"
+  },
+  "changeFile": {
+    "message": "Wybierz inny plik"
+  },
+  "chooseFileHint": {
+    "message": "Możesz też przeciągnąć tutaj plik wideo lub audio."
+  },
+  "fileNextStep": {
+    "message": "Po wybraniu pliku kliknij ▶ w odtwarzaczu lub „Otwórz w PiP”, aby oglądać nad innymi oknami."
+  },
+  "resizeHint": {
+    "message": "Przeciągnij prawy dolny róg, aby zmienić rozmiar odtwarzacza."
+  },
+  "resetPlayerSize": {
+    "message": "Przywróć domyślny rozmiar"
+  },
+  "dropFile": {
+    "message": "Upuść plik, aby go otworzyć."
+  },
+  "openInPiP": {
+    "message": "Otwórz w PiP"
+  },
+  "keepPickerOpen": {
+    "message": "Nie zamykaj tej karty podczas oglądania w PiP."
+  },
+  "availableVideos": {
+    "message": "Dostępne filmy"
+  },
+  "accessHint": {
+    "message": "Dostęp do HTTP/HTTPS służy wyłącznie do wyszukiwania filmów w innych kartach."
+  },
+  "grantAccess": {
+    "message": "Zezwól na przeszukiwanie innych kart"
+  },
+  "fileHint": {
+    "message": "Możesz przeciągnąć plik wideo lub audio na tę kartę."
+  },
+  "openFile": {
+    "message": "Otwórz plik"
+  },
+  "tabChangedDuringList": {
+    "message": "Karta zmieniła się podczas wyszukiwania"
+  },
+  "tabScanTimeout": {
+    "message": "Karta nie odpowiedziała na czas"
+  },
+  "tabUnavailable": {
+    "message": "Karta jest niedostępna"
+  },
+  "chooseForPiP": {
+    "message": "Wybierz film do odtwarzania w trybie obrazu w obrazie"
+  },
+  "tabGoneRefresh": {
+    "message": "Ta karta nie jest już dostępna. Odśwież listę."
+  },
+  "alreadyOpening": {
+    "message": "Okno już się otwiera. Spróbuj ponownie."
+  },
+  "pageChangedRefresh": {
+    "message": "Strona się zmieniła. Odśwież listę filmów."
+  },
+  "frameGoneRefresh": {
+    "message": "Osadzony film nie jest już dostępny. Odśwież listę filmów."
+  },
+  "openFailedOnPage": {
+    "message": "Nie udało się otworzyć PiP na tej stronie."
+  },
+  "actionOpen": {
+    "message": "Wybierz film · Alt+Shift+P, aby otworzyć PiP"
+  },
+  "actionCloseEmbedded": {
+    "message": "Wbudowany tryb PiP dla osadzonego filmu · Alt+Shift+P, aby zamknąć"
+  },
+  "actionCloseNative": {
+    "message": "Wbudowany tryb PiP: przechwytywanie niedostępne · Alt+Shift+P, aby zamknąć"
+  },
+  "actionClose": {
+    "message": "Wybierz film · Alt+Shift+P, aby zamknąć PiP"
+  },
+  "bindingInvalid": {
+    "message": "To okno PiP nie jest już połączone"
+  },
+  "invalidCommandSource": {
+    "message": "Nieprawidłowe źródło polecenia"
+  },
+  "notOpenedByExtension": {
+    "message": "To nie rozszerzenie otworzyło to okno"
+  },
+  "ambiguousWindow": {
+    "message": "Nie udało się rozpoznać okna PiP. Przesuń je, przeciągając ramkę okna Chrome."
+  },
+  "commandForClosedWindow": {
+    "message": "Polecenie dotyczy zamkniętego już okna PiP"
+  },
+  "invalidGesture": {
+    "message": "Nieprawidłowy gest przeciągania"
+  },
+  "gestureEnded": {
+    "message": "Gest przeciągania już się zakończył"
+  },
+  "invalidPositionSequence": {
+    "message": "Nieprawidłowa pozycja lub kolejność"
+  },
+  "positionOutOfRange": {
+    "message": "Pozycja poza zakresem"
+  },
+  "unknownCommand": {
+    "message": "Nieznane polecenie"
+  },
+  "closePiP": {
+    "message": "Zamknij PiP"
+  },
+  "oneFileAtATime": {
+    "message": "Wybieraj po jednym pliku."
+  },
+  "waitForPiP": {
+    "message": "Poczekaj, aż otworzy się PiP, i spróbuj ponownie."
+  },
+  "saved": {
+    "message": "Zapisano"
+  },
+  "faviconPermissionDenied": {
+    "message": "Nie przyznano dostępu do ikon witryn"
+  },
+  "tooManyCustomSpeeds": {
+    "message": "Podaj maksymalnie 64 wartości"
+  },
+  "invalidSpeedStep": {
+    "message": "Wybierz prawidłową wielkość kroku"
+  },
+  "settingsReset": {
+    "message": "Przywrócono ustawienia domyślne"
+  },
+  "listTimeout": {
+    "message": "Upłynął limit czasu wyszukiwania. Kliknij „Odśwież listę”."
+  },
+  "listChannelClosed": {
+    "message": "Utracono połączenie z rozszerzeniem. Kliknij „Odśwież listę”. Jeśli rozszerzenie właśnie się zaktualizowało, zamknij i ponownie otwórz okno wyboru filmu."
+  },
+  "selectionChannelClosed": {
+    "message": "Utracono odpowiedź. Sprawdź okno PiP i odśwież listę. Nie ponowiono żądania."
+  },
+  "activeTabUnknown": {
+    "message": "Nie udało się rozpoznać bieżącej karty."
+  },
+  "pipBlocked": {
+    "message": "Witryna lub przeglądarka nie zezwala na otwarcie tego filmu w PiP."
+  },
+  "mediaError": {
+    "message": "Nie udało się załadować lub odtworzyć filmu."
+  },
+  "audioNotReady": {
+    "message": "Dźwięk jeszcze się nie załadował. Otworzymy kartę i spróbujemy uruchomić odtwarzacz."
+  },
+  "numberedAudio": {
+    "message": "Audio $1"
+  },
+  "videoNotReady": {
+    "message": "Film nie jest jeszcze gotowy. Przejdziemy do jego karty i spróbujemy uruchomić go w PiP. Jeśli witryna wymaga Twojej interakcji, uruchom film na stronie."
+  },
+  "inaccessibleFrame": {
+    "message": "Nie udało się sprawdzić niektórych osadzonych odtwarzaczy. Spróbuj otworzyć odtwarzacz na osobnej stronie."
+  },
+  "unscannedTab": {
+    "message": "Nie udało się sprawdzić tej karty."
+  },
+  "goToTab": {
+    "message": "Przejdź do karty"
+  },
+  "goToTabFailed": {
+    "message": "Nie udało się przejść do karty."
+  },
+  "nativePiP": {
+    "message": "Wbudowany tryb PiP"
+  },
+  "playing": {
+    "message": "Odtwarzanie"
+  },
+  "notReady": {
+    "message": "Jeszcze niegotowe"
+  },
+  "paused": {
+    "message": "Wstrzymano"
+  },
+  "openingPiP": {
+    "message": "Otwieranie PiP…"
+  },
+  "selectFailed": {
+    "message": "Nie udało się otworzyć filmu. Odśwież listę."
+  },
+  "currentTab": {
+    "message": "Bieżąca karta"
+  },
+  "tab": {
+    "message": "Karta"
+  },
+  "noVideosOnTab": {
+    "message": "Na tej karcie nie ma dostępnych materiałów wideo ani audio HTML5."
+  },
+  "findingVideos": {
+    "message": "Wyszukiwanie filmów…"
+  },
+  "listFailed": {
+    "message": "Nie udało się pobrać listy filmów."
+  },
+  "pausedVideoHint": {
+    "message": "Wybranie wstrzymanego filmu nie wznowi odtwarzania."
+  },
+  "noVideos": {
+    "message": "Nie znaleziono dostępnych materiałów wideo ani audio HTML5."
+  },
+  "partialList": {
+    "message": "Niektóre karty nie odpowiedziały lub nie udało się ich sprawdzić. Możesz spróbować ponownie."
+  },
+  "accessDenied": {
+    "message": "Nie przyznano dostępu. Nadal możesz wybierać filmy z bieżącej karty lub ponownie poprosić o dostęp."
+  },
+  "pipWindowUnavailable": {
+    "message": "Okno PiP jest niedostępne"
+  },
+  "videoGone": {
+    "message": "Film nie jest już dostępny. Odśwież listę i wybierz ponownie."
+  },
+  "overlayPlaying": {
+    "message": "Film jest odtwarzany w PiP"
+  },
+  "returnToPage": {
+    "message": "Wróć do strony"
+  },
+  "returnToTab": {
+    "message": "Wróć do karty"
+  },
+  "closeWindow": {
+    "message": "Zamknij okno"
+  },
+  "videoPosition": {
+    "message": "Pozycja w filmie"
+  },
+  "skipBack": {
+    "message": "Cofnij o 10 sekund"
+  },
+  "skipForward": {
+    "message": "Przewiń o 10 sekund do przodu"
+  },
+  "volume": {
+    "message": "Głośność"
+  },
+  "playbackSpeed": {
+    "message": "Prędkość odtwarzania"
+  },
+  "exactSpeedLabel": {
+    "message": "Dokładna prędkość od 0,25 do 4"
+  },
+  "exactSpeedHint": {
+    "message": "Dokładna prędkość 0,25–4×; naciśnij Enter, aby zastosować"
+  },
+  "applyExactSpeed": {
+    "message": "Zastosuj dokładną prędkość"
+  },
+  "customSpeed": {
+    "message": "Własna"
+  },
+  "speedSliderHint": {
+    "message": "Przeciągnij lub obróć kółko myszy · krok 0,05×"
+  },
+  "fpsLimit": {
+    "message": "Limit FPS"
+  },
+  "fpsCurrent": {
+    "message": "Teraz: $1 FPS"
+  },
+  "fpsAuto": {
+    "message": "Automatycznie · bez limitu"
+  },
+  "fpsScreen": {
+    "message": "Częstotliwość odświeżania ekranu"
+  },
+  "fpsFailed": {
+    "message": "Nie udało się ograniczyć FPS. Włączono tryb automatyczny."
+  },
+  "pipMenu": {
+    "message": "Menu: FPS i ustawienia"
+  },
+  "moreVideoSettings": {
+    "message": "Więcej ustawień wideo"
+  },
+  "pipSettings": {
+    "message": "⚙ Ustawienia"
+  },
+  "openExtensionSettings": {
+    "message": "Otwórz ustawienia rozszerzenia"
+  },
+  "previewLabel": {
+    "message": "Kliknij, aby wstrzymać lub wznowić odtwarzanie"
+  },
+  "videoNoLongerAllowed": {
+    "message": "Film nie jest już dostępny: witryna lub przeglądarka zablokowała PiP."
+  },
+  "localPiPFailed": {
+    "message": "Chrome nie może otworzyć tego pliku w rozszerzonym trybie PiP."
+  },
+  "pipPolicyBlocked": {
+    "message": "Zasady przeglądarki lub strony blokują tryb obrazu w obrazie."
+  },
+  "play": {
+    "message": "Odtwórz"
+  },
+  "pause": {
+    "message": "Wstrzymaj"
+  },
+  "unmute": {
+    "message": "Włącz dźwięk"
+  },
+  "mute": {
+    "message": "Wycisz"
+  },
+  "openSettingsFailed": {
+    "message": "Nie udało się otworzyć ustawień"
+  },
+  "windowNotDraggable": {
+    "message": "Tego okna PiP nie można przeciągnąć"
+  },
+  "dragClickHint": {
+    "message": "Kliknij, aby wstrzymać odtwarzanie. Przytrzymaj i przeciągnij, aby przesunąć okno"
+  },
+  "dragScreenBoundary": {
+    "message": "Chrome wymaga, aby co najmniej połowa okna PiP pozostawała na ekranie."
+  },
+  "moveNativeFrame": {
+    "message": "Przesuń okno, przeciągając ramkę Chrome"
+  },
+  "invalidRate": {
+    "message": "Prędkość musi być liczbą od 0,25 do 4, np. 1,234"
+  },
+  "openingFile": {
+    "message": "Otwieranie pliku $value$…",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "filePlaybackFailed": {
+    "message": "Chrome nie może odtworzyć pliku „$value$”. Sprawdź format i kodek oraz upewnij się, że plik nie jest uszkodzony.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorDetail": {
+    "message": "Błąd: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsReadError": {
+    "message": "Nie udało się odczytać ustawień: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "goToNamedTab": {
+    "message": "Przejdź do karty: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "numberedVideo": {
+    "message": "Film $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "videoCount": {
+    "message": "Liczba filmów: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "dragError": {
+    "message": "Przesuwanie okna: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsNotRead": {
+    "message": "Nie udało się odczytać ustawień: $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  }
+}

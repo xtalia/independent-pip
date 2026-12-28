@@ -19,7 +19,10 @@
     const video = media.collect().find(item => media.id(item) === videoId);
     try {
       if (video && start) await media.startSelected(video);
-      if (!video || media.isAudio(video) || media.unavailableReason(video)) return { ok: false, message: chrome.i18n.getMessage('videoGone') };
+      if (!video || media.isAudio(video) || media.unavailableReason(video)) {
+        const i18n = globalThis.IndependentPiPI18n || chrome.i18n;
+        return { ok: false, message: i18n.getMessage('videoGone') };
+      }
       if (video.getRootNode().pictureInPictureElement !== video) await video.requestPictureInPicture();
     } catch (error) { return { ok: false, message: error.message }; }
     if (active?.video !== video) {

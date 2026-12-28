@@ -3,8 +3,27 @@
     "message": "en"
   },
   "extensionDescription": {
-    "message": "Picture-in-Picture that controls the original video without moving it or using a second decoder."
+    "message": "Watch videos and control music in a floating player with customizable controls, themes and playback speed."
   },
+  "general": {"message":"General"},
+  "appearance": {"message":"Appearance"},
+  "advanced": {"message":"Advanced"},
+  "interfaceLanguage": {"message":"Interface language"},
+  "browserLanguage": {"message":"Automatic (Chrome)"},
+  "guide": {"message":"Quick start"},
+  "guideLaunch": {"message":"Play a video or music, then click the extension icon or press Alt+Shift+P. Repeat to close PiP."},
+  "guideChoose": {"message":"Right-click the icon and choose “Choose a video” to select a player or open a local file."},
+  "guideCustomize": {"message":"Choose themes and rearrange buttons in Appearance. Extra site access is optional and managed in Advanced."},
+  "dismissGuide": {"message":"Got it"},
+  "permissionsTitle": {"message":"Optional access"},
+  "searchAccess": {"message":"Search all HTTP and HTTPS tabs"},
+  "accessOn": {"message":"Allowed"},
+  "accessOff": {"message":"Not allowed"},
+  "revokeAccess": {"message":"Revoke access"},
+  "searchHint": {"message":"Searching checks tab titles, addresses and media players. Revoking broad access may also disconnect music sites that rely on it."},
+  "artwork": {"message":"Load music covers from the web"},
+  "artworkHint": {"message":"The player may request artwork from a website or its image provider. Otherwise a music symbol is shown."},
+  "iconAccess": {"message":"Chrome icon cache"},
   "actionTitle": {
     "message": "Open PiP or choose a video"
   },
@@ -132,6 +151,12 @@
   "localVideo": {
     "message": "Local video or audio file"
   },
+  "chooseFile": { "message": "Choose file" },
+  "changeFile": { "message": "Choose another file" },
+  "chooseFileHint": { "message": "Or drag a video or audio file here." },
+  "fileNextStep": { "message": "After choosing a file, press ▶ in the player or “Open in PiP” to watch above other windows." },
+  "resizeHint": { "message": "Drag the bottom right corner to resize the player." },
+  "resetPlayerSize": { "message": "Reset size" },
   "dropFile": {
     "message": "Drop the file to open it."
   },

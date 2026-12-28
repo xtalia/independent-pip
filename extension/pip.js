@@ -4,6 +4,7 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
   globalThis.__independentPiPCancelPick?.();
   const key = '__independentPiPState';
   const settings = globalThis.IndependentPiPSettings;
+  const i18n = globalThis.IndependentPiPI18n || chrome.i18n;
   let preferences = settings.normalize(settings.defaults);
   const previous = globalThis[key];
   if (!selectedId && previous?.window && !previous.window.closed) {
@@ -22,12 +23,12 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
     const videos = media.collect();
     if (selectedId) {
       source = videos.find(video => media.id(video) === selectedId);
-      if (!source) throw new Error(chrome.i18n.getMessage('videoGone'));
+      if (!source) throw new Error(i18n.getMessage('videoGone'));
       if (!documentOnly && source.ownerDocument.pictureInPictureElement === source) return { ok: true, mode: 'native' };
       if (start) await media.startSelected(source);
       const reason = media.unavailableReason(source);
-      if (reason === 'blocked') throw new Error(chrome.i18n.getMessage('videoNoLongerAllowed'));
-      if (reason) throw new Error(chrome.i18n.getMessage('videoGone'));
+      if (reason === 'blocked') throw new Error(i18n.getMessage('videoNoLongerAllowed'));
+      if (reason) throw new Error(i18n.getMessage('videoGone'));
     } else {
       const nativeSource = videos.find(video => video.ownerDocument.pictureInPictureElement === video);
       if (nativeSource) {
@@ -68,8 +69,8 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
     const nativePiP = async () => {
       capture?.dispose();
       capture = undefined;
-      if (documentOnly) throw new Error(chrome.i18n.getMessage('localPiPFailed'));
-      if (!source.ownerDocument.pictureInPictureEnabled || typeof source.requestPictureInPicture !== 'function') throw new Error(chrome.i18n.getMessage('pipPolicyBlocked'));
+      if (documentOnly) throw new Error(i18n.getMessage('localPiPFailed'));
+      if (!source.ownerDocument.pictureInPictureEnabled || typeof source.requestPictureInPicture !== 'function') throw new Error(i18n.getMessage('pipPolicyBlocked'));
       await source.requestPictureInPicture();
       previous?.window.close();
       return { ok: true, mode: 'native' };
@@ -93,7 +94,7 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
       favicon, returnButton, closeButton, subtitles, seek, seekTooltip, timeLabel,
       back, play, forward, mute, volume, volumeControl, volumePopup, rate, status,
       rateForm, rateSlider, customRate, menuToggle, menu, fpsCurrent, optionsButton, populateRates, selectRate,
-      previousTrack, nextTrack, layout, updateMusic
+      previousTrack, nextTrack, layout, updateMusic, localize, updatePlayback
     } = globalThis.IndependentPiPView.create({
       document: doc, music, title: music && !documentOnly ? source.ownerDocument.location.host : title,
     });
@@ -208,19 +209,19 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
     listen(doc, 'keydown', revealControls);
     listen(doc, 'focusin', revealControls);
     listen(doc, 'focusout', () => queueMicrotask(revealControls));
+    let statusKey, statusDetail;
+    const setStatus = (key, detail = '') => {
+      statusKey = key;
+      statusDetail = detail;
+      status.textContent = key ? i18n.getMessage(key, detail) : detail;
+    };
     const update = () => {
       const { paused, volume: level = 0 } = player;
       const { currentTime, duration } = clock();
       const muted = player.muted || level === 0;
       if (level > 0) lastVolume = level;
       if (paused || status.textContent) revealControls();
-      play.textContent = paused ? '▶' : '⏸';
-      play.setAttribute('aria-label', chrome.i18n.getMessage(paused ? 'play' : 'pause'));
-      play.title = play.getAttribute('aria-label');
-      mute.textContent = muted ? '🔇' : '🔊';
-      mute.setAttribute('aria-label', chrome.i18n.getMessage(muted ? 'unmute' : 'mute'));
-      mute.title = mute.getAttribute('aria-label');
-      mute.setAttribute('aria-pressed', String(muted));
+      updatePlayback(paused, muted);
       volume.value = String(muted ? 0 : level);
       if (!remote && !sessionOnly) selectRate(source.playbackRate);
       const bounds = range();
@@ -230,18 +231,21 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
       seek.value = String(currentTime);
       const progress = `${bounds.end > bounds.start ? Math.max(0, Math.min(100, (currentTime - bounds.start) / (bounds.end - bounds.start) * 100)) : 0}%`;
       seek.style.setProperty('--progress', progress);
-      if (music && !sessionOnly) {
+      const classic = (music ? preferences.musicTheme : preferences.videoTheme) === 'mpc';
+      if ((music || classic) && !sessionOnly) {
         const percent = `${muted ? 0 : Math.round(level * 100)}%`;
         if (remote && tracks.mute === false) delete timeLabel.dataset.volume;
         else if (timeLabel.dataset.volume !== percent) {
           timeLabel.dataset.volume = percent;
           timeLabel.style.setProperty('--volume', percent);
+          mute.style.setProperty('--volume', percent);
         }
       }
       const end = Number.isNaN(duration) ? '–:––' : Number.isFinite(duration) ? formatTime(duration) : 'LIVE';
       timeLabel.textContent = `${formatTime(currentTime)} / ${end}`;
       if (music) {
-        updateMusic(source, session?.available && navigator.mediaSession.metadata || remote?.metadata());
+        const metadata = session?.available && navigator.mediaSession.metadata || remote?.metadata(preferences.loadArtwork);
+        updateMusic(source, metadata, preferences.loadArtwork);
         return;
       }
       const lines = [];
@@ -264,9 +268,8 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
           else if (source.paused) await source.play();
           else source.pause();
         }
-        status.textContent = '';
-      }
-      catch (error) { status.textContent = String(error.message || error); }
+        setStatus();
+      } catch (error) { setStatus(undefined, String(error.message || error)); }
       update();
     };
     listen(play, 'click', togglePlay);
@@ -280,19 +283,16 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
     };
     listen(previousTrack, 'click', () => step('previous'));
     listen(nextTrack, 'click', () => step('next'));
-    const screenBoundaryHint = chrome.i18n.getMessage('dragScreenBoundary');
     const dragController = globalThis.IndependentPiPDrag.attach({
       document: doc, preview: music ? preview : viewport, pipWindow, signal: abort.signal, nonce,
       sendMessage: message => chrome.runtime.sendMessage(message),
       createGesture: () => crypto.randomUUID(),
       onBoundary: limited => {
-        const next = limited ? screenBoundaryHint : '';
-        if (limited ? status.textContent !== next : status.textContent === screenBoundaryHint) {
-          status.textContent = next;
-          revealControls();
-        }
+        if (limited === (statusKey === 'dragScreenBoundary')) return;
+        setStatus(limited ? 'dragScreenBoundary' : undefined);
+        revealControls();
       },
-      onError: error => { status.textContent = chrome.i18n.getMessage('dragError', String(error.message || error)); revealControls(); }
+      onError: error => { setStatus('dragError', String(error.message || error)); revealControls(); }
     });
     listen(pipWindow, 'blur', () => { pointerDown = false; revealControls(); });
     listen(music ? preview : viewport, 'click', event => {
@@ -329,7 +329,7 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
     const fpsMenu = !music && globalThis.IndependentPiPFps.attach({
       pipWindow, preview, fpsCurrent, signal: abort.signal,
       setFrameLimit: (limit, failed) => capture?.setFrameLimit(limit, failed),
-      onError: message => { status.textContent = message; revealControls(); },
+      onError: (key, detail) => { setStatus(key, detail); revealControls(); },
     });
     const setMenuOpen = open => {
       menu.hidden = !open;
@@ -339,20 +339,23 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
     };
     const closeRate = () => {
       rateForm.hidden = true;
-      status.textContent = '';
+      setStatus();
       revealControls();
     };
     const applyRate = (text, live = false) => {
+      let value;
+      try { value = settings.parseRate(text); }
+      catch { setStatus('invalidRate'); revealControls(); return; }
       try {
-        source.playbackRate = settings.parseRate(text);
+        source.playbackRate = value;
         if (live) {
           customRate.value = String(source.playbackRate);
-          status.textContent = '';
+          setStatus();
         } else {
           if (!rateForm.hidden) rate.focus();
           closeRate();
         }
-      } catch (error) { status.textContent = String(error.message || error); }
+      } catch (error) { setStatus(undefined, String(error.message || error)); }
       update();
     };
     listen(rate, 'change', () => {
@@ -387,9 +390,10 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
       setMenuOpen(false);
       try {
         const response = await chrome.runtime.sendMessage({ type: 'independent-pip:options' });
-        if (!response?.ok) throw new Error(response?.message || chrome.i18n.getMessage('openSettingsFailed'));
-        status.textContent = '';
-      } catch (error) { status.textContent = String(error.message || error); }
+        if (response?.ok) setStatus();
+        else if (response?.message) setStatus(undefined, response.message);
+        else setStatus('openSettingsFailed');
+      } catch (error) { setStatus(undefined, String(error.message || error)); }
     });
     const returnToPage = () => {
       window.focus();
@@ -463,7 +467,7 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
       sourceEvents?.abort();
       sourceEvents = new AbortController();
       lastVolume = player.volume || 0.5;
-      status.textContent = '';
+      setStatus();
       let fallback = {};
       const onChange = available => {
         fallback = available;
@@ -546,9 +550,11 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
       favicon.onload = () => { favicon.hidden = false; };
       if (!loadFavicons) return cached();
       const url = document.querySelector('link[rel~="icon" i]')?.href;
+      const direct = url || new URL('/favicon.ico', location.href).href;
+      if (!settings.allowedImage(direct)) return cached();
       favicon.crossOrigin = 'anonymous';
       favicon.onerror = cached;
-      favicon.src = /^(?:https?:\/\/|data:image\/)/i.test(url) ? url : new URL('/favicon.ico', location.href).href;
+      favicon.src = direct;
     };
     const applyPreferences = (raw) => {
       if (abort.signal.aborted) return;
@@ -571,21 +577,38 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
       update();
       revealControls();
     };
-    const storageChanged = (changes, area) => {
-      if (area !== 'local') return;
+    const mergeChanges = (base, changes) => {
       const prefs = changes[settings.key], direct = changes[settings.loadFaviconsKey], fps = changes[settings.fpsKey];
-      if (prefs || direct || fps) applyPreferences({
-        ...(prefs ? prefs.newValue : preferences),
-        fpsLimit: fps ? fps.newValue : preferences.fpsLimit,
-        loadFavicons: direct ? direct.newValue : preferences.loadFavicons,
-      });
+      return {
+        ...(prefs ? prefs.newValue : base),
+        fpsLimit: fps ? fps.newValue : base.fpsLimit,
+        loadFavicons: direct ? direct.newValue : base.loadFavicons,
+      };
+    };
+    // A delayed initial read must not undo a change, especially an artwork opt-out.
+    let pendingChanges;
+    let reading = true;
+    const storageChanged = (changes, area) => {
+      if (area !== 'local' || !(changes[settings.key] || changes[settings.loadFaviconsKey] || changes[settings.fpsKey])) return;
+      if (reading) Object.assign(pendingChanges ??= {}, changes);
+      applyPreferences(mergeChanges(preferences, changes));
     };
     chrome.storage.onChanged.addListener(storageChanged);
     // Read only after requestWindow: storage must not delay the activating gesture.
-    settings.read().then(applyPreferences).catch(error => {
-      if (!abort.signal.aborted) { status.textContent = chrome.i18n.getMessage('settingsNotRead', String(error.message || error)); revealControls(); }
+    settings.read().then(raw => applyPreferences(pendingChanges ? mergeChanges(raw, pendingChanges) : raw)).catch(error => {
+      if (!abort.signal.aborted) { setStatus('settingsNotRead', String(error.message || error)); revealControls(); }
+    }).finally(() => { reading = false; pendingChanges = undefined; });
+    const localizeDrag = () => {
+      preview.title = i18n.getMessage(doc.body.dataset.dragAvailable === 'true' ? 'dragClickHint' : 'moveNativeFrame');
+    };
+    const unsubscribe = i18n.subscribe?.(() => {
+      localize();
+      localizeDrag();
+      if (statusKey) setStatus(statusKey, statusDetail);
+      positionVolume();
     });
     pipWindow.addEventListener('pagehide', () => {
+      unsubscribe?.();
       removeSourceOverlay?.();
       observer.disconnect();
       dragController.cleanup();
@@ -618,15 +641,16 @@ globalThis.IndependentPiPOpen = async (selectedId, { documentOnly = false, title
       const message = { type: 'independent-pip:bind', nonce };
       if (windowSnapshot) {
         message.priorWindowIds = await windowSnapshot;
-        if (!message.priorWindowIds || abort.signal.aborted) throw new Error(chrome.i18n.getMessage('windowNotDraggable'));
+        if (!message.priorWindowIds || abort.signal.aborted) throw new Error(i18n.getMessage('windowNotDraggable'));
       }
       const bound = await chrome.runtime.sendMessage(message);
       if (!abort.signal.aborted) {
         doc.body.dataset.dragAvailable = String(Boolean(bound?.ok));
-        preview.title = bound?.ok ? chrome.i18n.getMessage('dragClickHint') : bound?.message || chrome.i18n.getMessage('moveNativeFrame');
+        if (!bound?.ok && bound?.message) preview.title = bound.message;
+        else localizeDrag();
       }
     } catch {
-      if (!abort.signal.aborted) { doc.body.dataset.dragAvailable = 'false'; preview.title = chrome.i18n.getMessage('moveNativeFrame'); }
+      if (!abort.signal.aborted) { doc.body.dataset.dragAvailable = 'false'; localizeDrag(); }
     }
     return { ok: true, mode: 'document' };
   } catch (error) {

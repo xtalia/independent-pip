@@ -3,6 +3,7 @@
   'use strict';
   const rank = video => video.playing ? 0 : video.notReady ? 2 : 1;
   const create = ({ chrome, scripts }) => {
+    const { getMessage } = globalThis.IndependentPiPI18n || chrome.i18n;
     async function listVideos(sourceTabId) {
       const tabs = await chrome.tabs.query({});
       const otherTabs = [];
@@ -30,7 +31,7 @@
               });
               if (!injected.some(frame => frame.frameId === 0 && frame.documentId === main.documentId)) {
                 main = undefined;
-                throw new Error(chrome.i18n.getMessage('tabChangedDuringList'));
+                throw new Error(getMessage('tabChangedDuringList'));
               }
               if (!injected.some(frame => frame.frameId !== 0)) return;
               // Re-enumerate live frames: a vanished document must not invalidate its siblings.
@@ -39,12 +40,12 @@
               });
               if (reported[0]?.documentId !== main.documentId) {
                 main = undefined;
-                throw new Error(chrome.i18n.getMessage('tabChangedDuringList'));
+                throw new Error(getMessage('tabChangedDuringList'));
               }
               frames = reported;
             };
             await Promise.race([scan(), new Promise((_, reject) => {
-              timer = setTimeout(() => reject(new Error(chrome.i18n.getMessage('tabScanTimeout'))), Math.min(2000, Math.max(1, deadline - Date.now())));
+              timer = setTimeout(() => reject(new Error(getMessage('tabScanTimeout'))), Math.min(2000, Math.max(1, deadline - Date.now())));
             })]);
           } catch { skippedTabs++; }
           finally { clearTimeout(timer); }

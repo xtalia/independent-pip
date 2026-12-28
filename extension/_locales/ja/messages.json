@@ -1,0 +1,650 @@
+{
+  "language": {
+    "message": "ja"
+  },
+  "extensionDescription": {
+    "message": "フローティングプレーヤーで動画を視聴したり、音楽の再生を操作したりできます。操作ボタン、テーマ、再生速度は自由に設定できます。"
+  },
+  "general": {
+    "message": "一般"
+  },
+  "appearance": {
+    "message": "外観"
+  },
+  "advanced": {
+    "message": "詳細設定"
+  },
+  "interfaceLanguage": {
+    "message": "表示言語"
+  },
+  "browserLanguage": {
+    "message": "自動（Chrome に合わせる）"
+  },
+  "guide": {
+    "message": "クイックスタート"
+  },
+  "guideLaunch": {
+    "message": "動画や音楽を再生し、拡張機能のアイコンをクリックするか、Alt+Shift+P を押します。もう一度同じ操作をすると PiP が閉じます。"
+  },
+  "guideChoose": {
+    "message": "アイコンを右クリックして「動画を選択」を選ぶと、プレーヤーを選択したり、ローカルファイルを開いたりできます。"
+  },
+  "guideCustomize": {
+    "message": "「外観」でテーマの選択やボタンの並べ替えができます。サイトへの追加アクセスは任意です。「詳細設定」で管理できます。"
+  },
+  "dismissGuide": {
+    "message": "わかりました"
+  },
+  "permissionsTitle": {
+    "message": "任意のアクセス権限"
+  },
+  "searchAccess": {
+    "message": "すべての HTTP / HTTPS タブを検索"
+  },
+  "accessOn": {
+    "message": "許可済み"
+  },
+  "accessOff": {
+    "message": "未許可"
+  },
+  "revokeAccess": {
+    "message": "許可を取り消す"
+  },
+  "searchHint": {
+    "message": "検索時にはタブのタイトル、アドレス、メディアプレーヤーを確認します。すべてのサイトへのアクセス許可を取り消すと、この権限を使う音楽サイトとの接続も切れることがあります。"
+  },
+  "artwork": {
+    "message": "音楽のカバー画像をウェブから読み込む"
+  },
+  "artworkHint": {
+    "message": "プレーヤーがサイトや画像配信元からカバー画像を取得することがあります。読み込まない場合は音符を表示します。"
+  },
+  "iconAccess": {
+    "message": "Chrome のアイコンキャッシュ"
+  },
+  "actionTitle": {
+    "message": "PiP を開くか動画を選択"
+  },
+  "shortcutToggle": {
+    "message": "ピクチャー イン ピクチャーの切り替え"
+  },
+  "settings": {
+    "message": "設定"
+  },
+  "videoTheme": {
+    "message": "動画 PiP の外観"
+  },
+  "musicTheme": {
+    "message": "音楽 PiP の外観"
+  },
+  "themeStandard": {
+    "message": "標準"
+  },
+  "musicPlayer": {
+    "message": "音楽プレーヤー"
+  },
+  "sessionTitle": {
+    "message": "音楽 · Media Session（試験運用中）"
+  },
+  "sessionSite": {
+    "message": "音楽プレーヤーのサイト"
+  },
+  "sessionHint": {
+    "message": "許可すると、ページの読み込み時にサイトのメディア操作機能に接続します。HTTPS アドレスを入力してください。アクセス権限はホスト全体に適用されますが、サブドメインは含まれません。"
+  },
+  "sessionAdd": {
+    "message": "有効にする"
+  },
+  "sessionRemove": {
+    "message": "無効にする"
+  },
+  "sessionInvalidSite": {
+    "message": "ワイルドカードや認証情報を含まない HTTPS サイトを 1 つ入力してください。"
+  },
+  "sessionReload": {
+    "message": "有効にしました。サイトのタブを再読み込みするとプレーヤーに接続します。"
+  },
+  "sessionDenied": {
+    "message": "サイトへのアクセスが許可されませんでした。Media Session はオフです。"
+  },
+  "settingsTitle": {
+    "message": "Independent PiP — 設定"
+  },
+  "settingsProfile": {
+    "message": "変更はこの Chrome プロフィールにのみ保存されます。"
+  },
+  "launch": {
+    "message": "起動"
+  },
+  "waitForVideo": {
+    "message": "動画の読み込みを待つ"
+  },
+  "waitForVideoHint": {
+    "message": "クイック起動時に最大 2 秒待ちます。再生が始まらない場合は動画一覧を開きます。"
+  },
+  "directToolbar": {
+    "message": "ツールバーのアイコンから直接 PiP を開く"
+  },
+  "directToolbarHint": {
+    "message": "再生中の動画が 1 つなら PiP を開きます。オフにすると常に一覧を表示します。"
+  },
+  "legacyShortcut": {
+    "message": "更新後も以前のショートカットはツールバーのアイコンと同じ動作をします。一覧が開く場合は、chrome://extensions/shortcuts で「ピクチャー イン ピクチャーの切り替え」にショートカットを割り当ててください。"
+  },
+  "interface": {
+    "message": "インターフェース"
+  },
+  "cachedFavicons": {
+    "message": "Chrome のキャッシュからサイトアイコンを取得"
+  },
+  "loadFavicons": {
+    "message": "ウェブサイトからアイコンを読み込む"
+  },
+  "loadFaviconsHint": {
+    "message": "Chrome のキャッシュへのアクセス権限は不要です。Chrome がサイトやその CDN に接続することがあります。"
+  },
+  "autoHide": {
+    "message": "操作パネルを自動的に隠す"
+  },
+  "autoHideHint": {
+    "message": "再生中に 3 秒間操作がないと隠れます。"
+  },
+  "layoutTitle": {
+    "message": "PiP の操作項目"
+  },
+  "layoutHint": {
+    "message": "行をドラッグするか矢印で並べ替え、スイッチで表示と非表示を切り替えます。時間は常に表示されます。曲の切り替えはサイトのプレーヤーによっては使えません。"
+  },
+  "headerLayout": {
+    "message": "ウィンドウ操作"
+  },
+  "moveUp": {
+    "message": "上へ移動"
+  },
+  "moveDown": {
+    "message": "下へ移動"
+  },
+  "timeLabel": {
+    "message": "時間"
+  },
+  "playPause": {
+    "message": "再生 / 一時停止"
+  },
+  "previousTrack": {
+    "message": "前の曲"
+  },
+  "nextTrack": {
+    "message": "次の曲"
+  },
+  "sourceOverlay": {
+    "message": "元のページのオーバーレイ"
+  },
+  "sourceOverlayHint": {
+    "message": "動画の再生や音声を止めずに映像を覆います。"
+  },
+  "speeds": {
+    "message": "再生速度"
+  },
+  "speedList": {
+    "message": "速度一覧"
+  },
+  "speedPresets": {
+    "message": "プリセット"
+  },
+  "speedAdvanced": {
+    "message": "詳細"
+  },
+  "customSpeedSummary": {
+    "message": "速度の刻み幅とカスタム速度"
+  },
+  "speedStep": {
+    "message": "詳細一覧の刻み幅"
+  },
+  "customSpeeds": {
+    "message": "カスタム速度"
+  },
+  "customSpeedsHint": {
+    "message": "0.25×～4× の値をスペースかセミコロンで区切って入力してください。小数点にはコンマも使えます。最大 64 個まで指定できます。"
+  },
+  "resetSettings": {
+    "message": "設定をリセット"
+  },
+  "repository": {
+    "message": "GitHub リポジトリ"
+  },
+  "chooseVideo": {
+    "message": "動画を選択"
+  },
+  "pickPlayer": {
+    "message": "ページ上でプレーヤーを選択"
+  },
+  "pickPlayerHint": {
+    "message": "動画をクリック · Esc でキャンセル"
+  },
+  "pickPlayerEmpty": {
+    "message": "このページに利用できる動画はありません · Esc で終了"
+  },
+  "startVideo": {
+    "message": "タブに移動して PiP で開始"
+  },
+  "pickerTitle": {
+    "message": "動画を選択 — Independent PiP"
+  },
+  "pickerIntro": {
+    "message": "他のウィンドウの手前で再生する動画や音楽を選択してください。"
+  },
+  "refreshList": {
+    "message": "一覧を更新"
+  },
+  "localVideo": {
+    "message": "ローカルの動画・音声ファイル"
+  },
+  "chooseFile": {
+    "message": "ファイルを選択"
+  },
+  "changeFile": {
+    "message": "別のファイルを選択"
+  },
+  "chooseFileHint": {
+    "message": "または、動画や音声ファイルをここにドラッグしてください。"
+  },
+  "fileNextStep": {
+    "message": "ファイルを選んだら、プレーヤーの ▶ または「PiP で開く」を押すと、他のウィンドウの手前で再生できます。"
+  },
+  "resizeHint": {
+    "message": "プレーヤーの右下隅をドラッグするとサイズを変更できます。"
+  },
+  "resetPlayerSize": {
+    "message": "サイズをリセット"
+  },
+  "dropFile": {
+    "message": "ファイルをドロップして開く"
+  },
+  "openInPiP": {
+    "message": "PiP で開く"
+  },
+  "keepPickerOpen": {
+    "message": "PiP で視聴中はこのタブを開いたままにしてください。"
+  },
+  "availableVideos": {
+    "message": "利用可能な動画"
+  },
+  "accessHint": {
+    "message": "HTTP / HTTPS へのアクセス権限は、他のタブで動画を探すときにのみ使用します。"
+  },
+  "grantAccess": {
+    "message": "他のタブの検索を許可"
+  },
+  "fileHint": {
+    "message": "動画や音声ファイルをこのタブにドラッグできます。"
+  },
+  "openFile": {
+    "message": "ファイルを開く"
+  },
+  "tabChangedDuringList": {
+    "message": "検索中にタブの内容が変わりました"
+  },
+  "tabScanTimeout": {
+    "message": "タブから時間内に応答がありませんでした"
+  },
+  "tabUnavailable": {
+    "message": "タブを利用できません"
+  },
+  "chooseForPiP": {
+    "message": "ピクチャー イン ピクチャーで表示する動画を選択"
+  },
+  "tabGoneRefresh": {
+    "message": "このタブはもう利用できません。一覧を更新してください。"
+  },
+  "alreadyOpening": {
+    "message": "ウィンドウを開いています。もう一度お試しください。"
+  },
+  "pageChangedRefresh": {
+    "message": "ページが変わりました。動画一覧を更新してください。"
+  },
+  "frameGoneRefresh": {
+    "message": "埋め込み動画はもう利用できません。動画一覧を更新してください。"
+  },
+  "openFailedOnPage": {
+    "message": "このページでは PiP を開けませんでした。"
+  },
+  "actionOpen": {
+    "message": "動画を選択 · Alt+Shift+P で PiP を開く"
+  },
+  "actionCloseEmbedded": {
+    "message": "埋め込み動画の標準 PiP · Alt+Shift+P で閉じる"
+  },
+  "actionCloseNative": {
+    "message": "標準 PiP：キャプチャ不可 · Alt+Shift+P で閉じる"
+  },
+  "actionClose": {
+    "message": "動画を選択 · Alt+Shift+P で PiP を閉じる"
+  },
+  "bindingInvalid": {
+    "message": "この PiP ウィンドウとの接続は切れています"
+  },
+  "invalidCommandSource": {
+    "message": "コマンドの送信元が無効です"
+  },
+  "notOpenedByExtension": {
+    "message": "このウィンドウは拡張機能が開いたものではありません"
+  },
+  "ambiguousWindow": {
+    "message": "PiP ウィンドウを特定できませんでした。Chrome のウィンドウ枠を使って移動してください。"
+  },
+  "commandForClosedWindow": {
+    "message": "コマンドの対象の PiP ウィンドウはすでに閉じています"
+  },
+  "invalidGesture": {
+    "message": "ドラッグ操作が無効です"
+  },
+  "gestureEnded": {
+    "message": "ドラッグ操作は終了しました"
+  },
+  "invalidPositionSequence": {
+    "message": "位置または順序が無効です"
+  },
+  "positionOutOfRange": {
+    "message": "位置が範囲外です"
+  },
+  "unknownCommand": {
+    "message": "不明なコマンドです"
+  },
+  "closePiP": {
+    "message": "PiP を閉じる"
+  },
+  "oneFileAtATime": {
+    "message": "ファイルは 1 つずつ選択してください。"
+  },
+  "waitForPiP": {
+    "message": "PiP が開いてからもう一度お試しください。"
+  },
+  "saved": {
+    "message": "保存しました"
+  },
+  "faviconPermissionDenied": {
+    "message": "サイトアイコンへのアクセスが許可されませんでした"
+  },
+  "tooManyCustomSpeeds": {
+    "message": "値は 64 個以内で入力してください"
+  },
+  "invalidSpeedStep": {
+    "message": "有効な刻み幅を選択してください"
+  },
+  "settingsReset": {
+    "message": "設定をリセットしました"
+  },
+  "listTimeout": {
+    "message": "検索がタイムアウトしました。「一覧を更新」をクリックしてください。"
+  },
+  "listChannelClosed": {
+    "message": "拡張機能との接続が切れました。「一覧を更新」をクリックしてください。拡張機能の更新直後は、動画の選択画面を開き直してください。"
+  },
+  "selectionChannelClosed": {
+    "message": "応答を受け取れませんでした。PiP ウィンドウを確認し、一覧を更新してください。リクエストは再送していません。"
+  },
+  "activeTabUnknown": {
+    "message": "現在のタブを特定できませんでした。"
+  },
+  "pipBlocked": {
+    "message": "サイトまたはブラウザがこの動画を PiP で開くことを許可していません。"
+  },
+  "mediaError": {
+    "message": "動画を読み込めないか、再生できませんでした。"
+  },
+  "audioNotReady": {
+    "message": "音声の読み込みが完了していません。タブを開いてプレーヤーの起動を試みます。"
+  },
+  "numberedAudio": {
+    "message": "音声 $1"
+  },
+  "videoNotReady": {
+    "message": "動画の準備ができていません。タブを切り替えて PiP での再生を試みます。サイトで操作が必要な場合は、ページ上で動画を再生してください。"
+  },
+  "inaccessibleFrame": {
+    "message": "一部の埋め込みプレーヤーを確認できませんでした。プレーヤーを個別のページで開いてみてください。"
+  },
+  "unscannedTab": {
+    "message": "このタブを確認できませんでした。"
+  },
+  "goToTab": {
+    "message": "タブに移動"
+  },
+  "goToTabFailed": {
+    "message": "タブを切り替えられませんでした。"
+  },
+  "nativePiP": {
+    "message": "標準 PiP"
+  },
+  "playing": {
+    "message": "再生中"
+  },
+  "notReady": {
+    "message": "準備未完了"
+  },
+  "paused": {
+    "message": "一時停止中"
+  },
+  "openingPiP": {
+    "message": "PiP を開いています…"
+  },
+  "selectFailed": {
+    "message": "動画を開けませんでした。一覧を更新してください。"
+  },
+  "currentTab": {
+    "message": "現在のタブ"
+  },
+  "tab": {
+    "message": "タブ"
+  },
+  "noVideosOnTab": {
+    "message": "このタブに利用できる HTML5 動画や音声はありません。"
+  },
+  "findingVideos": {
+    "message": "動画を探しています…"
+  },
+  "listFailed": {
+    "message": "動画一覧を取得できませんでした。"
+  },
+  "pausedVideoHint": {
+    "message": "一時停止中の動画を選択しても再生は始まりません。"
+  },
+  "noVideos": {
+    "message": "利用できる HTML5 動画や音声が見つかりませんでした。"
+  },
+  "partialList": {
+    "message": "一部のタブから応答がないか、確認できませんでした。もう一度お試しください。"
+  },
+  "accessDenied": {
+    "message": "アクセスが許可されませんでした。現在のタブの動画を選ぶか、もう一度アクセスをリクエストできます。"
+  },
+  "pipWindowUnavailable": {
+    "message": "PiP ウィンドウを利用できません"
+  },
+  "videoGone": {
+    "message": "この動画はもう利用できません。一覧を更新して選び直してください。"
+  },
+  "overlayPlaying": {
+    "message": "動画を PiP で再生中です"
+  },
+  "returnToPage": {
+    "message": "ページに戻す"
+  },
+  "returnToTab": {
+    "message": "タブに戻る"
+  },
+  "closeWindow": {
+    "message": "ウィンドウを閉じる"
+  },
+  "videoPosition": {
+    "message": "動画の再生位置"
+  },
+  "skipBack": {
+    "message": "10 秒戻る"
+  },
+  "skipForward": {
+    "message": "10 秒進む"
+  },
+  "volume": {
+    "message": "音量"
+  },
+  "playbackSpeed": {
+    "message": "再生速度"
+  },
+  "exactSpeedLabel": {
+    "message": "速度を 0.25～4 の範囲で指定"
+  },
+  "exactSpeedHint": {
+    "message": "速度を 0.25～4× の範囲で指定し、Enter で適用"
+  },
+  "applyExactSpeed": {
+    "message": "指定した速度を適用"
+  },
+  "customSpeed": {
+    "message": "カスタム"
+  },
+  "speedSliderHint": {
+    "message": "ドラッグまたはマウスホイールで調整 · 0.05× 刻み"
+  },
+  "fpsLimit": {
+    "message": "FPS 上限"
+  },
+  "fpsCurrent": {
+    "message": "現在：$1 FPS"
+  },
+  "fpsAuto": {
+    "message": "自動 · 制限なし"
+  },
+  "fpsScreen": {
+    "message": "ディスプレイのリフレッシュレート"
+  },
+  "fpsFailed": {
+    "message": "FPS を制限できなかったため、自動に切り替えました。"
+  },
+  "pipMenu": {
+    "message": "メニュー：FPS と設定"
+  },
+  "moreVideoSettings": {
+    "message": "その他の動画設定"
+  },
+  "pipSettings": {
+    "message": "⚙ 設定"
+  },
+  "openExtensionSettings": {
+    "message": "拡張機能の設定を開く"
+  },
+  "previewLabel": {
+    "message": "クリックで一時停止または再開"
+  },
+  "videoNoLongerAllowed": {
+    "message": "サイトまたはブラウザが PiP をブロックしたため、この動画はもう利用できません。"
+  },
+  "localPiPFailed": {
+    "message": "Chrome でこのファイルを拡張 PiP で開けませんでした。"
+  },
+  "pipPolicyBlocked": {
+    "message": "ブラウザまたはページのポリシーによりピクチャー イン ピクチャーがブロックされています。"
+  },
+  "play": {
+    "message": "再生"
+  },
+  "pause": {
+    "message": "一時停止"
+  },
+  "unmute": {
+    "message": "ミュートを解除"
+  },
+  "mute": {
+    "message": "ミュート"
+  },
+  "openSettingsFailed": {
+    "message": "設定を開けませんでした"
+  },
+  "windowNotDraggable": {
+    "message": "この PiP ウィンドウはドラッグできません"
+  },
+  "dragClickHint": {
+    "message": "クリックで一時停止、押したままドラッグでウィンドウを移動"
+  },
+  "dragScreenBoundary": {
+    "message": "Chrome では PiP ウィンドウの半分以上を画面内に収める必要があります。"
+  },
+  "moveNativeFrame": {
+    "message": "Chrome のウィンドウ枠を使って移動してください"
+  },
+  "invalidRate": {
+    "message": "速度は 0.25～4 の数値で入力してください（例：1.234）"
+  },
+  "openingFile": {
+    "message": "「$value$」を開いています…",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "filePlaybackFailed": {
+    "message": "Chrome で「$value$」を再生できませんでした。ファイル形式やコーデックが対応しているか、ファイルが破損していないか確認してください。",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorDetail": {
+    "message": "エラー：$value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsReadError": {
+    "message": "設定を読み込めませんでした：$value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "goToNamedTab": {
+    "message": "タブに移動：$value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "numberedVideo": {
+    "message": "動画 $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "videoCount": {
+    "message": "動画数：$value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "dragError": {
+    "message": "ウィンドウを移動中：$value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsNotRead": {
+    "message": "設定を読み込めませんでした：$value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  }
+}

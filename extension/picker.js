@@ -12,7 +12,9 @@ document.querySelector('#picker-settings').addEventListener('click', async () =>
 });
 if (params.has('local')) {
   document.body.classList.add('local-only');
-  document.querySelector('h1').textContent = chrome.i18n.getMessage('localVideo');
+  const heading = document.querySelector('h1');
+  heading.dataset.i18n = 'localVideo';
+  heading.textContent = IndependentPiPI18n.getMessage('localVideo');
   document.body.dataset.ready = 'true';
   return;
 }
@@ -27,7 +29,7 @@ if (params.has('popup') && (!params.has('source') || sourceTabId !== activeTabId
 const status = document.querySelector('#status');
 const refreshButton = document.querySelector('#refresh');
 if (!Number.isInteger(sourceTabId)) {
-  status.textContent = chrome.i18n.getMessage('activeTabUnknown');
+  status.textContent = IndependentPiPI18n.getMessage('activeTabUnknown');
   refreshButton.disabled = true;
   document.body.dataset.ready = 'true';
   return;
@@ -35,18 +37,15 @@ if (!Number.isInteger(sourceTabId)) {
 const videos = document.querySelector('#videos');
 const settings = globalThis.IndependentPiPSettings;
 const explanations = {
-  blocked: chrome.i18n.getMessage('pipBlocked'),
-  mediaError: chrome.i18n.getMessage('mediaError'),
-  notReady: chrome.i18n.getMessage('videoNotReady'),
-  inaccessibleFrame: chrome.i18n.getMessage('inaccessibleFrame'),
-  unscanned: chrome.i18n.getMessage('unscannedTab'),
+  blocked: 'pipBlocked', mediaError: 'mediaError', notReady: 'videoNotReady',
+  inaccessibleFrame: 'inaccessibleFrame', unscanned: 'unscannedTab',
 };
 let generation = 0;
 let iconPreferences;
 function renderFavicon(name) {
   name.querySelector('.video-favicon')?.remove();
   const { showFavicons, loadFavicons } = iconPreferences;
-  const direct = loadFavicons && name.dataset.directFavicon;
+  const direct = loadFavicons && settings.allowedImage(name.dataset.directFavicon) && name.dataset.directFavicon;
   if (!showFavicons && !direct) return;
   const icon = document.createElement('img');
   icon.className = 'video-favicon';
@@ -76,14 +75,14 @@ function showSourceAction(section, tab) {
   const action = document.createElement('button');
   action.type = 'button';
   action.className = 'video-source-action';
-  action.textContent = chrome.i18n.getMessage('goToTab');
+  action.textContent = IndependentPiPI18n.getMessage('goToTab');
   const name = tab.tabTitle || tab.site;
-  if (name) action.setAttribute('aria-label', chrome.i18n.getMessage('goToNamedTab', String(name)));
+  if (name) action.setAttribute('aria-label', IndependentPiPI18n.getMessage('goToNamedTab', String(name)));
   action.addEventListener('click', async () => {
     action.disabled = true;
     try {
       const result = await IndependentPiPPickerClient.focusTab(tab.tabId);
-      if (!result?.ok) throw new Error(result?.message || chrome.i18n.getMessage('goToTabFailed'));
+      if (!result?.ok) throw new Error(result?.message || IndependentPiPI18n.getMessage('goToTabFailed'));
       if (menu) window.close();
     } catch (error) { status.textContent = error.message; }
     finally { action.disabled = false; }
@@ -95,12 +94,12 @@ async function openSelection(tab, video) {
   const buttons = videos.querySelectorAll('button:enabled');
   buttons.forEach(button => { button.disabled = true; });
   refreshButton.disabled = true;
-  status.textContent = chrome.i18n.getMessage('openingPiP');
+  status.textContent = IndependentPiPI18n.getMessage('openingPiP');
   try {
     // Issue sendMessage before any await to preserve the selection gesture.
     const result = await IndependentPiPPickerClient.select(tab.tabId, video.id, video.frame, video.notReady);
     if (request !== generation) return;
-    if (!result?.ok) throw new Error(result?.message || chrome.i18n.getMessage('selectFailed'));
+    if (!result?.ok) throw new Error(result?.message || IndependentPiPI18n.getMessage('selectFailed'));
     window.close();
   } catch (error) {
     if (request !== generation) return;
@@ -123,9 +122,9 @@ function showVideo(video, tab, title, duplicate, pageUrl, directFavicon) {
   if (video.frame) button.dataset.frameHost = video.frameHost;
   const origin = video.frameHost || tab.site || tab.tabTitle;
   const description = duplicate && tab.tabTitle !== title ? tab.tabTitle || origin : origin;
-  const native = video.frame && chrome.i18n.getMessage('nativePiP');
-  const state = video.playing ? chrome.i18n.getMessage('playing') : video.notReady ? chrome.i18n.getMessage('notReady') : chrome.i18n.getMessage('paused');
-  button.title = video.notReady ? (video.audio ? chrome.i18n.getMessage('audioNotReady') : explanations.notReady)
+  const native = video.frame && IndependentPiPI18n.getMessage('nativePiP');
+  const state = video.playing ? IndependentPiPI18n.getMessage('playing') : video.notReady ? IndependentPiPI18n.getMessage('notReady') : IndependentPiPI18n.getMessage('paused');
+  button.title = video.notReady ? IndependentPiPI18n.getMessage(video.audio ? 'audioNotReady' : 'videoNotReady')
     : [...new Set([title, duplicate && description, origin, native].filter(Boolean))].join(' · ');
   button.setAttribute('aria-label', [title, state, duplicate && description, native].filter(Boolean).join(', '));
   const mark = document.createElement('span');
@@ -152,7 +151,7 @@ function showVideo(video, tab, title, duplicate, pageUrl, directFavicon) {
   if (video.notReady) {
     const action = document.createElement('span');
     action.className = 'video-start';
-    action.textContent = chrome.i18n.getMessage('startVideo');
+    action.textContent = IndependentPiPI18n.getMessage('startVideo');
     button.append(action);
     button.setAttribute('aria-label', `${button.getAttribute('aria-label')}. ${action.textContent}`);
     button.setAttribute('aria-description', button.title);
@@ -161,18 +160,18 @@ function showVideo(video, tab, title, duplicate, pageUrl, directFavicon) {
   return button;
 }
 const videoTitle = (video, tab, index) => video.title || (tab.videos.length === 1 && tab.tabTitle)
-  || chrome.i18n.getMessage(video.audio ? 'numberedAudio' : 'numberedVideo', String(index + 1));
+  || IndependentPiPI18n.getMessage(video.audio ? 'numberedAudio' : 'numberedVideo', String(index + 1));
 function showTab(tab, titleCounts) {
   const section = document.createElement('section');
   section.className = 'video-group';
   if (tab.videos.length !== 1) {
     const heading = document.createElement('h2');
     const name = tab.tabTitle || tab.site;
-    heading.textContent = tab.current ? [chrome.i18n.getMessage('currentTab'), name].filter(Boolean).join(' · ') : name || chrome.i18n.getMessage('tab');
+    heading.textContent = tab.current ? [IndependentPiPI18n.getMessage('currentTab'), name].filter(Boolean).join(' · ') : name || IndependentPiPI18n.getMessage('tab');
     section.append(heading);
   }
-  const notes = tab.issues.map(issue => explanations[issue]);
-  if (!tab.videos.length && !tab.issues.length) notes.push(chrome.i18n.getMessage('noVideosOnTab'));
+  const notes = tab.issues.map(issue => IndependentPiPI18n.getMessage(explanations[issue]));
+  if (!tab.videos.length && !tab.issues.length) notes.push(IndependentPiPI18n.getMessage('noVideosOnTab'));
   if (notes.length) {
     const summary = document.createElement('p');
     summary.className = 'video-notes';
@@ -192,19 +191,24 @@ function showTab(tab, titleCounts) {
   if (tab.issues.length) showSourceAction(section, tab);
   return section;
 }
+let renderList;
+IndependentPiPI18n.subscribe(() => {
+  if (!refreshButton.disabled) renderList?.();
+});
 async function refresh() {
   const request = ++generation;
+  renderList = undefined;
   videos.replaceChildren();
   refreshButton.disabled = true;
   document.body.dataset.ready = 'false';
-  status.textContent = chrome.i18n.getMessage('findingVideos');
+  status.textContent = IndependentPiPI18n.getMessage('findingVideos');
   try {
     const [result, prefs] = await Promise.all([
       IndependentPiPPickerClient.requestList(sourceTabId),
       settings.read().catch(() => settings.defaults),
     ]);
     if (request !== generation) return;
-    if (!result?.ok) throw new Error(result?.message || chrome.i18n.getMessage('listFailed'));
+    if (!result?.ok) throw new Error(result?.message || IndependentPiPI18n.getMessage('listFailed'));
     document.querySelector('#access').hidden = result.granted;
     const { currentTab, otherTabs } = result;
     const tabs = [{ ...currentTab, current: true }, ...otherTabs];
@@ -218,10 +222,13 @@ async function refresh() {
       }
     }
     iconPreferences = { ...prefs, ...iconPreferences };
-    videos.replaceChildren(...tabs.map(tab => showTab(tab, titleCounts)));
-    document.querySelector('#count').textContent = chrome.i18n.getMessage('videoCount', String(count));
-    const note = count ? (menu ? '' : chrome.i18n.getMessage('pausedVideoHint')) : chrome.i18n.getMessage('noVideos');
-    status.textContent = [note, result.incomplete && chrome.i18n.getMessage('partialList')].filter(Boolean).join(' ');
+    renderList = () => {
+      videos.replaceChildren(...tabs.map(tab => showTab(tab, titleCounts)));
+      document.querySelector('#count').textContent = IndependentPiPI18n.getMessage('videoCount', String(count));
+      const note = count ? (menu ? '' : IndependentPiPI18n.getMessage('pausedVideoHint')) : IndependentPiPI18n.getMessage('noVideos');
+      status.textContent = [note, result.incomplete && IndependentPiPI18n.getMessage('partialList')].filter(Boolean).join(' ');
+    };
+    renderList();
   } catch (error) { if (request === generation) status.textContent = error.message; }
   finally {
     if (request === generation) { refreshButton.disabled = false; document.body.dataset.ready = 'true'; }
@@ -236,14 +243,14 @@ document.querySelector('#grant-access').addEventListener('click', async () => {
     }
     const granted = await chrome.permissions.request({ origins });
     if (granted) await refresh();
-    else status.textContent = chrome.i18n.getMessage('accessDenied');
+    else status.textContent = IndependentPiPI18n.getMessage('accessDenied');
   } catch (error) { status.textContent = error.message; }
 });
 refreshButton.addEventListener('click', refresh);
 document.querySelector('#pick-player').addEventListener('click', async () => {
   try {
     const result = await IndependentPiPPickerClient.pickPlayer(sourceTabId);
-    if (!result?.ok) throw new Error(result?.message || chrome.i18n.getMessage('openFailedOnPage'));
+    if (!result?.ok) throw new Error(result?.message || IndependentPiPI18n.getMessage('openFailedOnPage'));
     window.close();
   } catch (error) { status.textContent = error.message; }
 });

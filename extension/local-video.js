@@ -16,23 +16,38 @@
   const status = document.querySelector('#local-status');
   const video = document.querySelector('#local-video');
   const section = document.querySelector('#local-player');
+  const frame = document.querySelector('#local-frame');
+  const localOnly = params.has('local');
+  if (localOnly) {
+    open.before(choose);
+    document.querySelector('title').removeAttribute('data-i18n');
+  }
+  document.querySelector('#local-reset').addEventListener('click', () => {
+    frame.style.removeProperty('width');
+    frame.style.removeProperty('height');
+  });
   let objectUrl;
   let pipWindow;
   let opening = false;
 
   function updateButtons() {
     choose.disabled = opening;
+    if (localOnly) {
+      document.title = IndependentPiPI18n.getMessage('localVideo') + ' — Independent PiP';
+      choose.classList.toggle('primary', video.hidden);
+      choose.querySelector('span').textContent = IndependentPiPI18n.getMessage(video.hidden ? 'chooseFile' : 'changeFile');
+    }
     open.disabled = opening || video.hidden;
-    open.textContent = pipWindow ? chrome.i18n.getMessage('closePiP') : chrome.i18n.getMessage('openInPiP');
+    open.textContent = pipWindow ? IndependentPiPI18n.getMessage('closePiP') : IndependentPiPI18n.getMessage('openInPiP');
   }
   function select(files) {
     if (!files.length) return;
     if (files.length !== 1) {
-      status.textContent = chrome.i18n.getMessage('oneFileAtATime');
+      status.textContent = IndependentPiPI18n.getMessage('oneFileAtATime');
       return;
     }
     if (opening) {
-      status.textContent = chrome.i18n.getMessage('waitForPiP');
+      status.textContent = IndependentPiPI18n.getMessage('waitForPiP');
       return;
     }
     const [file] = files;
@@ -43,23 +58,29 @@
     objectUrl = URL.createObjectURL(file);
     video.title = file.name;
     video.src = objectUrl;
-    status.textContent = chrome.i18n.getMessage('openingFile', String(file.name));
+    status.textContent = IndependentPiPI18n.getMessage('openingFile', String(file.name));
     updateButtons();
   }
 
+  updateButtons();
+  IndependentPiPI18n.subscribe(() => {
+    updateButtons();
+    if (video.error) status.textContent = IndependentPiPI18n.getMessage('filePlaybackFailed', video.title);
+  });
   choose.addEventListener('click', () => input.click());
   input.addEventListener('change', () => {
     select(input.files);
     input.value = '';
   });
   video.addEventListener('loadeddata', () => {
+    if (frame.classList.toggle('audio-only', !video.videoWidth)) frame.style.removeProperty('height');
     video.hidden = false;
     status.textContent = video.title;
     updateButtons();
   });
   video.addEventListener('error', () => {
     video.hidden = true;
-    status.textContent = chrome.i18n.getMessage('filePlaybackFailed', String(video.title));
+    status.textContent = IndependentPiPI18n.getMessage('filePlaybackFailed', String(video.title));
     updateButtons();
   });
 

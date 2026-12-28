@@ -3,6 +3,7 @@
   'use strict';
   const popupTabKey = 'toolbarPopupTab';
   const create = ({ chrome, windows, scripts, settings }) => {
+    const { getMessage } = globalThis.IndependentPiPI18n || chrome.i18n;
     let directToolbar;
     // Do not let the initial read overwrite a newer storage notification.
     settings.read().then(prefs => { directToolbar ??= prefs.directToolbar; }, () => {});
@@ -51,10 +52,10 @@
       } finally { await clearAttachedPopup(); }
     }
     async function openPicker(sourceTabId) {
-      if (!Number.isInteger(sourceTabId)) return { ok: false, message: chrome.i18n.getMessage('tabUnavailable') };
+      if (!Number.isInteger(sourceTabId)) return { ok: false, message: getMessage('tabUnavailable') };
       const source = await chrome.tabs.get(sourceTabId);
       await chrome.action.setBadgeText({ tabId: sourceTabId, text: '' });
-      await chrome.action.setTitle({ tabId: sourceTabId, title: chrome.i18n.getMessage('chooseForPiP') });
+      await chrome.action.setTitle({ tabId: sourceTabId, title: getMessage('chooseForPiP') });
       if (source.active && chrome.action.openPopup) {
         // openPopup can be unavailable or restricted (notably before Chrome 127).
         const opened = await withToolbar(() => openAttachedPopup(source)).catch(() => false);
@@ -70,7 +71,7 @@
     }
     async function focusTab(tabId) {
       const tab = await chrome.tabs.update(tabId, { active: true }).catch(() => null);
-      if (!tab) return { ok: false, message: chrome.i18n.getMessage('tabGoneRefresh') };
+      if (!tab) return { ok: false, message: getMessage('tabGoneRefresh') };
       await chrome.windows.update(tab.windowId, { focused: true });
       return { ok: true };
     }
@@ -78,7 +79,7 @@
       const [injected] = await chrome.scripting.executeScript({
         target: { tabId }, world: 'ISOLATED', files: [...scripts, 'player-picker.js'],
       });
-      if (!injected?.result?.ok) return { ok: false, message: chrome.i18n.getMessage('openFailedOnPage') };
+      if (!injected?.result?.ok) return { ok: false, message: getMessage('openFailedOnPage') };
       return focusTab(tabId);
     }
     async function frameLeft(tabId, documentId, videoId) {
@@ -98,8 +99,8 @@
       return results[0]?.result;
     }
     async function openTab(tab, selectedId, frame, { launchFile = 'launch.js', start = false } = {}) {
-      if (!Number.isInteger(tab?.id)) return { ok: false, message: chrome.i18n.getMessage('tabUnavailable') };
-      if (windows.hasOpening(tab.id)) return { ok: false, message: chrome.i18n.getMessage('alreadyOpening') };
+      if (!Number.isInteger(tab?.id)) return { ok: false, message: getMessage('tabUnavailable') };
+      if (windows.hasOpening(tab.id)) return { ok: false, message: getMessage('alreadyOpening') };
       try {
         // Invoke the snapshot request first, but never await before executeScript:
         // doing so loses the toolbar's user gesture (notably on later reopen).
@@ -110,14 +111,14 @@
           args: [selectedId, start],
         } : selectedId ? {
           target: { tabId: tab.id }, world: 'ISOLATED',
-          func: (id, options) => globalThis.IndependentPiPOpen?.(id, options) || { ok: false, message: chrome.i18n.getMessage('pageChangedRefresh') },
-          args: [selectedId, { start }],
+          func: (id, options, message) => globalThis.IndependentPiPOpen?.(id, options) || { ok: false, message },
+          args: [selectedId, { start }, getMessage('pageChangedRefresh')],
         } : {
           target: { tabId: tab.id, allFrames: false },
           world: 'ISOLATED',
           files: [...scripts, launchFile],
         }).catch(error => {
-          if (frame) throw new Error(chrome.i18n.getMessage('frameGoneRefresh'), { cause: error });
+          if (frame) throw new Error(getMessage('frameGoneRefresh'), { cause: error });
           if (selectedId) throw error;
           // Browser/internal pages cannot be injected; other tabs can still play.
           return [{ result: { ok: true, mode: 'choose' } }];
@@ -140,7 +141,7 @@
         if (result?.mode === 'choose') {
           return await openPicker(tab.id);
         }
-        if (!result?.ok) throw new Error(result?.message || chrome.i18n.getMessage('openFailedOnPage'));
+        if (!result?.ok) throw new Error(result?.message || getMessage('openFailedOnPage'));
         if (frame) {
           // Only the opener document that issued this selection can remember it.
           await chrome.scripting.executeScript({
@@ -151,10 +152,10 @@
         }
         await chrome.action.setBadgeText({ tabId: tab.id, text: '' });
         const title = result.mode === 'closed'
-          ? chrome.i18n.getMessage('actionOpen')
+          ? getMessage('actionOpen')
           : result.mode === 'native'
-            ? frame ? chrome.i18n.getMessage('actionCloseEmbedded') : chrome.i18n.getMessage('actionCloseNative')
-            : chrome.i18n.getMessage('actionClose');
+            ? frame ? getMessage('actionCloseEmbedded') : getMessage('actionCloseNative')
+            : getMessage('actionClose');
         await chrome.action.setTitle({ tabId: tab.id, title });
         return result;
       } catch (error) {

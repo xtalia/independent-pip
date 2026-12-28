@@ -101,17 +101,18 @@ class ExtensionTests(unittest.TestCase):
         self.assert_picker_dismissed(picker)
 
     def test_picker_settings_and_pip_follow_the_chrome_ui_language(self):
-        language = evaluate(self.worker(), 'chrome.i18n.getUILanguage()')
-        russian = language == 'ru' or language.startswith('ru-')
-        expected = {
-            'lang': 'ru' if russian else 'en',
-            'picker': 'Выбор видео' if russian else 'Choose a video',
-            'refresh': 'Обновить список' if russian else 'Refresh list',
-            'count': 'Видео: 1' if russian else 'Videos: 1',
-            'settings': 'Настройки' if russian else 'Settings',
-            'reset': 'Сбросить настройки' if russian else 'Reset settings',
-            'close': 'Закрыть окно' if russian else 'Close window',
-        }
+        # Compare automatic mode with Chrome's own regional fallback, independent
+        # of the extension's manual language selection and storage.
+        expected = evaluate(self.worker(), '''({
+          lang: chrome.i18n.getMessage('language'),
+          picker: chrome.i18n.getMessage('chooseVideo'),
+          refresh: chrome.i18n.getMessage('refreshList'),
+          count: chrome.i18n.getMessage('videoCount', '1'),
+          settings: chrome.i18n.getMessage('settings'),
+          reset: chrome.i18n.getMessage('resetSettings'),
+          close: chrome.i18n.getMessage('closeWindow')
+        })''')
+        self.assertTrue(all(expected.values()), expected)
         self.activate(menu=True)
         picker = self.picker_target()
         self.addCleanup(self.close_picker, picker)
@@ -894,7 +895,7 @@ class ExtensionTests(unittest.TestCase):
             wait_for(options, 'document.querySelector("#prefs-status").textContent==="Настройки сброшены"')
             self.assertEqual(evaluate(options, 'chrome.storage.local.get("pipSettings")')['pipSettings'], {
                 'speedMode': 'presets', 'speedStep': 0.05, 'customRates': [], 'autoHide': False,
-                'musicTheme': 'standard', 'videoTheme': 'standard',
+                'musicTheme': 'standard', 'videoTheme': 'standard', 'loadArtwork': False,
                 'buttonOrder': ['previous', 'play', 'back', 'forward', 'next', 'mute', 'time', 'rate', 'menu'],
                 'headerOrder': ['return', 'close'], 'hiddenButtons': [],
                 'waitForVideo': True, 'showSourceOverlay': False, 'directToolbar': True, 'showFavicons': False,

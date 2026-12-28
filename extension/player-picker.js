@@ -3,7 +3,7 @@
   'use strict';
   globalThis.__independentPiPCancelPick?.();
   const media = IndependentPiPMedia;
-  const text = key => chrome.i18n.getMessage(key);
+  const i18n = globalThis.IndependentPiPI18n || chrome.i18n;
   const overlay = document.createElement('div');
   overlay.dataset.independentPipPick = '';
   overlay.style.cssText = 'all:initial!important;position:fixed!important;inset:0!important;z-index:2147483647!important;cursor:crosshair!important;display:block!important;pointer-events:auto!important';
@@ -54,15 +54,23 @@
     return best;
   }
   let candidates;
+  function localize() {
+    hint.lang = i18n.getMessage('language');
+    hint.textContent = i18n.getMessage(candidates.some(eligible) ? 'pickPlayerHint' : 'pickPlayerEmpty');
+  }
   function refresh() {
     candidates = media.collect().filter(item => item !== document.documentElement);
-    hint.textContent = text(candidates.some(eligible) ? 'pickPlayerHint' : 'pickPlayerEmpty');
+    localize();
     outline.hidden = true;
   }
   refresh();
+  const unsubscribe = i18n.subscribe?.(localize);
   const observer = new MutationObserver(refresh);
   observer.observe(document, { childList: true, subtree: true });
-  controller.signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+  controller.signal.addEventListener('abort', () => {
+    unsubscribe?.();
+    observer.disconnect();
+  }, { once: true });
   window.addEventListener('scroll', () => { outline.hidden = true; }, options);
   overlay.addEventListener('pointermove', event => {
     const rect = targetAt(event);
