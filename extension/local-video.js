@@ -53,8 +53,8 @@
     input.value = '';
   });
   video.addEventListener('loadeddata', () => {
-    video.hidden = video.videoWidth === 0;
-    status.textContent = video.hidden ? chrome.i18n.getMessage('fileHasNoVideo') : video.title;
+    video.hidden = false;
+    status.textContent = video.title;
     updateButtons();
   });
   video.addEventListener('error', () => {

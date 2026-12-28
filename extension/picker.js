@@ -38,7 +38,6 @@ const explanations = {
   blocked: chrome.i18n.getMessage('pipBlocked'),
   mediaError: chrome.i18n.getMessage('mediaError'),
   notReady: chrome.i18n.getMessage('videoNotReady'),
-  noVideoTrack: chrome.i18n.getMessage('noVideoTrack'),
   inaccessibleFrame: chrome.i18n.getMessage('inaccessibleFrame'),
   unscanned: chrome.i18n.getMessage('unscannedTab'),
 };
@@ -91,6 +90,30 @@ function showSourceAction(section, tab) {
   });
   section.append(action);
 }
+async function openSelection(tab, video) {
+  const request = generation;
+  const buttons = videos.querySelectorAll('button:enabled');
+  buttons.forEach(button => { button.disabled = true; });
+  refreshButton.disabled = true;
+  status.textContent = chrome.i18n.getMessage('openingPiP');
+  try {
+    // Issue sendMessage before any await to preserve the selection gesture.
+    const result = await IndependentPiPPickerClient.select(tab.tabId, video.id, video.frame, video.notReady);
+    if (request !== generation) return;
+    if (!result?.ok) throw new Error(result?.message || chrome.i18n.getMessage('selectFailed'));
+    window.close();
+  } catch (error) {
+    if (request !== generation) return;
+    status.textContent = error.message;
+    const section = videos.querySelector(`.video[data-tab-id="${tab.tabId}"]`).closest('.video-group');
+    showSourceAction(section, tab);
+  } finally {
+    if (request === generation) {
+      buttons.forEach(button => { button.disabled = false; });
+      refreshButton.disabled = false;
+    }
+  }
+}
 function showVideo(video, tab, title, duplicate, pageUrl, directFavicon) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -102,12 +125,13 @@ function showVideo(video, tab, title, duplicate, pageUrl, directFavicon) {
   const description = duplicate && tab.tabTitle !== title ? tab.tabTitle || origin : origin;
   const native = video.frame && chrome.i18n.getMessage('nativePiP');
   const state = video.playing ? chrome.i18n.getMessage('playing') : video.notReady ? chrome.i18n.getMessage('notReady') : chrome.i18n.getMessage('paused');
-  button.title = video.notReady ? explanations.notReady : [...new Set([title, duplicate && description, origin, native].filter(Boolean))].join(' · ');
+  button.title = video.notReady ? (video.audio ? chrome.i18n.getMessage('audioNotReady') : explanations.notReady)
+    : [...new Set([title, duplicate && description, origin, native].filter(Boolean))].join(' · ');
   button.setAttribute('aria-label', [title, state, duplicate && description, native].filter(Boolean).join(', '));
   const mark = document.createElement('span');
   mark.className = 'video-mark';
   mark.setAttribute('aria-hidden', 'true');
-  mark.textContent = video.playing ? '▶' : video.notReady ? '⏳' : '⏸';
+  mark.textContent = video.audio ? '♫' : video.playing ? '▶' : video.notReady ? '⏳' : '⏸';
   const label = document.createElement('strong');
   label.textContent = title;
   const name = document.createElement('span');
@@ -126,30 +150,18 @@ function showVideo(video, tab, title, duplicate, pageUrl, directFavicon) {
     button.append(meta);
   }
   if (video.notReady) {
-    // Keep the row focusable and hoverable for the unavailable-state explanation.
-    button.setAttribute('aria-disabled', 'true');
-    button.setAttribute('aria-description', explanations.notReady);
-    return button;
+    const action = document.createElement('span');
+    action.className = 'video-start';
+    action.textContent = chrome.i18n.getMessage('startVideo');
+    button.append(action);
+    button.setAttribute('aria-label', `${button.getAttribute('aria-label')}. ${action.textContent}`);
+    button.setAttribute('aria-description', button.title);
   }
-  button.addEventListener('click', async () => {
-    const buttons = videos.querySelectorAll('button:not([aria-disabled])');
-    buttons.forEach(item => { item.disabled = true; });
-    status.textContent = chrome.i18n.getMessage('openingPiP');
-    try {
-      // Issue sendMessage before any await to preserve the selection gesture.
-      const result = await IndependentPiPPickerClient.select(tab.tabId, video.id, video.frame);
-      if (!result?.ok) throw new Error(result?.message || chrome.i18n.getMessage('selectFailed'));
-      window.close();
-    } catch (error) {
-      status.textContent = error.message;
-      buttons.forEach(item => { item.disabled = false; });
-      const section = button.closest('.video-group');
-      if (section) showSourceAction(section, tab);
-    }
-  });
+  button.addEventListener('click', () => openSelection(tab, video));
   return button;
 }
-const videoTitle = (video, tab, index) => video.title || (tab.videos.length === 1 && tab.tabTitle) || chrome.i18n.getMessage('numberedVideo', String(index + 1));
+const videoTitle = (video, tab, index) => video.title || (tab.videos.length === 1 && tab.tabTitle)
+  || chrome.i18n.getMessage(video.audio ? 'numberedAudio' : 'numberedVideo', String(index + 1));
 function showTab(tab, titleCounts) {
   const section = document.createElement('section');
   section.className = 'video-group';
@@ -177,11 +189,12 @@ function showTab(tab, titleCounts) {
     rows.append(showVideo(video, tab, title, titleCounts.get(title) > 1, pageUrl, directFavicon));
   }
   section.append(rows);
-  if (tab.issues.length || tab.videos.some(video => video.notReady)) showSourceAction(section, tab);
+  if (tab.issues.length) showSourceAction(section, tab);
   return section;
 }
 async function refresh() {
   const request = ++generation;
+  videos.replaceChildren();
   refreshButton.disabled = true;
   document.body.dataset.ready = 'false';
   status.textContent = chrome.i18n.getMessage('findingVideos');
@@ -199,7 +212,7 @@ async function refresh() {
     let count = 0;
     for (const tab of tabs) {
       for (const [index, video] of tab.videos.entries()) {
-        if (!video.notReady) count++;
+        count++;
         const title = videoTitle(video, tab, index);
         titleCounts.set(title, (titleCounts.get(title) || 0) + 1);
       }
@@ -227,6 +240,13 @@ document.querySelector('#grant-access').addEventListener('click', async () => {
   } catch (error) { status.textContent = error.message; }
 });
 refreshButton.addEventListener('click', refresh);
+document.querySelector('#pick-player').addEventListener('click', async () => {
+  try {
+    const result = await IndependentPiPPickerClient.pickPlayer(sourceTabId);
+    if (!result?.ok) throw new Error(result?.message || chrome.i18n.getMessage('openFailedOnPage'));
+    window.close();
+  } catch (error) { status.textContent = error.message; }
+});
 chrome.permissions.onRemoved.addListener(() => refresh());
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;

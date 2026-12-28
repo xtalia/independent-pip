@@ -8,7 +8,8 @@ import test_extension as base
 from test_extension import evaluate, wait_for, fetch, rpc, PORT, URL
 
 
-class V13Tests(base.ExtensionTests):
+class ConsentCase(base.ExtensionTests):
+    granted_sites = None
     @classmethod
     def setUpClass(cls):
         # Bootstrap prior consent in an isolated copied extension, then reload
@@ -23,7 +24,9 @@ class V13Tests(base.ExtensionTests):
         path = cls.stage / 'extension/manifest.json'
         production = path.read_bytes()
         manifest = json.loads(production)
-        manifest['host_permissions'] = manifest.pop('optional_host_permissions')
+        optional = manifest.pop('optional_host_permissions')
+        manifest['host_permissions'] = cls.granted_sites or optional
+        manifest['permissions'].append(manifest.pop('optional_permissions')[0])
         path.write_text(json.dumps(manifest), encoding='utf-8')
         base.ROOT = cls.stage
         cls.addClassCleanup(setattr, base, 'ROOT', cls.original_root)
@@ -49,6 +52,8 @@ class V13Tests(base.ExtensionTests):
         super().setUp()
         self.extra_targets = []
         self.assertEqual({p.relative_to(self.stage/'extension').as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in (self.stage/'extension').rglob('*') if p.is_file()}, self.production_hashes)
+        if self.granted_sites:
+            return
         # Start each test with optional access off. Prior consent remains known
         # to Chrome, exactly as after a user revokes and re-enables access.
         tid = rpc(self.browser, [{'method':'Target.createTarget','params':{'url':f'chrome-extension://{self.extension_id}/options.html'}}])[0]['result']['targetId']
@@ -83,6 +88,90 @@ class V13Tests(base.ExtensionTests):
         ])
         self.assertTrue(all(r['ok'] for r in result), result)
 
+
+# Reuse the harness without duplicating its regression suite.
+for name in dir(base.ExtensionTests):
+    if name.startswith('test_'):
+        setattr(ConsentCase, name, None)
+
+
+class SessionTests(ConsentCase):
+    granted_sites = ['http://127.0.0.1/*', 'http://localhost/*']
+
+    def test_media_session_site_opt_in_and_revocation(self):
+        def new_tab(url):
+            tid = rpc(self.browser, [{'method':'Target.createTarget','params':{'url':url}}])[0]['result']['targetId']
+            self.extra_targets.append(tid)
+            return next(t for t in fetch(f'http://127.0.0.1:{PORT}/json/list') if t['id']==tid)
+        options = new_tab(f'chrome-extension://{self.extension_id}/options.html')
+        wait_for(options, 'document.querySelector("#prefs-form")?.dataset.ready==="true"')
+        self.assertFalse(evaluate(options, '!!document.querySelector("#session-sites button")'))
+        evaluate(options, 'document.querySelector("#session-site").value="https://*.example.com"')
+        self.click(options, '#session-add')
+        wait_for(options, 'document.querySelector("#session-status").textContent && !document.querySelector("#session-sites button")')
+        evaluate(options, f'document.querySelector("#session-site").value={json.dumps(URL)}')
+        self.click(options, '#session-add')
+        wait_for(options, '!!document.querySelector("#session-sites button")')
+        try:
+            page = new_tab(URL + 'session.html')
+            wait_for(page, 'navigator.mediaSession?.metadata?.title==="Detached player"')
+            self.assertTrue(evaluate(page, 'song.paused && !song.isConnected && !document.querySelector("audio,video")'))
+            self.activate(page)
+            picker = self.picker()
+            self.assertIn('Detached player', evaluate(picker, 'document.querySelector(".video")?.textContent || ""'))
+            self.click(picker, '.video')
+            wait_for(page, '!!documentPictureInPicture.window?.document.querySelector("#pip-music")')
+            pip = self.pip_target()
+            self.assertTrue(evaluate(page, 'song.paused && commands.length===0'))
+            self.assertEqual(evaluate(pip, 'document.querySelector("#pip-time").textContent'), '0:24 / 3:00')
+            self.click_control('pip-forward', pip)
+            wait_for(pip, 'document.querySelector("#pip-time").textContent==="0:34 / 3:00"')
+            self.click_control('pip-back', pip)
+            self.click_control('pip-play', pip)
+            wait_for(page, '!song.paused && song.currentTime>0')
+            self.click_control('pip-play', pip)
+            wait_for(page, 'song.paused')
+            self.click_control('pip-next', pip)
+            wait_for(pip, 'document.querySelector("#pip-track-title").textContent==="Second track"')
+            self.click_control('pip-previous', pip)
+            self.assertEqual(evaluate(page, 'commands'), [34,-10,'play','pause','next','previous'])
+            evaluate(page, 'session.setActionHandler("nexttrack",null);session.setPositionState()')
+            wait_for(pip, 'document.querySelector("#pip-next").hidden && document.querySelector("#pip-seek").disabled')
+            # A second previously granted host avoids a native consent prompt.
+            # Its first visit must not get the hook just because access exists.
+            other = new_tab('http://localhost:8766/session.html')
+            wait_for(other, 'navigator.mediaSession.metadata?.title==="Detached player"')
+            self.assertTrue(evaluate(other, 'session.setActionHandler===MediaSession.prototype.setActionHandler'))
+            evaluate(options, 'document.querySelector("#session-site").value="http://localhost"')
+            self.click(options, '#session-add')
+            wait_for(options, 'document.querySelectorAll("#session-sites button").length===2')
+            self.click(options, '#session-sites button')
+            wait_for(page, '!documentPictureInPicture.window && session.setActionHandler===MediaSession.prototype.setActionHandler')
+            wait_for(options, 'document.querySelectorAll("#session-sites button").length===1')
+            rpc(other['webSocketDebuggerUrl'], [{'method':'Page.reload'}])
+            wait_for(other, 'navigator.mediaSession.metadata?.title==="Detached player" && session.setActionHandler!==MediaSession.prototype.setActionHandler')
+            evaluate(other, '''window.inlineAudio=new Audio('/flower.mp4');document.body.append(inlineAudio)''')
+            wait_for(other, 'inlineAudio.readyState>=2')
+            self.activate(other)
+            picker = self.picker()
+            self.click(picker, '.video')
+            wait_for(other, '!!documentPictureInPicture.window?.document.querySelector("#pip-music")')
+            self.click_control('pip-play')
+            wait_for(other, '!inlineAudio.paused && song.paused && commands.length===0')
+            self.click_control('pip-play')
+            wait_for(other, 'inlineAudio.paused && song.paused && commands.length===0')
+            evaluate(options, 'chrome.permissions.remove({origins:["http://localhost/*"]})')
+            wait_for(options, '!document.querySelector("#session-sites button")')
+            wait_for(options, 'chrome.scripting.getRegisteredContentScripts().then(s=>!s.length)')
+            rpc(other['webSocketDebuggerUrl'], [{'method':'Page.reload'}])
+            wait_for(other, 'navigator.mediaSession.metadata?.title==="Detached player" && session.setActionHandler===MediaSession.prototype.setActionHandler')
+        finally:
+            if evaluate(options, '!!document.querySelector("#session-sites button")'):
+                self.click(options, '#prefs-reset')
+                wait_for(options, '!document.querySelector("#session-sites button")')
+
+
+class V13Tests(ConsentCase):
     def test_40_no_video_opens_picker_with_permission_explanation(self):
         evaluate(self.page, 'originalNode.remove()')
         self.activate()
@@ -162,13 +251,31 @@ class V13Tests(base.ExtensionTests):
         print('REAL_CROSS_TAB_SELECTION', json.dumps({'source': remote['url'], 'gesture': 'Input.dispatchMouseEvent', 'dragBound': True}))
 
 
-# Reuse the harness without duplicating its regression suite.
-for name in dir(base.ExtensionTests):
-    if name.startswith('test_'):
-        setattr(V13Tests, name, None)
-
 class V13GrantedTests(V13Tests):
     test_42_current_tab_precedes_playing_remote_video_that_opens_from_real_click = V13Tests.test_42_current_tab_precedes_playing_remote_video_that_opens_from_real_click
+
+    def test_start_unready_remote_player_in_its_own_tab(self):
+        remote = self.other_video('unready')
+        evaluate(remote, '''const old = document.querySelector('video'), v = document.createElement('video');
+          old.pause(); old.replaceWith(v)''')
+        self.activate(menu=True)
+        picker = self.picker()
+        evaluate(remote, '''document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) v.src = '/flower.webm?remote';
+        }, {once:true})''')
+        self.click(picker, '.video-start')
+        wait_for(remote, '!v.paused && documentPictureInPicture.window?.document.querySelector("#pip-video")?.readyState >= 2')
+        self.assertTrue(evaluate(self.worker(), 'chrome.tabs.query({active:true}).then(tabs => tabs.some(tab => tab.url?.endsWith("?unready")))'))
+        self.assertTrue(evaluate(self.page, '!documentPictureInPicture.window && !originalNode.paused'))
+
+    def test_pip_can_show_cached_icon_without_site_loading(self):
+        evaluate(self.page, '''const link = document.createElement('link');
+          link.rel='icon'; link.href='/site-icon.svg'; document.head.append(link)''')
+        worker = self.worker()
+        self.addCleanup(evaluate, worker, 'chrome.storage.local.remove("pipSettings")')
+        evaluate(worker, 'chrome.storage.local.set({pipSettings:{showFavicons:true}})')
+        self.activate()
+        wait_for(self.page, 'documentPictureInPicture.window?.document.querySelector("#pip-favicon:not([hidden])")?.src.startsWith("data:image/")')
 
     def test_43_restricted_current_tab_offers_remote_video(self):
         remote = self.other_video('restricted-source')

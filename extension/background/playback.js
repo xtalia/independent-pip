@@ -74,6 +74,13 @@
       await chrome.windows.update(tab.windowId, { focused: true });
       return { ok: true };
     }
+    async function pickPlayer(tabId) {
+      const [injected] = await chrome.scripting.executeScript({
+        target: { tabId }, world: 'ISOLATED', files: [...scripts, 'player-picker.js'],
+      });
+      if (!injected?.result?.ok) return { ok: false, message: chrome.i18n.getMessage('openFailedOnPage') };
+      return focusTab(tabId);
+    }
     async function frameLeft(tabId, documentId, videoId) {
       await chrome.scripting.executeScript({
         target: { tabId }, world: 'ISOLATED',
@@ -90,21 +97,21 @@
       }).catch(() => []);
       return results[0]?.result;
     }
-    async function openTab(tab, selectedId, frame, launchFile = 'launch.js') {
+    async function openTab(tab, selectedId, frame, { launchFile = 'launch.js', start = false } = {}) {
       if (!Number.isInteger(tab?.id)) return { ok: false, message: chrome.i18n.getMessage('tabUnavailable') };
       if (windows.hasOpening(tab.id)) return { ok: false, message: chrome.i18n.getMessage('alreadyOpening') };
       try {
         // Invoke the snapshot request first, but never await before executeScript:
         // doing so loses the toolbar's user gesture (notably on later reopen).
         windows.begin(tab.id);
-        const results = await chrome.scripting.executeScript(frame ? {
+        const injection = chrome.scripting.executeScript(frame ? {
           target: { tabId: tab.id, documentIds: [frame.documentId] }, world: 'ISOLATED',
-          func: id => globalThis.IndependentPiPFrame?.open(id),
-          args: [selectedId],
+          func: (id, start) => globalThis.IndependentPiPFrame?.open(id, start),
+          args: [selectedId, start],
         } : selectedId ? {
           target: { tabId: tab.id }, world: 'ISOLATED',
-          func: id => globalThis.IndependentPiPOpen?.(id) || { ok: false, message: chrome.i18n.getMessage('pageChangedRefresh') },
-          args: [selectedId],
+          func: (id, options) => globalThis.IndependentPiPOpen?.(id, options) || { ok: false, message: chrome.i18n.getMessage('pageChangedRefresh') },
+          args: [selectedId, { start }],
         } : {
           target: { tabId: tab.id, allFrames: false },
           world: 'ISOLATED',
@@ -115,6 +122,8 @@
           // Browser/internal pages cannot be injected; other tabs can still play.
           return [{ result: { ok: true, mode: 'choose' } }];
         });
+        // Bring lazy players into view without delaying the activating injection.
+        const results = start ? (await Promise.all([injection, focusTab(tab.id)]))[0] : await injection;
         let result = results[0]?.result;
         if (result?.mode === 'close-frame') {
           if (await closeFrame(tab.id, result.frame)) result = { ok: true, mode: 'closed' };
@@ -160,9 +169,9 @@
     // with its gesture. Resolve an unknown preference in the activated page,
     // not by awaiting storage before executeScript in the worker.
     const openToolbar = tab => directToolbar === false ? openPicker(tab?.id)
-      : openTab(tab, undefined, undefined, directToolbar === undefined ? 'launch-cold.js' : 'launch.js');
+      : openTab(tab, undefined, undefined, { launchFile: directToolbar === undefined ? 'launch-cold.js' : 'launch.js' });
     const setDirectToolbar = value => { directToolbar = value; };
-    return Object.freeze({ openTab, openToolbar, openPicker, focusTab, frameLeft, restoreToolbar, setDirectToolbar });
+    return Object.freeze({ openTab, pickPlayer, openToolbar, openPicker, focusTab, frameLeft, restoreToolbar, setDirectToolbar });
   };
   globalThis.IndependentPiPPlayback = Object.freeze({ create });
 })();

@@ -2,8 +2,31 @@
 (() => {
   const key = 'pipSettings';
   const loadFaviconsKey = 'loadSiteFavicons';
+  const fpsKey = 'fpsLimit';
   const presets = Object.freeze([0.5, 1, 1.10, 1.15, 1.25, 1.5, 2]);
-  const defaults = Object.freeze({ speedMode: 'presets', speedStep: 0.05, customRates: Object.freeze([]), autoHide: false, showSeekButtons: true, waitForVideo: true, showSourceOverlay: false, directToolbar: true, showFavicons: false, loadFavicons: false });
+  const defaults = Object.freeze({
+    speedMode: 'presets', speedStep: 0.05, customRates: Object.freeze([]), fpsLimit: 'auto', autoHide: false,
+    musicTheme: 'standard', videoTheme: 'standard',
+    buttonOrder: Object.freeze(['previous', 'play', 'back', 'forward', 'next', 'mute', 'time', 'rate', 'menu']),
+    headerOrder: Object.freeze(['return', 'close']),
+    hiddenButtons: Object.freeze([]),
+    waitForVideo: true, showSourceOverlay: false, directToolbar: true, showFavicons: false, loadFavicons: false,
+  });
+  const hideable = new Set([...defaults.buttonOrder, ...defaults.headerOrder]);
+  hideable.delete('time');
+  const normalizeOrder = (order, standard) => {
+    if (!Array.isArray(order)) return standard;
+    const ids = new Set();
+    for (const id of order) if (standard.includes(id)) ids.add(id);
+    for (const id of standard) ids.add(id);
+    return [...ids];
+  };
+  const normalizeHidden = (data) => {
+    if (!Array.isArray(data.hiddenButtons)) return data.showSeekButtons === false ? ['back', 'forward'] : defaults.hiddenButtons;
+    const ids = new Set();
+    for (const id of data.hiddenButtons) if (hideable.has(id)) ids.add(id);
+    return [...ids];
+  };
   const parseRate = (text) => {
     const input = String(text).trim();
     const value = Number(input.replace(',', '.'));
@@ -20,8 +43,13 @@
       speedMode: ['presets', 'step'].includes(data.speedMode) ? data.speedMode : legacyCustomized ? 'step' : defaults.speedMode,
       speedStep: [0.05, 0.1, 0.25, 0.5].includes(data.speedStep) ? data.speedStep : defaults.speedStep,
       customRates,
+      fpsLimit: ['30', '60', 'screen'].includes(data.fpsLimit) ? data.fpsLimit : 'auto',
       autoHide: data.autoHide === true,
-      showSeekButtons: data.showSeekButtons !== false,
+      musicTheme: data.musicTheme === 'winamp' ? 'winamp' : defaults.musicTheme,
+      videoTheme: data.videoTheme === 'winamp' ? 'winamp' : defaults.videoTheme,
+      buttonOrder: normalizeOrder(data.buttonOrder, defaults.buttonOrder),
+      headerOrder: normalizeOrder(data.headerOrder, defaults.headerOrder),
+      hiddenButtons: normalizeHidden(data),
       waitForVideo: data.waitForVideo !== false,
       showSourceOverlay: data.showSourceOverlay === true,
       directToolbar: data.directToolbar !== false,
@@ -38,8 +66,8 @@
     return [...values].sort((a, b) => a - b);
   };
   const read = async () => {
-    const stored = await chrome.storage.local.get([key, loadFaviconsKey]);
-    return normalize({ ...stored[key], loadFavicons: stored[loadFaviconsKey] });
+    const stored = await chrome.storage.local.get([key, loadFaviconsKey, fpsKey]);
+    return normalize({ ...stored[key], loadFavicons: stored[loadFaviconsKey], fpsLimit: stored[fpsKey] });
   };
-  globalThis.IndependentPiPSettings = Object.freeze({ key, loadFaviconsKey, defaults, parseRate, normalize, rates, read });
+  globalThis.IndependentPiPSettings = Object.freeze({ key, loadFaviconsKey, fpsKey, defaults, parseRate, normalize, rates, read });
 })();

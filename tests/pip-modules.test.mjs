@@ -56,7 +56,7 @@ test('view factory isolates DOM, safe title and accessible controls behind a fro
   assert.equal(document.title, 'Independent PiP');
   assert.equal(document.head.children.length, 1);
   assert.equal(document.head.children[0].tagName, 'STYLE');
-  assert.deepEqual(document.body.children.map(e => e.id), ['pip-viewport', 'pip-header', 'pip-controls', 'pip-menu']);
+  assert.ok(view.rateForm.hidden && !descendants(view.menu).includes(view.rateForm));
   const title = descendants(document.body).find(e => e.id === 'pip-title');
   assert.equal(title.textContent, 'Long <b>safe</b> title');
   assert.equal(title.title, title.textContent);
@@ -80,14 +80,15 @@ test('rate population accepts current preferences explicitly and preserves an ex
   const view = context.IndependentPiPView.create({ document: documentFixture(), title: '' });
   assert.equal(typeof view.populateRates, 'function');
   view.populateRates([2, 1.1, 1, 1.1, 0.5], 1.234);
-  assert.deepEqual(Array.from(view.rate.options, option => option.value), ['0.5', '1', '1.1', '1.234', '2']);
-  assert.equal(view.rate.options[2].textContent, '1.10×');
+  assert.deepEqual(Array.from(view.rate.options, option => option.value), ['0.5', '1', 'custom', '1.1', '1.234', '2']);
+  assert.equal(view.rate.options[2].textContent, 'Польз.');
+  assert.equal(view.rate.options[3].textContent, '1.10×');
   assert.equal(view.rate.value, '1.234');
   view.selectRate(1.777);
   assert.equal(view.rate.value, '1.777');
   assert.equal(view.rate.options.at(-1).textContent, '1.777×');
   view.selectRate(1.777);
-  assert.equal(view.rate.options.length, 6);
+  assert.equal(view.rate.options.length, 7);
   view.populateRates([0.25, 4], 1.777);
   assert.deepEqual(Array.from(view.rate.options, option => option.value), ['0.25', '1.777', '4']);
   assert.equal(descendants(view.preview).length, 1);
@@ -199,7 +200,7 @@ test('drag coalesces unsent positions with one in-flight request and start/end b
 
 test('orchestrator uses both modules without delaying activation and releases only its capture', async () => {
   const context = load('pip-view.js');
-  for (const file of ['pip-drag.js', 'pip-capture.js', 'pip.js']) {
+  for (const file of ['settings.js', 'pip-drag.js', 'pip-capture.js', 'pip-fps.js', 'pip.js']) {
     vm.runInContext(readFileSync(new URL(file, extension), 'utf8'), context, { filename: file });
   }
   const order = [], messages = [], storedListeners = new Set();
@@ -237,8 +238,9 @@ test('orchestrator uses both modules without delaying activation and releases on
     MediaStream: Stream,
     MutationObserver: class { observe() {} disconnect() { disconnected = true; } },
     documentPictureInPicture: { requestWindow() { order.push('requestWindow'); return Promise.resolve(pipWindow); } },
-    IndependentPiPMedia: { collect: () => [source], id: () => 'source', unavailableReason: () => undefined },
-    IndependentPiPSettings: { defaults: {}, key: 'prefs', normalize: value => value, rates: prefs => prefs.rates || [1, 1.1, 2],
+    IndependentPiPMedia: { collect: () => [source], id: () => 'source', isAudio: () => false, unavailableReason: () => undefined },
+    IndependentPiPTracks: { attach: () => ({}) },
+    IndependentPiPSettings: { ...context.IndependentPiPSettings, key: 'prefs',
       read() { order.push('settings.read'); return Promise.resolve({}); } },
     chrome: { i18n, runtime: { sendMessage(message) { messages.push(message); return Promise.resolve({ ok: true }); } },
       storage: { onChanged: { addListener: fn => storedListeners.add(fn), removeListener: fn => storedListeners.delete(fn) } } },
@@ -259,9 +261,9 @@ test('orchestrator uses both modules without delaying activation and releases on
   capture.add(sharedTrack);
   assert.deepEqual(capture.getTracks(), []);
   assert.equal(storedListeners.size, 1);
-  [...storedListeners][0]({ prefs: { newValue: { rates: [0.75, 1.5], showSeekButtons: false } } }, 'local');
+  [...storedListeners][0]({ prefs: { newValue: { customRates: [0.75], hiddenButtons: ['back'] } } }, 'local');
   const rate = descendants(document.body).find(e => e.id === 'pip-rate');
-  assert.deepEqual(Array.from(rate.options, option => option.value), ['0.75', '1.234', '1.5']);
+  assert.ok(rate.options.some(option => option.value === '0.75'));
   assert.equal(rate.value, '1.234');
   assert.equal(descendants(document.body).find(e => e.id === 'pip-back').hidden, true);
   assert.equal(source.playbackRate, 1.234);

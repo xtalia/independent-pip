@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Session laboratory</title>
+<script>
+  // Register before the body exists. This decoder never enters the DOM.
+  const song = new Audio('/flower.mp4');
+  song.loop = true;
+  const session = navigator.mediaSession;
+  const commands = [];
+  const metadata = title => { session.metadata = new MediaMetadata({ title, artist: 'Laboratory',
+    artwork: [{ src: new URL('/site-icon.svg', location.href).href }] }); };
+  metadata('Detached player');
+  session.playbackState = 'paused';
+  session.setPositionState({ duration: 180, position: 24 });
+  session.setActionHandler('play', () => {
+    commands.push('play');
+    session.playbackState = 'playing';
+    return song.play();
+  });
+  session.setActionHandler('pause', () => {
+    commands.push('pause');
+    song.pause();
+    session.playbackState = 'paused';
+  });
+  session.setActionHandler('nexttrack', () => commands.push('obsolete'));
+  session.setActionHandler('nexttrack', () => { commands.push('next'); metadata('Second track'); });
+  session.setActionHandler('previoustrack', () => { commands.push('previous'); metadata('Detached player'); });
+  session.setActionHandler('seekto', ({ seekTime }) => {
+    commands.push(seekTime);
+    session.setPositionState({ duration: 180, position: seekTime });
+  });
+  session.setActionHandler('seekbackward', ({ seekOffset }) => commands.push(-seekOffset));
+</script>
+<body>Detached audio player</body>

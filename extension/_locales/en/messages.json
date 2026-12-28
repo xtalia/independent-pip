@@ -14,6 +14,18 @@
   "settings": {
     "message": "Settings"
   },
+  "videoTheme": { "message": "Video PiP appearance" },
+  "musicTheme": { "message": "Music PiP appearance" },
+  "themeStandard": { "message": "Standard" },
+  "musicPlayer": { "message": "Music player" },
+  "sessionTitle": { "message": "Music · Media Session (experimental)" },
+  "sessionSite": { "message": "Music player site" },
+  "sessionHint": { "message": "With your permission, connect to the site's media commands at page load. Enter an HTTPS address. Access applies to the whole host, not its subdomains." },
+  "sessionAdd": { "message": "Enable" },
+  "sessionRemove": { "message": "Disable" },
+  "sessionInvalidSite": { "message": "Enter a single HTTPS site without wildcards or credentials." },
+  "sessionReload": { "message": "Enabled. Reload the site tab to connect the player." },
+  "sessionDenied": { "message": "Site access was not granted. Media Session is off." },
   "settingsTitle": {
     "message": "Independent PiP — Settings"
   },
@@ -56,9 +68,15 @@
   "autoHideHint": {
     "message": "After 3 seconds of inactivity during playback."
   },
-  "seekButtons": {
-    "message": "Skip buttons"
-  },
+  "layoutTitle": { "message": "PiP controls" },
+  "layoutHint": { "message": "Drag rows or use the arrows to reorder controls. Use the switches to show or hide them. Time is always visible. Track controls depend on the site’s player." },
+  "headerLayout": { "message": "Window controls" },
+  "moveUp": { "message": "Move up" },
+  "moveDown": { "message": "Move down" },
+  "timeLabel": { "message": "Time" },
+  "playPause": { "message": "Play / pause" },
+  "previousTrack": { "message": "Previous track" },
+  "nextTrack": { "message": "Next track" },
   "sourceOverlay": {
     "message": "Overlay on the source page"
   },
@@ -98,17 +116,21 @@
   "chooseVideo": {
     "message": "Choose a video"
   },
+  "pickPlayer": { "message": "Pick a player on the page" },
+  "pickPlayerHint": { "message": "Click a video · Esc to cancel" },
+  "pickPlayerEmpty": { "message": "No available videos on this page · Esc to exit" },
+  "startVideo": { "message": "Go to tab and start in PiP" },
   "pickerTitle": {
     "message": "Choose a video — Independent PiP"
   },
   "pickerIntro": {
-    "message": "Choose a video to play above other windows."
+    "message": "Choose a video or music to play above other windows."
   },
   "refreshList": {
     "message": "Refresh list"
   },
   "localVideo": {
-    "message": "Local video file"
+    "message": "Local video or audio file"
   },
   "dropFile": {
     "message": "Drop the file to open it."
@@ -129,7 +151,7 @@
     "message": "Allow searching other tabs"
   },
   "fileHint": {
-    "message": "You can drag a video file into this tab."
+    "message": "You can drag a video or audio file into this tab."
   },
   "openFile": {
     "message": "Open file"
@@ -212,9 +234,6 @@
   "waitForPiP": {
     "message": "Wait for PiP to open, then try again."
   },
-  "fileHasNoVideo": {
-    "message": "This file has no video track."
-  },
   "saved": {
     "message": "Saved"
   },
@@ -248,11 +267,10 @@
   "mediaError": {
     "message": "Couldn't load or play the video."
   },
+  "audioNotReady": { "message": "Audio hasn't loaded yet. We'll open the tab and try to start the player." },
+  "numberedAudio": { "message": "Audio $1" },
   "videoNotReady": {
-    "message": "This video isn't ready yet. Start it on the page, then refresh the list."
-  },
-  "noVideoTrack": {
-    "message": "This media has no video track."
+    "message": "This video isn't ready yet. We'll switch tabs and try to start it in PiP. If the site needs input, start the video on the page."
   },
   "inaccessibleFrame": {
     "message": "Some embedded players couldn't be checked. Try opening the player on its own page."
@@ -291,7 +309,7 @@
     "message": "Tab"
   },
   "noVideosOnTab": {
-    "message": "No available HTML5 videos on this tab."
+    "message": "No available HTML5 video or audio on this tab."
   },
   "findingVideos": {
     "message": "Looking for videos…"
@@ -303,7 +321,7 @@
     "message": "Selecting a paused video won't start playback."
   },
   "noVideos": {
-    "message": "No available HTML5 videos found."
+    "message": "No available HTML5 video or audio found."
   },
   "partialList": {
     "message": "Some tabs didn't respond or couldn't be checked. You can try again."
@@ -353,11 +371,15 @@
   "applyExactSpeed": {
     "message": "Apply exact speed"
   },
-  "speedMultiplier": {
-    "message": "Speed ×"
-  },
+  "customSpeed": { "message": "Custom" },
+  "speedSliderHint": { "message": "Drag or scroll the mouse wheel · 0.05× steps" },
+  "fpsLimit": { "message": "FPS limit" },
+  "fpsCurrent": { "message": "Now: $1 FPS" },
+  "fpsAuto": { "message": "Auto · no limit" },
+  "fpsScreen": { "message": "Display refresh rate" },
+  "fpsFailed": { "message": "Could not limit FPS. Switched to Auto." },
   "pipMenu": {
-    "message": "Menu: exact speed, volume, and settings"
+    "message": "Menu: FPS and settings"
   },
   "moreVideoSettings": {
     "message": "More video settings"

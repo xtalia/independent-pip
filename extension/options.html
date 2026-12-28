@@ -8,6 +8,9 @@
   <link rel="stylesheet" href="options.css">
   <script src="localize.js" defer></script>
   <script src="settings.js" defer></script>
+  <script src="session-sites.js" defer></script>
+  <script src="pip-music.js" defer></script>
+  <script src="pip-view.js" defer></script>
   <script src="options.js" defer></script>
 </head>
 <body>
@@ -35,6 +38,15 @@
       <section aria-labelledby="interface-title">
         <h2 id="interface-title" data-i18n="interface">Interface</h2>
         <div class="panel">
+          <label class="row">
+            <span data-i18n="fpsLimit">FPS limit</span>
+            <select id="fps-limit">
+              <option value="auto" data-i18n="fpsAuto">Auto · no limit</option>
+              <option value="30">30 FPS</option>
+              <option value="60">60 FPS</option>
+              <option value="screen" data-i18n="fpsScreen">Display refresh rate</option>
+            </select>
+          </label>
           <label class="row"><span data-i18n="cachedFavicons">Site icons from the Chrome cache</span><input id="show-favicons" type="checkbox" role="switch"></label>
           <label class="row">
             <span><span data-i18n="loadFavicons">Load icons from websites</span><span class="hint" id="load-favicons-hint" data-i18n="loadFaviconsHint">Works without access to the Chrome cache. Chrome may contact the site or its CDN.</span></span>
@@ -44,11 +56,42 @@
             <span><span data-i18n="autoHide">Auto-hide controls</span><span class="hint" id="auto-hide-hint" data-i18n="autoHideHint">After 3 seconds of inactivity during playback.</span></span>
             <input id="auto-hide" type="checkbox" role="switch" aria-label="Auto-hide controls" data-i18n-label="autoHide" aria-describedby="auto-hide-hint">
           </label>
-          <label class="row"><span data-i18n="seekButtons">Skip buttons</span><input id="show-seek-buttons" type="checkbox" role="switch"></label>
           <label class="row">
             <span><span data-i18n="sourceOverlay">Overlay on the source page</span><span class="hint" id="show-source-overlay-hint" data-i18n="sourceOverlayHint">Covers the video without stopping playback or audio.</span></span>
             <input id="show-source-overlay" type="checkbox" role="switch" aria-label="Overlay on the source page" data-i18n-label="sourceOverlay" aria-describedby="show-source-overlay-hint">
           </label>
+        </div>
+      </section>
+      <section aria-labelledby="video-theme-title">
+        <h2 id="video-theme-title" data-i18n="videoTheme">Video PiP appearance</h2>
+        <div class="themes" role="radiogroup" aria-labelledby="video-theme-title" data-field="videoTheme"></div>
+      </section>
+      <section aria-labelledby="music-theme-title">
+        <h2 id="music-theme-title" data-i18n="musicTheme">Music PiP appearance</h2>
+        <div class="themes" role="radiogroup" aria-labelledby="music-theme-title" data-field="musicTheme"></div>
+      </section>
+      <template id="theme-choice">
+        <label class="panel">
+          <input type="radio">
+          <span></span>
+          <span class="theme-preview" aria-hidden="true"><iframe inert tabindex="-1"></iframe></span>
+        </label>
+      </template>
+      <section aria-labelledby="session-title">
+        <h2 id="session-title" data-i18n="sessionTitle">Music · Media Session (experimental)</h2>
+        <div class="panel">
+          <div class="row">
+            <label for="session-site">
+              <span data-i18n="sessionSite">Site</span>
+              <span class="hint" id="session-hint" data-i18n="sessionHint">Connect to the site's media controls at page load. Reload the tab after enabling.</span>
+            </label>
+          </div>
+          <div class="row">
+            <input id="session-site" value="music.yandex.ru" spellcheck="false" aria-describedby="session-hint">
+            <button type="button" id="session-add" data-i18n="sessionAdd">Enable</button>
+          </div>
+          <div id="session-sites"></div>
+          <p id="session-status" class="hint" role="status"></p>
         </div>
       </section>
       <section aria-labelledby="speeds-title">
@@ -72,6 +115,21 @@
             </div>
           </details>
         </div>
+      </section>
+      <section aria-labelledby="layout-title">
+        <h2 id="layout-title" data-i18n="layoutTitle">PiP controls</h2>
+        <p class="hint" id="layout-hint" data-i18n="layoutHint">Drag rows or use the arrows to reorder controls. Use the switches to show or hide them. Time is always shown. Track buttons depend on the site.</p>
+        <div class="panel button-order" id="button-order" role="group" aria-labelledby="layout-title" aria-describedby="layout-hint"></div>
+        <h2 id="header-layout-title" data-i18n="headerLayout">Window buttons</h2>
+        <div class="panel button-order" id="header-order" role="group" aria-labelledby="header-layout-title" aria-describedby="layout-hint"></div>
+        <template id="button-row">
+          <div class="row" draggable="true">
+            <div class="drag-handle" aria-hidden="true"></div>
+            <button type="button" data-move="up">↑</button>
+            <button type="button" data-move="down">↓</button>
+            <label><span></span><input type="checkbox" role="switch"></label>
+          </div>
+        </template>
       </section>
       <div class="form-end">
         <button type="button" id="prefs-reset" data-i18n="resetSettings">Reset settings</button>

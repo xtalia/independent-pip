@@ -14,6 +14,18 @@
   "settings": {
     "message": "Настройки"
   },
+  "videoTheme": { "message": "Оформление видео в PiP" },
+  "musicTheme": { "message": "Оформление музыкального PiP" },
+  "themeStandard": { "message": "Стандартное" },
+  "musicPlayer": { "message": "Музыкальный плеер" },
+  "sessionTitle": { "message": "Музыка · Media Session (эксперимент)" },
+  "sessionSite": { "message": "Сайт музыкального плеера" },
+  "sessionHint": { "message": "Подключаться к медиакомандам сайта при загрузке страницы. Укажи HTTPS-адрес. Доступ действует на всём домене без поддоменов." },
+  "sessionAdd": { "message": "Включить" },
+  "sessionRemove": { "message": "Отключить" },
+  "sessionInvalidSite": { "message": "Укажи адрес одного HTTPS-сайта без маски и данных для входа." },
+  "sessionReload": { "message": "Включено. Перезагрузи вкладку сайта, чтобы подключить плеер." },
+  "sessionDenied": { "message": "Доступ к сайту не предоставлен. Media Session не подключена." },
   "settingsTitle": {
     "message": "Independent PiP — настройки"
   },
@@ -56,9 +68,15 @@
   "autoHideHint": {
     "message": "Через 3 секунды бездействия во время воспроизведения."
   },
-  "seekButtons": {
-    "message": "Кнопки перемотки"
-  },
+  "layoutTitle": { "message": "Кнопки PiP" },
+  "layoutHint": { "message": "Перетаскивай строки или меняй порядок стрелками. Переключатели отвечают за видимость. Время показывается всегда. Кнопки треков доступны, если они есть в плеере сайта." },
+  "headerLayout": { "message": "Кнопки окна" },
+  "moveUp": { "message": "Выше" },
+  "moveDown": { "message": "Ниже" },
+  "timeLabel": { "message": "Время" },
+  "playPause": { "message": "Воспроизведение / пауза" },
+  "previousTrack": { "message": "Предыдущий трек" },
+  "nextTrack": { "message": "Следующий трек" },
   "sourceOverlay": {
     "message": "Заглушка на странице"
   },
@@ -98,17 +116,21 @@
   "chooseVideo": {
     "message": "Выбор видео"
   },
+  "pickPlayer": { "message": "Выбрать плеер на странице" },
+  "pickPlayerHint": { "message": "Нажми на видео · Esc — отмена" },
+  "pickPlayerEmpty": { "message": "На странице нет доступных видео · Esc — выход" },
+  "startVideo": { "message": "Перейти на вкладку и запустить в PiP" },
   "pickerTitle": {
     "message": "Выбор видео — Independent PiP"
   },
   "pickerIntro": {
-    "message": "Выберите видео, чтобы открыть его поверх других окон."
+    "message": "Выберите видео или музыку для воспроизведения поверх других окон."
   },
   "refreshList": {
     "message": "Обновить список"
   },
   "localVideo": {
-    "message": "Локальный видеофайл"
+    "message": "Локальное видео или аудио"
   },
   "dropFile": {
     "message": "Отпусти файл, чтобы открыть его."
@@ -129,7 +151,7 @@
     "message": "Разрешить поиск на вкладках"
   },
   "fileHint": {
-    "message": "Можно перетащить видеофайл в это окно."
+    "message": "Можно перетащить видео или аудиофайл в это окно."
   },
   "openFile": {
     "message": "Открыть файл"
@@ -212,9 +234,6 @@
   "waitForPiP": {
     "message": "Подожди, пока откроется PiP, и попробуй снова."
   },
-  "fileHasNoVideo": {
-    "message": "В этом файле нет видеодорожки."
-  },
   "saved": {
     "message": "Сохранено"
   },
@@ -248,11 +267,10 @@
   "mediaError": {
     "message": "Не удалось загрузить или воспроизвести видео."
   },
+  "audioNotReady": { "message": "Аудио ещё не загружено. Откроем вкладку и попробуем запустить плеер." },
+  "numberedAudio": { "message": "Аудио $1" },
   "videoNotReady": {
-    "message": "Видео ещё не готово. Запусти его на странице и обнови список."
-  },
-  "noVideoTrack": {
-    "message": "У медиа нет видеодорожки."
+    "message": "Видео ещё не готово. Откроем вкладку и попробуем запустить плеер в PiP. Если сайт ждёт действия, запусти видео на странице."
   },
   "inaccessibleFrame": {
     "message": "Недоступные встроенные фреймы не проверены. Если видео внутри, попробуй открыть страницу плеера отдельно."
@@ -291,7 +309,7 @@
     "message": "Вкладка"
   },
   "noVideosOnTab": {
-    "message": "На этой вкладке доступные HTML5-видео не найдены."
+    "message": "На этой вкладке не найдены доступные HTML5-видео или аудио."
   },
   "findingVideos": {
     "message": "Ищем доступные видео…"
@@ -303,7 +321,7 @@
     "message": "Выбор видео на паузе не запускает его."
   },
   "noVideos": {
-    "message": "Доступных HTML5-видео не найдено."
+    "message": "Доступных HTML5-видео или аудио не найдено."
   },
   "partialList": {
     "message": "Список частичный: некоторые вкладки не ответили или недоступны. Можно повторить поиск."
@@ -353,11 +371,15 @@
   "applyExactSpeed": {
     "message": "Применить точную скорость"
   },
-  "speedMultiplier": {
-    "message": "Скорость ×"
-  },
+  "customSpeed": { "message": "Польз." },
+  "speedSliderHint": { "message": "Перетащите ползунок или прокрутите колесо мыши · шаг 0,05×" },
+  "fpsLimit": { "message": "Лимит FPS" },
+  "fpsCurrent": { "message": "Сейчас: $1 FPS" },
+  "fpsAuto": { "message": "Авто · без лимита" },
+  "fpsScreen": { "message": "По частоте экрана" },
+  "fpsFailed": { "message": "Не удалось ограничить FPS. Включено авто." },
   "pipMenu": {
-    "message": "Меню: точная скорость, громкость и настройки"
+    "message": "Меню: FPS и настройки"
   },
   "moreVideoSettings": {
     "message": "Дополнительные настройки видео"

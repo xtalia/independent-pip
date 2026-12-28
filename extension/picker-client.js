@@ -21,10 +21,13 @@
     }
   };
   // Call synchronously from the click handler. Never retry a playback side effect.
-  const select = (tabId, videoId, frame) => chrome.runtime.sendMessage({ type: 'independent-pip:select', tabId, videoId, frame }).catch(error => {
+  const select = (tabId, videoId, frame, start) => chrome.runtime.sendMessage({
+    type: 'independent-pip:select', tabId, videoId, frame, start,
+  }).catch(error => {
     if (channelClosed(error)) throw new Error(chrome.i18n.getMessage('selectionChannelClosed'), { cause: error });
     throw error;
   });
   const focusTab = tabId => chrome.runtime.sendMessage({ type: 'independent-pip:focus-tab', tabId });
-  globalThis.IndependentPiPPickerClient = Object.freeze({ requestList, select, focusTab });
+  const pickPlayer = tabId => chrome.runtime.sendMessage({ type: 'independent-pip:pick-player', tabId });
+  globalThis.IndependentPiPPickerClient = Object.freeze({ requestList, select, focusTab, pickPlayer });
 })();

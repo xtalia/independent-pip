@@ -19,8 +19,8 @@ def test_default_speed_presets(self):
     self.activate()
     wait_for(self.page,'Boolean(documentPictureInPicture.window?.document.querySelector("#pip-rate"))')
     pip=self.pip_target()
-    rates=evaluate(pip,'Array.from(document.querySelector("#pip-rate").options,o=>Number(o.value))')
-    self.assertEqual(rates,[0.5,1,1.10,1.15,1.25,1.5,2])
+    rates=evaluate(pip,'Array.from(document.querySelector("#pip-rate").options,o=>o.value)')
+    self.assertEqual(rates,['0.5','1','custom','1.1','1.15','1.25','1.5','2'])
     self.assertEqual(evaluate(self.page,'originalNode.playbackRate'),1)
 V12Tests.test_30_default_speed_presets=test_default_speed_presets
 
@@ -57,14 +57,22 @@ def test_seek_visibility_live_and_persistent(self):
     options=next(t for t in fetch(f'http://127.0.0.1:{PORT}/json/list') if t['id']==tid)
     try:
         wait_for(options,'document.querySelector("#prefs-form")?.dataset.ready==="true"')
-        self.assertTrue(evaluate(options,'Boolean(document.querySelector("#show-seek-buttons"))'),'Seek visibility setting missing')
-        evaluate(options,'document.querySelector("#show-seek-buttons").checked=false;document.querySelector("#show-seek-buttons").dispatchEvent(new Event("change",{bubbles:true}))')
-        wait_for(options,'document.querySelector("#prefs-status").textContent==="Сохранено"')
+        evaluate(options, 'chrome.storage.local.set({pipSettings: {showSeekButtons: false}})')
         wait_for(pip,'document.querySelector("#pip-back").hidden && document.querySelector("#pip-forward").hidden')
+        wait_for(options, '''!document.querySelector("[data-button-id=back] input").checked &&
+            !document.querySelector("[data-button-id=forward] input").checked''')
+        evaluate(options, 'document.querySelector("[data-button-id=back] input").click()')
+        wait_for(pip, '!document.querySelector("#pip-back").hidden && document.querySelector("#pip-forward").hidden')
+        stored = evaluate(options, 'chrome.storage.local.get("pipSettings")')['pipSettings']
+        self.assertNotIn('showSeekButtons', stored)
+        self.assertEqual(stored['hiddenButtons'], ['forward'])
+        evaluate(options, 'document.querySelector("[data-button-id=back] input").click()')
+        wait_for(pip, 'document.querySelector("#pip-back").hidden && document.querySelector("#pip-forward").hidden')
         self.assertTrue(evaluate(pip,'document.querySelector("#pip-seek").getBoundingClientRect().width>0'))
         rpc(options['webSocketDebuggerUrl'],[{'method':'Page.reload'}])
         wait_for(options,'document.querySelector("#prefs-form")?.dataset.ready==="true"')
-        self.assertFalse(evaluate(options,'document.querySelector("#show-seek-buttons").checked'))
+        self.assertFalse(evaluate(options, 'document.querySelector("[data-button-id=back] input").checked'))
+        self.assertFalse(evaluate(options, 'document.querySelector("[data-button-id=forward] input").checked'))
         evaluate(options,'document.querySelector("#prefs-reset").click()')
         wait_for(pip,'!document.querySelector("#pip-back").hidden && !document.querySelector("#pip-forward").hidden')
     finally:
@@ -87,6 +95,17 @@ def test_volume_hover_horizontal_vertical_and_keyboard(self):
         self.assertTrue(evaluate(pip,'(() => {const r=document.querySelector("#pip-volume-popup").getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight})()'))
         evaluate(self.page,'originalNode.volume=.3;originalNode.muted=true')
         wait_for(pip,'document.querySelector("#pip-volume").value==="0"')
+        def wheel(delta):
+            rpc(pip['webSocketDebuggerUrl'], [{'method':'Input.dispatchMouseEvent','params':{
+                'type':'mouseWheel', **point, 'deltaX':0, 'deltaY':delta}}])
+        wheel(-120)
+        wait_for(self.page, 'originalNode.volume===.05 && !originalNode.muted')
+        wheel(120)
+        wait_for(self.page, 'originalNode.volume===0 && originalNode.muted')
+        evaluate(self.page, 'originalNode.volume=.98;originalNode.muted=false')
+        wait_for(pip, 'document.querySelector("#pip-volume").value==="0.98"')
+        wheel(-120)
+        wait_for(self.page, 'originalNode.volume===1')
         evaluate(pip,'document.querySelector("#pip-volume").value=".4";document.querySelector("#pip-volume").dispatchEvent(new Event("input",{bubbles:true}))')
         self.assertAlmostEqual(evaluate(self.page,'originalNode.volume'),.4)
         self.assertFalse(evaluate(self.page,'originalNode.muted'))
@@ -229,11 +248,17 @@ def test_options_merge_live_and_reset_site_icon_opt_in(self):
     evaluate(first, 'document.querySelector("#prefs-reset").click()')
     wait_for(first, 'document.querySelector("#prefs-status").textContent === chrome.i18n.getMessage("settingsReset")')
     evaluate(first, '''document.querySelector("#auto-hide").click();
-        document.querySelector("#load-favicons").click();''')
-    evaluate(second, 'document.querySelector("#show-seek-buttons").click()')
+        document.querySelector("#load-favicons").click();
+        document.querySelector("[data-button-id=back] input").click();
+        document.querySelector("[data-button-id=play] [data-move=up]").click();''')
+    evaluate(second, '''document.querySelector("[data-button-id=forward] input").click();
+        document.querySelector("[data-button-id=menu] [data-move=up]").click();''')
     for tab in tabs:
         wait_for(tab, '''document.querySelector("#auto-hide").checked &&
-            !document.querySelector("#show-seek-buttons").checked &&
+            !document.querySelector("[data-button-id=back] input").checked &&
+            !document.querySelector("[data-button-id=forward] input").checked &&
+            document.querySelector("[data-button-id=play]:first-child") &&
+            document.querySelector("[data-button-id=menu] + [data-button-id=rate]") &&
             document.querySelector("#load-favicons").checked''')
 
     evaluate(second, '''const custom = document.querySelector("#custom-rates");
@@ -263,7 +288,10 @@ def test_options_merge_live_and_reset_site_icon_opt_in(self):
     evaluate(second, 'document.querySelector("#show-source-overlay").click()')
     for tab in tabs:
         wait_for(tab, '''!document.querySelector("#auto-hide").checked &&
-            document.querySelector("#show-seek-buttons").checked &&
+            document.querySelector("[data-button-id=back] input").checked &&
+            document.querySelector("[data-button-id=forward] input").checked &&
+            document.querySelector("[data-button-id=previous]:first-child") &&
+            document.querySelector("[data-button-id=menu]:last-child") &&
             !document.querySelector("#load-favicons").checked &&
             document.querySelector("#show-source-overlay").checked''')
     self.assertTrue(evaluate(second, 'globalThis.resetAlsoClearedAutoHide === true'))

@@ -1,7 +1,10 @@
 'use strict';
-importScripts('protocol.js', 'settings.js', 'background/windows.js', 'background/discovery.js', 'background/playback.js', 'background/messages.js', 'background/menus.js');
+importScripts('protocol.js', 'settings.js', 'session-sites.js', 'background/windows.js', 'background/discovery.js', 'background/playback.js', 'background/messages.js', 'background/menus.js');
 (() => {
   const scripts = IndependentPiPProtocol.scripts;
+  const syncSessions = () => IndependentPiPSites.change().catch(error => console.error(error));
+  chrome.runtime.onInstalled.addListener(syncSessions);
+  chrome.permissions.onRemoved.addListener(({ origins }) => { if (origins?.length) syncSessions(); });
   const windows = IndependentPiPWindows.create({ chrome });
   const discovery = IndependentPiPDiscovery.create({ chrome, scripts });
   const settings = IndependentPiPSettings;

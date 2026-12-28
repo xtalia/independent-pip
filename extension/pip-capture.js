@@ -21,14 +21,42 @@
     let mirror;
     let frame;
     let disposed = false;
+    let limit, onLimitError, limitedTrack;
+    let revision = 0;
 
+    // applyConstraints affects the track, not just the consuming <video>.
+    // Never constrain or stop a site's own MediaStream track.
+    const updateLimit = () => {
+      const current = ++revision;
+      limitedTrack.applyConstraints({ frameRate: { max: limit } }).catch(() => {
+        if (disposed || current !== revision) return;
+        limit = undefined;
+        showTracks();
+        onLimitError();
+      });
+    };
+
+    const showTracks = () => {
+      revision++;
+      limitedTrack?.stop();
+      limitedTrack = limit && mirror[0]?.readyState === 'live' ? mirror[0].clone() : undefined;
+      preview.srcObject = new MediaStream(limitedTrack ? [limitedTrack] : mirror);
+      if (limitedTrack) updateLimit();
+      // A stream that went inactive at end of playback may need another play().
+      if (mirror.length) preview.play().catch(() => {});
+    };
     const sync = () => {
       const tracks = stream.getVideoTracks();
       if (mirror && tracks.length === mirror.length && tracks.every((track, i) => mirror[i] === track)) return;
       mirror = tracks;
-      preview.srcObject = new MediaStream(tracks);
-      // A stream that went inactive at end of playback may need another play().
-      if (tracks.length) preview.play().catch(() => {});
+      showTracks();
+    };
+    const setFrameLimit = (value, failed) => {
+      if (limit === value) return;
+      limit = value;
+      onLimitError = failed;
+      if (limit && limitedTrack) updateLimit();
+      else showTracks();
     };
     const resumeCapture = () => {
       if (source.srcObject !== upstream || source.currentSrc !== url) return;
@@ -90,12 +118,13 @@
     const dispose = () => {
       if (disposed) return;
       disposed = true;
+      limitedTrack?.stop();
       if (frame !== undefined) source.cancelVideoFrameCallback(frame);
       if (!borrowed) source.removeEventListener('play', resumeCapture);
       retire();
       if (preview) preview.srcObject = null;
     };
-    return { hasVideo: () => stream.getVideoTracks().length > 0, attach, dispose };
+    return { hasVideo: () => stream.getVideoTracks().length > 0, attach, setFrameLimit, dispose };
   };
   globalThis.IndependentPiPCapture = Object.freeze({ open });
 })();

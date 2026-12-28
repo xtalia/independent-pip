@@ -60,11 +60,18 @@ def main():
         text = file.read_text(encoding='utf-8')
         for name, pattern in patterns.items():
             for match in re.finditer(pattern, text):
+                # A fixed extension-local URL cannot make an external request.
+                if name == 'external_network' and text.startswith("fetch(chrome.runtime.getURL('/_favicon/?", match.start()):
+                    continue
                 findings.append({'file': file.name, 'rule': name, 'offset': match.start()})
     output = io.StringIO()
     unit = subprocess.run(['node', '--test', *map(str, sorted((ROOT / 'tests').glob('*.test.mjs')))], text=True, encoding='utf-8', capture_output=True)
     (reports / 'unit-tests.log').write_text(unit.stdout + unit.stderr, encoding='utf-8')
-    suite = unittest.TestSuite([unittest.defaultTestLoader.loadTestsFromTestCase(test_extension.ExtensionTests), unittest.defaultTestLoader.loadTestsFromTestCase(test_v12.V12Tests), unittest.defaultTestLoader.loadTestsFromTestCase(test_v13.V13GrantedTests), unittest.defaultTestLoader.loadTestsFromTestCase(test_v13.V13Tests), unittest.defaultTestLoader.loadTestsFromTestCase(test_v14.V14Tests), unittest.defaultTestLoader.loadTestsFromTestCase(test_ui.UITests), unittest.defaultTestLoader.loadTestsFromTestCase(test_picker_resilience.PickerResilienceTests), unittest.defaultTestLoader.loadTestsFromTestCase(test_context_menu.ContextMenuTests)])
+    suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(case) for case in (
+        test_extension.ExtensionTests, test_v12.V12Tests, test_v13.V13GrantedTests, test_v13.V13Tests,
+        test_v13.SessionTests, test_v14.V14Tests, test_ui.UITests, test_picker_resilience.PickerResilienceTests,
+        test_context_menu.ContextMenuTests,
+    ))
     expected_count = suite.countTestCases()
     with contextlib.redirect_stdout(output):
         result = unittest.TextTestRunner(stream=output, verbosity=2, resultclass=RecordedResult).run(suite)

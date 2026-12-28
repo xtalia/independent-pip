@@ -5,7 +5,7 @@
     // Callbacks retain compatibility with the advertised Chrome 116 minimum.
     chrome.contextMenus.removeAll(() => {
       if (chrome.runtime.lastError) return;
-      for (const [id, title] of [['pip-settings', chrome.i18n.getMessage('settings')], ['pip-picker', chrome.i18n.getMessage('chooseVideo')]]) {
+      for (const [id, title] of [['pip-settings', chrome.i18n.getMessage('settings')], ['pip-picker', chrome.i18n.getMessage('chooseVideo')], ['pip-player', chrome.i18n.getMessage('pickPlayer')]]) {
         chrome.contextMenus.create({ id, title, contexts: ['action'], type: 'normal', enabled: true }, () => { void chrome.runtime.lastError; });
       }
     });
@@ -13,6 +13,7 @@
   const register = ({ chrome, playback }) => {
     const handle = (info, tab) => {
       if (info.menuItemId === 'pip-settings') return chrome.runtime.openOptionsPage();
+      if (info.menuItemId === 'pip-player' && Number.isInteger(tab?.id)) return playback.pickPlayer(tab.id);
       if (info.menuItemId !== 'pip-picker') return;
       if (Number.isInteger(tab?.id)) return playback.openPicker(tab.id);
       return chrome.tabs.query({ active: true, lastFocusedWindow: true }).then(tabs => playback.openPicker(tabs[0]?.id));

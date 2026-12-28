@@ -203,7 +203,7 @@ class ExtensionTests(unittest.TestCase):
     def pip_target(self):
         for target in fetch(f'http://127.0.0.1:{PORT}/json/list'):
             if target['type'] == 'page' and target['url'] == 'about:blank':
-                if evaluate(target, 'Boolean(document.querySelector("#pip-video"))'):
+                if evaluate(target, 'Boolean(document.querySelector("#pip-video, #pip-music"))'):
                     return target
         raise AssertionError('PiP page target was not found')
 
@@ -498,19 +498,21 @@ class ExtensionTests(unittest.TestCase):
         self.assertGreaterEqual(elapsed, 1.6)
         self.assertLess(elapsed, 3.2)
         wait_for(picker, 'document.body?.dataset.ready === "true"')
-        self.assertIn('Видео ещё не готово', evaluate(picker, 'document.querySelector(".video[aria-disabled=true]").title'))
-        self.assertEqual(evaluate(picker, 'document.querySelector(".video[aria-disabled=true] .video-mark").textContent'), '⏳')
-        self.assertIn('Перейти на вкладку', evaluate(picker, 'document.querySelector(".video-source-action").textContent'))
-        self.click_at(picker, '.video[aria-disabled=true]')
-        self.assertFalse(evaluate(self.page, 'Boolean(documentPictureInPicture.window || document.pictureInPictureElement)'))
-        self.assertEqual(evaluate(picker, 'document.querySelector("#status").textContent'), 'Доступных HTML5-видео не найдено.')
-        evaluate(self.page, f'originalNode.src={json.dumps(src)}; originalNode.play()', True)
-        wait_for(self.page, 'originalNode.readyState >= 2')
-        self.click_control('refresh', picker)
-        wait_for(picker, 'Boolean(document.querySelector(".video.playing:not([aria-disabled])"))')
-        self.assertFalse(evaluate(picker, 'Boolean(document.querySelector(".video-source-action"))'))
+        self.assertIn('Видео ещё не готово', evaluate(picker, 'document.querySelector(".video").title'))
+        self.assertEqual(evaluate(picker, 'document.querySelector(".video-mark").textContent'), '⏳')
+        self.assertIn('Перейти на вкладку', evaluate(picker, 'document.querySelector(".video-start").textContent'))
         self.click_at(picker, '.video')
-        wait_for(self.page, 'documentPictureInPicture.window?.document.querySelector("#pip-video")?.readyState >= 2')
+        wait_for(self.page, 'document.hasFocus()')
+        wait_for(self.worker(), f'''chrome.tabs.query({{url:{URL!r}}}).then(([tab]) => chrome.action.getBadgeText({{tabId:tab.id}})).then(text => text === "!")''')
+        self.assertFalse(evaluate(self.page, 'Boolean(documentPictureInPicture.window || document.pictureInPictureElement)'))
+        self.close_picker(picker)
+        evaluate(self.page, f'''const fresh = document.createElement("video");
+          fresh.preload="none"; fresh.src={json.dumps(src)} + "?lazy"; originalNode.replaceWith(fresh); window.originalNode=fresh;''')
+        self.activate(menu=True)
+        picker = self.picker_target()
+        self.addCleanup(self.close_picker, picker)
+        self.click_at(picker, '.video-start')
+        wait_for(self.page, '!originalNode.paused && documentPictureInPicture.window?.document.querySelector("#pip-video")?.readyState >= 2')
 
     def test_wait_can_be_disabled_in_options(self):
         url = f'chrome-extension://{self.extension_id}/options.html'
@@ -550,9 +552,9 @@ class ExtensionTests(unittest.TestCase):
         try:
             message = evaluate(picker, 'document.querySelector("#videos").textContent')
             self.assertNotIn('Видео ещё не готово', message)
-            self.assertIn('Запусти его на странице и обнови список', evaluate(picker, 'document.querySelector(".video[aria-disabled=true]").title'))
+            self.assertIn('попробуем запустить', evaluate(picker, 'document.querySelector(".video").title'))
             self.assertIn('Недоступные встроенные фреймы', message)
-            self.assertFalse(evaluate(picker, 'Boolean(document.querySelector(".video:not([aria-disabled])"))'))
+            self.assertTrue(evaluate(picker, 'Boolean(document.querySelector(".video:enabled .video-start"))'))
         finally:
             self.close_picker(picker)
 
@@ -794,9 +796,23 @@ class ExtensionTests(unittest.TestCase):
         pip = self.pip_target()
         self.assertTrue(evaluate(pip, 'Boolean(document.querySelector("#pip-rate-custom"))'), 'Exact rate input is missing')
         evaluate(self.page, 'originalNode.pause()')
-        if evaluate(pip, 'Boolean(document.querySelector("#pip-menu-toggle"))'):
-            self.click_control('pip-menu-toggle')
-        evaluate(pip, 'document.querySelector("#pip-rate-custom").value="";document.querySelector("#pip-rate-custom").focus()')
+        choose_custom = '''(() => {
+          const select = document.querySelector('#pip-rate');
+          select.value = 'custom'; select.dispatchEvent(new Event('change'));
+        })()'''
+        evaluate(pip, choose_custom)
+        self.assertTrue(evaluate(pip, 'document.activeElement.id === "pip-rate-custom" && document.querySelector("#pip-menu").hidden'))
+        point = evaluate(pip, '''(() => {
+          const r = document.querySelector('#pip-rate-slider').getBoundingClientRect();
+          return {x:r.x+r.width/2,y:r.y+r.height/2};
+        })()''')
+        for delta, expected in [(-100, 1.05), (100, 1)]:
+            rpc(pip['webSocketDebuggerUrl'], [{'method':'Input.dispatchMouseEvent','params':{
+                'type':'mouseWheel', **point, 'deltaX':0, 'deltaY':delta}}])
+            wait_for(self.page, f'originalNode.playbackRate === {expected}')
+        self.click_control('pip-rate-slider', pip)
+        wait_for(self.page, 'originalNode.playbackRate > 2')
+        evaluate(pip, 'document.querySelector("#pip-rate-custom").select()')
         results = rpc(pip['webSocketDebuggerUrl'], [
             {'method': 'Input.insertText', 'params': {'text': '1,234'}},
             {'method': 'Input.dispatchKeyEvent', 'params': {'type': 'keyDown', 'key': 'Enter', 'text': '\r', 'windowsVirtualKeyCode': 13}},
@@ -806,6 +822,8 @@ class ExtensionTests(unittest.TestCase):
         self.assertEqual(evaluate(self.page, 'originalNode.playbackRate'), 1.234)
         self.assertEqual(evaluate(pip, 'document.querySelector("#pip-rate").value'), '1.234')
         self.assertTrue(evaluate(self.page, 'originalNode.paused'))
+        self.assertTrue(evaluate(pip, 'document.querySelector("#pip-rate-form").hidden'))
+        evaluate(pip, choose_custom)
         for invalid in ['', '0', '4.1', 'Infinity', '0x1', 'abc']:
             evaluate(pip, f'document.querySelector("#pip-rate-custom").value={json.dumps(invalid)};document.querySelector("#pip-rate-form").requestSubmit()')
             self.assertEqual(evaluate(self.page, 'originalNode.playbackRate'), 1.234)
@@ -874,7 +892,13 @@ class ExtensionTests(unittest.TestCase):
             self.assertLess(len(rates), len(range(25, 401, 5)))
             evaluate(options, 'document.querySelector("#prefs-reset").click()')
             wait_for(options, 'document.querySelector("#prefs-status").textContent==="Настройки сброшены"')
-            self.assertEqual(evaluate(options, 'chrome.storage.local.get("pipSettings")')['pipSettings'], {'speedMode': 'presets', 'speedStep': 0.05, 'customRates': [], 'autoHide': False, 'showSeekButtons': True, 'waitForVideo': True, 'showSourceOverlay': False, 'directToolbar': True, 'showFavicons': False})
+            self.assertEqual(evaluate(options, 'chrome.storage.local.get("pipSettings")')['pipSettings'], {
+                'speedMode': 'presets', 'speedStep': 0.05, 'customRates': [], 'autoHide': False,
+                'musicTheme': 'standard', 'videoTheme': 'standard',
+                'buttonOrder': ['previous', 'play', 'back', 'forward', 'next', 'mute', 'time', 'rate', 'menu'],
+                'headerOrder': ['return', 'close'], 'hiddenButtons': [],
+                'waitForVideo': True, 'showSourceOverlay': False, 'directToolbar': True, 'showFavicons': False,
+            })
             wait_for(pip, 'Array.from(document.querySelector("#pip-rate").options,o=>o.value).includes("1.15")')
         finally:
             rpc(self.browser, [{'method': 'Target.closeTarget', 'params': {'targetId': target_id}}])
@@ -967,7 +991,10 @@ class ExtensionTests(unittest.TestCase):
             folder.mkdir(parents=True, exist_ok=True)
             (folder/f'pip-v1.2-{layout["width"]}x{layout["height"]}.png').write_bytes(base64.b64decode(image['result']['data']))
         self.click_control('pip-menu-toggle')
-        self.assertTrue(evaluate(pip, '!document.querySelector("#pip-menu").hidden'))
+        self.assertTrue(evaluate(pip, '''(() => {
+          const menu = document.querySelector('#pip-menu');
+          return !menu.hidden && menu.scrollHeight <= menu.clientHeight && menu.scrollWidth <= menu.clientWidth;
+        })()'''))
         self.assertEqual(evaluate(pip, 'document.querySelector("#pip-menu-toggle").getAttribute("aria-expanded")'), 'true')
         self.click_control('pip-menu-toggle')
         self.assertTrue(evaluate(pip, 'document.querySelector("#pip-menu").hidden'))
@@ -978,7 +1005,7 @@ class ExtensionTests(unittest.TestCase):
         evaluate(self.page, 'originalNode.pause()')
         pip = self.pip_target()
         self.click_control('pip-menu-toggle')
-        evaluate(pip, 'document.querySelector("#pip-rate-custom").focus()')
+        evaluate(pip, 'document.querySelector("#pip-options").focus()')
         rpc(pip['webSocketDebuggerUrl'], [{'method': 'Input.dispatchKeyEvent', 'params': {'type': 'keyDown', 'key': 'Escape', 'windowsVirtualKeyCode': 27}}])
         self.assertTrue(evaluate(pip, 'document.querySelector("#pip-menu").hidden'), 'Escape must dismiss the open menu')
         self.assertTrue(evaluate(self.page, 'Boolean(documentPictureInPicture.window)'))
@@ -988,6 +1015,7 @@ class ExtensionTests(unittest.TestCase):
         self.assertTrue(evaluate(self.page, 'originalNode.paused && originalNode.muted'))
         self.click_control('pip-menu-toggle')
         self.click_control('pip-options')
+        self.assertTrue(evaluate(pip, 'document.querySelector("#pip-menu").hidden && document.querySelector("#pip-menu-toggle").getAttribute("aria-expanded")==="false"'))
         options_url = f'chrome-extension://{self.extension_id}/options.html'
         deadline = time.monotonic() + 5
         options = None
@@ -1129,7 +1157,7 @@ class ExtensionTests(unittest.TestCase):
         wait_for(self.page, 'Boolean(documentPictureInPicture.window?.document.querySelector("#pip-video"))')
         pip = self.pip_target()
         expression = '''new Promise(resolve => {
-          document.querySelector('#pip-menu-toggle').click();
+          const rate=document.querySelector('#pip-rate');rate.value='custom';rate.dispatchEvent(new Event('change'));
           const input=document.querySelector('#pip-rate-custom');input.value='1.234';
           document.querySelector('#pip-rate-form').requestSubmit();
           const volume=document.querySelector('#pip-volume');volume.value='0.42';volume.dispatchEvent(new Event('input',{bubbles:true}));
@@ -1166,6 +1194,11 @@ class ExtensionTests(unittest.TestCase):
             return item['result']['result'].get('value')
         context = next(context for context in contexts if isolated(context,'Boolean(globalThis.__independentPiPState)'))
         self.assertTrue(isolated(context,'chrome.storage.onChanged.hasListeners()'))
+        isolated(context, '''MediaStreamTrack.prototype.applyConstraints = () => Promise.reject(new DOMException("Unsupported", "OverconstrainedError"));
+          chrome.storage.local.set({fpsLimit:"30"})''')
+        wait_for(self.pip_target(), 'document.querySelector("#pip-status").textContent.includes("авто")')
+        self.assertEqual(isolated(context, 'chrome.storage.local.get("fpsLimit").then(s=>s.fpsLimit)'), 'auto')
+        self.assertTrue(evaluate(self.pip_target(), 'document.querySelector("#pip-video").srcObject.getVideoTracks()[0].readyState === "live"'))
         isolated(context, 'chrome.storage.local.set({pipSettings:{speedStep:0.05,customRates:[],autoHide:true}})')
         wait_for(self.pip_target(), 'document.body.dataset.autoHide==="true"')
         isolated(context,'globalThis.__testTracks=globalThis.__independentPiPState.window.document.querySelector("#pip-video").srcObject.getTracks();globalThis.__independentPiPState.window.close()')

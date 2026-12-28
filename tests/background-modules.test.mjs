@@ -75,12 +75,14 @@ test('drag back from a native position with less than half visible recovers imme
   assert.deepEqual(await dragAtCorner(1800, 860, -20, 0), [1720, 860]);
 });
 
-test('action menus register settings and explicit chooser only in the toolbar context', async () => {
+test('action menus register settings and both video pickers only in the toolbar context', async () => {
   const scope = load();
   const items = [];
   const chrome = { i18n, runtime: { lastError: undefined }, contextMenus: { removeAll: callback => callback(), create: (item, callback) => { items.push(item); callback(); } } };
   scope.IndependentPiPMenus.install(chrome);
-  assert.deepEqual(items.map(item => [item.id, item.title, [...item.contexts]]), [['pip-settings', 'Настройки', ['action']], ['pip-picker', 'Выбор видео', ['action']]]);
+  assert.deepEqual(items.map(item => [item.id, item.title, [...item.contexts]]), [
+    ['pip-settings', 'Настройки', ['action']], ['pip-picker', 'Выбор видео', ['action']], ['pip-player', 'Выбрать плеер на странице', ['action']],
+  ]);
 });
 
 test('a replaced iframe does not hide an unchanged sibling video from the picker', async () => {

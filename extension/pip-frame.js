@@ -12,16 +12,16 @@
     } catch (error) {
       if (error.name !== 'SecurityError') throw error;
     }
-    return { ...IndependentPiPMedia.list(), host: location.host };
+    return { ...IndependentPiPMedia.list({ nativeOnly: true }), host: location.host };
   }
-  async function open(videoId) {
+  async function open(videoId, start) {
     const media = IndependentPiPMedia;
     const video = media.collect().find(item => media.id(item) === videoId);
-    if (!video || media.unavailableReason(video)) return { ok: false, message: chrome.i18n.getMessage('videoGone') };
-    if (video.getRootNode().pictureInPictureElement !== video) {
-      try { await video.requestPictureInPicture(); }
-      catch (error) { return { ok: false, message: error.message }; }
-    }
+    try {
+      if (video && start) await media.startSelected(video);
+      if (!video || media.isAudio(video) || media.unavailableReason(video)) return { ok: false, message: chrome.i18n.getMessage('videoGone') };
+      if (video.getRootNode().pictureInPictureElement !== video) await video.requestPictureInPicture();
+    } catch (error) { return { ok: false, message: error.message }; }
     if (active?.video !== video) {
       const selection = { videoId, video };
       active = selection;
